@@ -162,7 +162,7 @@ function WelcomeVoyage({ stage, onArrived, onEnter }) {
         { transform: startTransform },
         { transform: 'translateX(145vw) translateY(-16px) scale(.82)' },
       ],
-      { duration: 1500, easing: 'linear', fill: 'forwards' },
+      { duration: 900, easing: 'linear', fill: 'forwards' },
     )
     return () => departure.cancel()
   }, [stage])
@@ -251,9 +251,12 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [activeCategory, setActiveCategory] = useState('ride')
-  const [currentPage, setCurrentPage] = useState(() => window.location.hash.startsWith('#/service/') ? window.location.hash.split('/').pop() : 'home')
+  const [currentPage, setCurrentPage] = useState('home')
   const [welcomeStage, setWelcomeStage] = useState('arriving')
   useEffect(() => { const timer = window.setTimeout(() => setLoaded(true), 160); return () => window.clearTimeout(timer) }, [])
+  useEffect(() => {
+    if (window.location.hash) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
+  }, [])
   useEffect(() => {
     document.body.classList.toggle('welcome-locked', welcomeStage !== 'hidden')
     return () => document.body.classList.remove('welcome-locked')
@@ -279,7 +282,7 @@ function App() {
     window.setTimeout(() => {
       setWelcomeStage('hidden')
       document.querySelector('#home')?.scrollIntoView({ behavior: 'auto' })
-    }, 1500)
+    }, 900)
   }
   const replayVoyage = () => {
     window.scrollTo({ top: 0, behavior: 'auto' })
