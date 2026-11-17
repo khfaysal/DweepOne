@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useMemo, useState } from 'react'
+import { StrictMode, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import heroImage from './assets/saint-martin-hero.png'
 import ferryImage from './assets/passenger-ferry.png'
@@ -147,13 +147,41 @@ function PassengerShip() {
 }
 
 function WelcomeVoyage({ stage, onArrived, onEnter }) {
+  const vesselRef = useRef(null)
+
+  useEffect(() => {
+    if (stage !== 'departing' || !vesselRef.current) return undefined
+    const vessel = vesselRef.current
+    const startTransform = vessel.style.transform || window.getComputedStyle(vessel).transform
+    vessel.style.animation = 'none'
+    const departure = vessel.animate(
+      [
+        { transform: startTransform },
+        { transform: 'translateX(145vw) translateY(-16px) scale(.82)' },
+      ],
+      { duration: 1800, easing: 'linear', fill: 'forwards' },
+    )
+    return () => departure.cancel()
+  }, [stage])
+
+  const departWithoutReversing = () => {
+    const vessel = vesselRef.current
+    if (vessel) {
+      const currentTransform = window.getComputedStyle(vessel).transform
+      vessel.getAnimations().forEach((animation) => animation.cancel())
+      vessel.style.animation = 'none'
+      vessel.style.transform = currentTransform
+    }
+    onEnter()
+  }
+
   return <section className={`welcome-voyage ${stage}`} aria-label="Welcome voyage">
     <div className="welcome-sky"><div className="welcome-sun" /><div className="cloud cloud-one" /><div className="cloud cloud-two" /></div>
     <div className="welcome-name" aria-hidden="true"><span>WELCOME TO</span><strong>DWEEP ONE</strong></div>
     <div className="distant-island" aria-hidden="true"><i /><i /><i /><span /></div>
-    <div className="arrival-vessel" onAnimationEnd={(event) => { if (stage === 'arriving' && ['ship-arrival', 'real-ship-arrival'].includes(event.animationName)) onArrived() }}><div className="ship-bob"><PassengerShip /><span className="ship-wake wake-one" /><span className="ship-wake wake-two" /></div></div>
+    <div ref={vesselRef} className="arrival-vessel" onAnimationEnd={(event) => { if (stage === 'arriving' && ['ship-arrival', 'real-ship-arrival', 'direct-ship-arrival'].includes(event.animationName)) onArrived() }}><div className="ship-bob"><PassengerShip /><span className="ship-wake wake-one" /><span className="ship-wake wake-two" /></div></div>
     <div className="welcome-water" aria-hidden="true"><i /><i /><i /><i /></div>
-    <div className="welcome-copy"><p><span /> YOUR JOURNEY STARTS HERE</p><h1>Everything you need,<br /><em>waiting on the island.</em></h1><button className={stage === 'arriving' ? 'discover-waiting' : ''} type="button" onClick={onEnter}><span>DISCOVER</span><i>→</i></button><small>{stage === 'arriving' ? 'Discover now or watch your ship arrive' : 'Welcome ashore · Saint Martin’s Island'}</small></div>
+    <div className="welcome-copy"><p><span /> YOUR JOURNEY STARTS HERE</p><h1>Everything you need,<br /><em>waiting on the island.</em></h1><button className={stage === 'arriving' ? 'discover-waiting' : ''} type="button" onClick={departWithoutReversing}><span>DISCOVER</span><i>→</i></button><small>{stage === 'arriving' ? 'Discover now or watch your ship arrive' : 'Welcome ashore · Saint Martin’s Island'}</small></div>
     <div className="welcome-corner"><span>20.6275° N · 92.3226° E</span><b>Bay of Bengal</b></div>
   </section>
 }
