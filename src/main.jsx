@@ -89,6 +89,9 @@ const categories = [
   },
 ]
 
+const serviceNames = { stay: 'Stay', eat: 'Food & Drinks', ride: 'Rides', water: 'Sea Experiences', explore: 'Explore & Enjoy', transfer: 'Travel & Transfer', essential: 'Island Essentials' }
+const primaryServiceIds = ['stay', 'eat', 'ride', 'water', 'explore']
+
 const pathMap = {
   ride: 'M5 18h3l3-8h8l3 8h2M8 18a3 3 0 1 0 0 .1M21 18a3 3 0 1 0 0 .1M11 10l-2-3h3',
   stay: 'M4 21V9l8-6 8 6v12M8 21v-8h8v8M10 16h4', food: 'M7 3v8M4 3v5c0 2 6 2 6 0V3M7 11v10M17 3v18M17 3c4 3 4 8 0 10',
@@ -187,15 +190,13 @@ function WelcomeVoyage({ stage, onArrived, onEnter }) {
 }
 
 function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
-  const dockOrder = ['stay', 'eat', 'ride', 'water', 'explore']
-  const dockLabels = { stay: 'Stay', eat: 'Food & Drinks', ride: 'Rides', water: 'Sea Experiences', explore: 'Explore & Enjoy' }
-  const dock = dockOrder.map((id) => categories.find((category) => category.id === id))
+  const dock = primaryServiceIds.map((id) => categories.find((category) => category.id === id))
   return <section className={`landing ${loaded ? 'is-loaded' : ''}`} id="home">
     <img className="scene-photo" src={heroImage} alt="Aerial view of Saint Martin's Island, Bangladesh at golden hour" onLoad={() => setLoaded(true)} /><div className="scene-grade" /><img className="scene-foreground" src={heroImage} alt="" aria-hidden="true" /><div className="scene-vignette" /><div className="grain" />
-    <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#dashboard" onClick={() => setMenuOpen(false)}>All services</a><a href="#partners" onClick={() => setMenuOpen(false)}>For owners</a><a href="#travel-status" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><button className="language" type="button" aria-label="Switch to Bangla">বাং</button><button className="portal-button" type="button" onClick={() => document.querySelector('#dashboard')?.scrollIntoView({ behavior: 'smooth' })}>Open dashboard <span>↗</span></button><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
-    <section className="hero-copy"><p className="eyebrow hero-name"><span /> DWEEP ONE</p><h1>Your island,<br /><em>beautifully connected.</em></h1><p className="intro">Stay, move, eat, explore and care for Saint Martin—through one calm, trusted place.</p><button className="explore-button" type="button" onClick={() => document.querySelector('#dashboard')?.scrollIntoView({ behavior: 'smooth' })}><span>Explore every service</span><i>↓</i></button></section>
+    <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#provider-network" onClick={() => setMenuOpen(false)}>For owners</a><a href="#travel-guidance" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><button className="language" type="button" aria-label="Switch to Bangla">বাং</button><button className="portal-button" type="button" onClick={() => document.querySelector('#how-it-works')?.scrollIntoView({ behavior: 'smooth' })}>How we serve <span>↗</span></button><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
+    <section className="hero-copy"><p className="eyebrow hero-name"><span /> DWEEP ONE</p><h1>Your island,<br /><em>beautifully connected.</em></h1><p className="intro">Stay, move, eat, explore and care for Saint Martin—through one calm, trusted place.</p><button className="explore-button" type="button" onClick={() => document.querySelector('#how-it-works')?.scrollIntoView({ behavior: 'smooth' })}><span>See how it works</span><i>↓</i></button></section>
     <aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside>
-    <section className="service-dock" aria-label="Featured island services"><div className="dock-label"><span>START HERE</span><small>Everything in one place</small></div><div className="services">{dock.map((service) => <button key={service.id} type="button" onClick={() => onCategory(service.id)}><small>{service.number}</small><Icon name={service.icon} size={20} /><span><strong>{dockLabels[service.id]}</strong><em>{service.eyebrow.toLowerCase()}</em></span><b>↗</b></button>)}</div></section>
+    <section className="service-dock" aria-label="Featured island services"><div className="dock-label"><span>START HERE</span><small>Choose a service</small></div><div className="services">{dock.map((service) => <button key={service.id} type="button" onClick={() => onCategory(service.id)}><small>{service.number}</small><Icon name={service.icon} size={20} /><span><strong>{serviceNames[service.id]}</strong><em>{service.eyebrow.toLowerCase()}</em></span><b>↗</b></button>)}</div></section>
   </section>
 }
 
@@ -219,17 +220,60 @@ function Dashboard({ activeCategory, setActiveCategory, onReplay }) {
   </section>
 }
 
+function HomeSections({ onCategory, onReplay }) {
+  const primaryServices = primaryServiceIds.map((id) => categories.find((category) => category.id === id))
+  return <>
+    <section className="home-process" id="how-it-works">
+      <div className="home-section-heading"><div><p className="dash-kicker">HOW DWEEP ONE SERVES YOU</p><h2>One request.<br /><em>The right island owner.</em></h2></div><p>Choose what you need, share the essential details, and let a verified local provider respond. Each service keeps its own focused page, policies and availability.</p></div>
+      <div className="process-cards"><article><span>01</span><Icon name="explore" size={34} /><h3>Choose a service</h3><p>Open Stay, Food & Drinks, Rides, Sea Experiences or Explore & Enjoy from the banner.</p></article><article><span>02</span><Icon name="notice" size={34} /><h3>Send one clear request</h3><p>Select an option and provide the date, group size and preferences the owner actually needs.</p></article><article><span>03</span><Icon name="essential" size={34} /><h3>Owner confirms</h3><p>The relevant local owner reviews availability, conditions and safety before confirming.</p></article></div>
+    </section>
+    <section className="service-network" id="provider-network">
+      <div className="network-copy"><p className="dash-kicker">A CONNECTED ISLAND NETWORK</p><h2>Local businesses.<br />One visitor experience.</h2><p>Every category leads to its own service page. The public experience stays simple while hotels, kitchens, vehicle owners and activity operators manage only their part.</p><div className="network-note" id="travel-guidance"><span className="status-light" /><div><b>Travel-aware by design</b><small>Seasonal access, weather and operator verification remain visible before any request.</small></div></div></div>
+      <div className="network-services">{primaryServices.map((service) => <button type="button" key={service.id} onClick={() => onCategory(service.id)}><Icon name={service.icon} size={25} /><span><b>{serviceNames[service.id]}</b><small>{service.items.length} service options</small></span><strong>↗</strong></button>)}</div>
+    </section>
+    <footer className="dashboard-footer home-footer"><Mark /><p>Service marketplace blueprint · Demonstration data only</p><button type="button" onClick={onReplay}>Replay arrival voyage ↺</button><a href="#home">Back to banner ↑</a></footer>
+  </>
+}
+
+function ServicePage({ categoryId, onBack, onCategory }) {
+  const active = categories.find((category) => category.id === categoryId) || categories[0]
+  return <section className="service-page" style={{ '--category-accent': active.accent }}>
+    <header className="service-page-header"><Mark /><button type="button" onClick={onBack}>← Back to island</button><span>DWEEP ONE · SERVICES</span></header>
+    <div className="service-page-hero"><div className="service-breadcrumb">ISLAND SERVICES / {serviceNames[active.id].toUpperCase()}</div><div className="service-page-title"><div><p>{active.eyebrow}</p><h1>{serviceNames[active.id]}</h1><span>{active.description}</span></div><div className="service-page-art"><Icon name={active.icon} size={112} /></div></div></div>
+    <nav className="service-page-tabs" aria-label="Service pages">{primaryServiceIds.map((id) => { const category = categories.find((item) => item.id === id); return <button type="button" className={id === active.id ? 'active' : ''} key={id} onClick={() => onCategory(id)}><Icon name={category.icon} size={18} /><span>{serviceNames[id]}</span></button> })}</nav>
+    <main className="service-options"><div className="service-options-heading"><div><p className="dash-kicker">AVAILABLE OPTIONS</p><h2>Choose what fits<br /><em>your island plan.</em></h2></div><p>These are presentation-stage service options. Live prices, owner availability and requests will be connected in the next functional phase.</p></div><div className="option-grid">{active.items.map((item, index) => <article className="option-card" key={item.title}><div className="option-icon"><Icon name={item.icon} size={29} /></div><div className="option-index">{String(index + 1).padStart(2, '0')}</div><h4>{item.title}</h4><p>{item.subtitle}</p><div className="option-foot"><span>{item.meta}</span><small>{item.status}</small></div><button type="button"><span>View service details</span> ↗</button></article>)}</div></main>
+    <section className="service-handoff"><div><p className="dash-kicker">HOW THIS SERVICE WORKS</p><h2>Simple for visitors.<br />Focused for owners.</h2></div><ol><li><b>01</b><span><strong>Browse</strong><small>Compare the right options</small></span></li><li><b>02</b><span><strong>Request</strong><small>Share dates and needs</small></span></li><li><b>03</b><span><strong>Review</strong><small>Owner checks availability</small></span></li><li><b>04</b><span><strong>Confirm</strong><small>Receive the final details</small></span></li></ol></section>
+    <footer className="service-page-footer"><Mark /><button type="button" onClick={onBack}>Return to island banner ↑</button></footer>
+  </section>
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [activeCategory, setActiveCategory] = useState('ride')
+  const [currentPage, setCurrentPage] = useState(() => window.location.hash.startsWith('#/service/') ? window.location.hash.split('/').pop() : 'home')
   const [welcomeStage, setWelcomeStage] = useState('arriving')
   useEffect(() => { const timer = window.setTimeout(() => setLoaded(true), 160); return () => window.clearTimeout(timer) }, [])
   useEffect(() => {
     document.body.classList.toggle('welcome-locked', welcomeStage !== 'hidden')
     return () => document.body.classList.remove('welcome-locked')
   }, [welcomeStage])
-  const openCategory = (id) => { setActiveCategory(id); document.querySelector('#dashboard')?.scrollIntoView({ behavior: 'smooth' }) }
+  useEffect(() => {
+    const handleHistory = () => setCurrentPage(window.location.hash.startsWith('#/service/') ? window.location.hash.split('/').pop() : 'home')
+    window.addEventListener('hashchange', handleHistory)
+    return () => window.removeEventListener('hashchange', handleHistory)
+  }, [])
+  const openCategory = (id) => {
+    setActiveCategory(id)
+    setCurrentPage(id)
+    window.history.pushState(null, '', `#/service/${id}`)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+  const returnHome = () => {
+    setCurrentPage('home')
+    window.history.pushState(null, '', window.location.pathname)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
   const enterIsland = () => {
     setWelcomeStage('departing')
     window.setTimeout(() => {
@@ -241,7 +285,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'auto' })
     setWelcomeStage('arriving')
   }
-  return <main>{welcomeStage !== 'hidden' && <WelcomeVoyage stage={welcomeStage} onArrived={() => setWelcomeStage('ready')} onEnter={enterIsland} />}<Hero loaded={loaded} setLoaded={setLoaded} menuOpen={menuOpen} setMenuOpen={setMenuOpen} onCategory={openCategory} /><Dashboard activeCategory={activeCategory} setActiveCategory={setActiveCategory} onReplay={replayVoyage} /><div className={`loading-curtain ${loaded ? 'done' : ''}`} aria-hidden="true"><Mark /></div></main>
+  return <main>{welcomeStage !== 'hidden' && <WelcomeVoyage stage={welcomeStage} onArrived={() => setWelcomeStage('ready')} onEnter={enterIsland} />}{currentPage === 'home' ? <><Hero loaded={loaded} setLoaded={setLoaded} menuOpen={menuOpen} setMenuOpen={setMenuOpen} onCategory={openCategory} /><HomeSections onCategory={openCategory} onReplay={replayVoyage} /></> : <ServicePage categoryId={currentPage} onBack={returnHome} onCategory={openCategory} />}<div className={`loading-curtain ${loaded ? 'done' : ''}`} aria-hidden="true"><Mark /></div></main>
 }
 
 createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
