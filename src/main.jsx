@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import heroImage from './assets/saint-martin-hero.png'
 import ferryImage from './assets/passenger-ferry.png'
+import { providerDirectory } from './providerData'
 import './styles.css'
 
 const categories = [
@@ -235,6 +236,19 @@ function HomeSections({ onCategory, onReplay }) {
   </>
 }
 
+function ProviderDirectory({ categoryId }) {
+  const directory = providerDirectory[categoryId]
+  if (!directory) return null
+  return <section className="provider-directory">
+    <div className={`provider-banner ${directory.image ? '' : 'no-image'}`}>{directory.image && <div className="provider-media"><img src={directory.image} alt={directory.imageAlt} />{directory.secondaryImage && <img src={directory.secondaryImage} alt="Illustrative island seafood and food-stall scene" />}</div>}<div><p className="dash-kicker">PUBLIC CONTACT DIRECTORY · 2026</p><h2>Find a local contact.</h2><p>{directory.note}</p>{directory.image && <small>Category images are AI-generated and illustrative—not verified photographs of any listed business.</small>}</div></div>
+    <div className="provider-heading"><div><p className="dash-kicker">CONTACTS FROM YOUR DOCUMENT</p><h3>{directory.providers.length} listings to confirm directly</h3></div><p>Publication here does not prove that a business is operating today or that a number will be answered. Never send payment before confirming identity and terms.</p></div>
+    <div className="provider-grid">{directory.providers.map((provider, index) => {
+      const phone = provider.contact.match(/0\d[\d ]{8,}/)?.[0]?.replace(/\s/g, '')
+      return <article className="provider-card" key={`${provider.name}-${index}`}><div className="provider-card-top"><span>{String(index + 1).padStart(2, '0')}</span><small>{provider.status}</small></div><h4>{provider.name}</h4><p className="provider-location"><Icon name="island" size={16} /> {provider.location}</p><div className="provider-contact"><span>PUBLIC CONTACT</span><strong>{provider.contact}</strong>{provider.email && <a href={`mailto:${provider.email}`}>{provider.email}</a>}</div><p className="provider-source">{provider.source}</p>{phone ? <a className="contact-action" href={`tel:${phone}`}>Call public number <span>↗</span></a> : <span className="contact-action disabled">Confirm locally</span>}</article>
+    })}</div>
+  </section>
+}
+
 function ServicePage({ categoryId, onBack, onCategory }) {
   const active = categories.find((category) => category.id === categoryId) || categories[0]
   return <section className="service-page" style={{ '--category-accent': active.accent }}>
@@ -242,6 +256,7 @@ function ServicePage({ categoryId, onBack, onCategory }) {
     <div className="service-page-hero"><div className="service-breadcrumb">ISLAND SERVICES / {serviceNames[active.id].toUpperCase()}</div><div className="service-page-title"><div><p>{active.eyebrow}</p><h1>{serviceNames[active.id]}</h1><span>{active.description}</span></div><div className="service-page-art"><Icon name={active.icon} size={112} /></div></div></div>
     <nav className="service-page-tabs" aria-label="Service pages">{primaryServiceIds.map((id) => { const category = categories.find((item) => item.id === id); return <button type="button" className={id === active.id ? 'active' : ''} key={id} onClick={() => onCategory(id)}><Icon name={category.icon} size={18} /><span>{serviceNames[id]}</span></button> })}</nav>
     <main className="service-options"><div className="service-options-heading"><div><p className="dash-kicker">AVAILABLE OPTIONS</p><h2>Choose what fits<br /><em>your island plan.</em></h2></div><p>These are presentation-stage service options. Live prices, owner availability and requests will be connected in the next functional phase.</p></div><div className="option-grid">{active.items.map((item, index) => <article className="option-card" key={item.title}><div className="option-icon"><Icon name={item.icon} size={29} /></div><div className="option-index">{String(index + 1).padStart(2, '0')}</div><h4>{item.title}</h4><p>{item.subtitle}</p><div className="option-foot"><span>{item.meta}</span><small>{item.status}</small></div><button type="button"><span>View service details</span> ↗</button></article>)}</div></main>
+    <ProviderDirectory categoryId={active.id} />
     <section className="service-handoff"><div><p className="dash-kicker">HOW THIS SERVICE WORKS</p><h2>Simple for visitors.<br />Focused for owners.</h2></div><ol><li><b>01</b><span><strong>Browse</strong><small>Compare the right options</small></span></li><li><b>02</b><span><strong>Request</strong><small>Share dates and needs</small></span></li><li><b>03</b><span><strong>Review</strong><small>Owner checks availability</small></span></li><li><b>04</b><span><strong>Confirm</strong><small>Receive the final details</small></span></li></ol></section>
     <footer className="service-page-footer"><Mark /><button type="button" onClick={onBack}>Return to island banner ↑</button></footer>
   </section>
