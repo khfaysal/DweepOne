@@ -115,6 +115,40 @@ function LiquidWordmark() {
   return <div className="liquid-wordmark" aria-hidden="true"><svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="liquidGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".84" /><stop offset=".42" stopColor="#b7f1ec" stopOpacity=".42" /><stop offset="1" stopColor="#75c9c7" stopOpacity=".12" /></linearGradient><filter id="liquid" x="-10%" y="-30%" width="120%" height="170%"><feTurbulence type="fractalNoise" baseFrequency=".003 .018" numOctaves="2" seed="8" result="noise"><animate attributeName="baseFrequency" dur="10s" values=".003 .018;.006 .012;.003 .018" repeatCount="indefinite" /></feTurbulence><feDisplacementMap in="SourceGraphic" in2="noise" scale="12" xChannelSelector="R" yChannelSelector="B" /></filter></defs><text x="600" y="178" textAnchor="middle" filter="url(#liquid)" fill="url(#liquidGradient)" stroke="rgba(255,255,255,.45)" strokeWidth="1">DWEEP ONE</text></svg></div>
 }
 
+function PassengerShip() {
+  const passengers = [96, 125, 154, 184, 215, 245, 274, 304]
+  return <svg className="passenger-ship" viewBox="0 0 430 230" aria-label="Passenger ship arriving at Saint Martin's Island" role="img">
+    <g className="ship-smoke"><circle cx="112" cy="32" r="8" /><circle cx="99" cy="19" r="12" /><circle cx="82" cy="7" r="16" /></g>
+    <g className="ship-body">
+      <path className="ship-shadow" d="M35 187c76 17 284 18 361-2-20 31-53 38-85 39H117c-34-1-61-13-82-37Z" />
+      <path className="ship-hull" d="M27 157h378l-21 50c-8 15-28 18-49 18H104c-29-1-49-14-60-35l-17-33Z" />
+      <path className="ship-keel" d="M50 190c91 11 240 12 338-1l-7 17c-7 13-26 17-47 17H105c-24-1-42-10-55-33Z" />
+      <path className="ship-deck" d="M61 125h306l25 32H40l21-32Z" />
+      <path className="ship-cabin" d="M92 74h226l42 51H68l24-51Z" />
+      <path className="ship-roof" d="M105 62h193l26 14H88l17-14Z" />
+      <path className="ship-bridge" d="M136 34h108l30 28H118l18-28Z" />
+      <path className="ship-window" d="M147 43h35v13h-44l9-13Zm44 0h39l13 13h-52V43ZM103 86h39v22H91l12-22Zm51 0h45v22h-45V86Zm57 0h45v22h-45V86Zm57 0h40l18 22h-58V86Z" />
+      <path className="ship-chimney" d="M104 30h28v32h-24l-4-32Z" />
+      <path className="ship-rail" d="M63 122h302M79 113v12m27-12v12m27-12v12m27-12v12m27-12v12m27-12v12m27-12v12m27-12v12m27-12v12m27-12v12m27-12v12" />
+      {passengers.map((x, index) => <g className="passenger" key={x} style={{ '--delay': `${index * -.17}s` }}><circle cx={x} cy="116" r="6" /><path d={`M${x - 7} 132c1-9 13-9 14 0`} /></g>)}
+      <path className="ship-name" d="M169 179h93" /><text x="215" y="176" textAnchor="middle">DWEEP ONE</text>
+      <path className="flag-pole" d="M244 34V5" /><path className="flag" d="M246 7h35l-8 9 8 9h-35V7Z" />
+    </g>
+  </svg>
+}
+
+function WelcomeVoyage({ stage, onArrived, onEnter }) {
+  return <section className={`welcome-voyage ${stage}`} aria-label="Welcome voyage">
+    <div className="welcome-sky"><div className="welcome-sun" /><div className="cloud cloud-one" /><div className="cloud cloud-two" /></div>
+    <div className="welcome-name" aria-hidden="true"><span>WELCOME TO</span><strong>DWEEP ONE</strong></div>
+    <div className="distant-island" aria-hidden="true"><i /><i /><i /><span /></div>
+    <div className="arrival-vessel" onAnimationEnd={(event) => { if (stage === 'arriving' && event.animationName === 'ship-arrival') onArrived() }}><div className="ship-bob"><PassengerShip /><span className="ship-wake wake-one" /><span className="ship-wake wake-two" /></div></div>
+    <div className="welcome-water" aria-hidden="true"><i /><i /><i /><i /></div>
+    <div className="welcome-copy"><p><span /> YOUR JOURNEY STARTS HERE</p><h1>Everything you need,<br /><em>waiting on the island.</em></h1><button type="button" onClick={onEnter} disabled={stage !== 'ready'}><span>Discover island services</span><i>→</i></button><small>{stage === 'arriving' ? 'Your ship is arriving…' : 'Welcome ashore · Saint Martin’s Island'}</small></div>
+    <div className="welcome-corner"><span>20.6275° N · 92.3226° E</span><b>Bay of Bengal</b></div>
+  </section>
+}
+
 function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
   const dock = categories.slice(0, 5)
   return <section className={`landing ${loaded ? 'is-loaded' : ''}`} id="home">
@@ -126,7 +160,7 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
   </section>
 }
 
-function Dashboard({ activeCategory, setActiveCategory }) {
+function Dashboard({ activeCategory, setActiveCategory, onReplay }) {
   const [query, setQuery] = useState('')
   const active = categories.find((item) => item.id === activeCategory) || categories[0]
   const filteredItems = useMemo(() => active.items.filter((item) => `${item.title} ${item.subtitle} ${item.meta}`.toLowerCase().includes(query.toLowerCase())), [active, query])
@@ -142,7 +176,7 @@ function Dashboard({ activeCategory, setActiveCategory }) {
     </section>
     <section className="journey-strip"><div><p className="dash-kicker">A COMPLETE VISITOR JOURNEY</p><h3>From mainland to memory.</h3></div><ol><li><b>01</b><span>Plan & arrive</span></li><li><b>02</b><span>Check in</span></li><li><b>03</b><span>Eat & move</span></li><li><b>04</b><span>Explore safely</span></li><li><b>05</b><span>Care for the island</span></li></ol></section>
     <section className="partner-section" id="partners"><div className="partner-copy"><p className="dash-kicker">FOR LOCAL SERVICE OWNERS</p><h3>One island.<br />One operating view.</h3><p>Hotels, restaurants, ride owners, guides and experience operators will each receive a focused workspace for listings, availability and requests.</p><button type="button">Owner workspace comes next <span>→</span></button></div><div className="partner-board"><div className="partner-top"><span>OWNER CONSOLE · BLUEPRINT</span><small>Not connected yet</small></div><div className="partner-stats"><article><Icon name="stay" /><span><b>Stays</b><small>Rooms & availability</small></span><strong>→</strong></article><article><Icon name="food" /><span><b>Food</b><small>Menus & open hours</small></span><strong>→</strong></article><article><Icon name="ride" /><span><b>Rides</b><small>Vehicles & requests</small></span><strong>→</strong></article><article><Icon name="water" /><span><b>Experiences</b><small>Slots & safety review</small></span><strong>→</strong></article></div></div></section>
-    <footer className="dashboard-footer"><Mark /><p>Service catalogue blueprint · Demonstration data only</p><a href="#home">Back to island ↑</a></footer>
+    <footer className="dashboard-footer"><Mark /><p>Service catalogue blueprint · Demonstration data only</p><button type="button" onClick={onReplay}>Replay arrival voyage ↺</button><a href="#home">Back to island ↑</a></footer>
   </section>
 }
 
@@ -150,9 +184,31 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [activeCategory, setActiveCategory] = useState('ride')
+  const [welcomeStage, setWelcomeStage] = useState(() => {
+    try {
+      const forceReplay = new URLSearchParams(window.location.search).get('welcome') === '1'
+      return forceReplay || !window.localStorage.getItem('dweep-one-welcomed') ? 'arriving' : 'hidden'
+    } catch { return 'arriving' }
+  })
   useEffect(() => { const timer = window.setTimeout(() => setLoaded(true), 160); return () => window.clearTimeout(timer) }, [])
+  useEffect(() => {
+    document.body.classList.toggle('welcome-locked', welcomeStage !== 'hidden')
+    return () => document.body.classList.remove('welcome-locked')
+  }, [welcomeStage])
   const openCategory = (id) => { setActiveCategory(id); document.querySelector('#dashboard')?.scrollIntoView({ behavior: 'smooth' }) }
-  return <main><Hero loaded={loaded} setLoaded={setLoaded} menuOpen={menuOpen} setMenuOpen={setMenuOpen} onCategory={openCategory} /><Dashboard activeCategory={activeCategory} setActiveCategory={setActiveCategory} /><div className={`loading-curtain ${loaded ? 'done' : ''}`} aria-hidden="true"><Mark /></div></main>
+  const enterIsland = () => {
+    setWelcomeStage('departing')
+    window.setTimeout(() => {
+      try { window.localStorage.setItem('dweep-one-welcomed', '1') } catch { /* private mode */ }
+      setWelcomeStage('hidden')
+      document.querySelector('#dashboard')?.scrollIntoView({ behavior: 'auto' })
+    }, 1800)
+  }
+  const replayVoyage = () => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+    setWelcomeStage('arriving')
+  }
+  return <main>{welcomeStage !== 'hidden' && <WelcomeVoyage stage={welcomeStage} onArrived={() => setWelcomeStage('ready')} onEnter={enterIsland} />}<Hero loaded={loaded} setLoaded={setLoaded} menuOpen={menuOpen} setMenuOpen={setMenuOpen} onCategory={openCategory} /><Dashboard activeCategory={activeCategory} setActiveCategory={setActiveCategory} onReplay={replayVoyage} /><div className={`loading-curtain ${loaded ? 'done' : ''}`} aria-hidden="true"><Mark /></div></main>
 }
 
 createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
