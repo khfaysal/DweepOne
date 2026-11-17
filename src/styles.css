@@ -37,4 +37,4 @@ body.welcome-locked{overflow:hidden}.welcome-voyage{position:fixed;z-index:220;i
 
 .welcome-copy button.discover-waiting{display:flex;opacity:1;visibility:visible;pointer-events:auto;cursor:pointer;filter:none;transform:none}.welcome-copy button.discover-waiting:hover{background:#f7d98f;color:#133f40;border-color:#f7d98f}.welcome-copy button.discover-waiting:hover i{background:#164548;color:#efc870;transform:translateX(3px)}
 
-.welcome-voyage.arriving .arrival-vessel{animation:direct-ship-arrival 1.25s linear forwards}.welcome-voyage.departing .arrival-vessel{animation:none}@keyframes direct-ship-arrival{0%{transform:translateX(-145vw) translateY(18px) scale(.7)}100%{transform:translateX(-50%) translateY(0) scale(1)}}
+.welcome-voyage.arriving .arrival-vessel{animation:direct-ship-arrival 1.5s linear forwards}.welcome-voyage.departing .arrival-vessel{animation:none}@keyframes direct-ship-arrival{0%{transform:translateX(-145vw) translateY(18px) scale(.7)}100%{transform:translateX(-50%) translateY(0) scale(1)}}

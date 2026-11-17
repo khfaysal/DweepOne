@@ -159,7 +159,7 @@ function WelcomeVoyage({ stage, onArrived, onEnter }) {
         { transform: startTransform },
         { transform: 'translateX(145vw) translateY(-16px) scale(.82)' },
       ],
-      { duration: 1250, easing: 'linear', fill: 'forwards' },
+      { duration: 1500, easing: 'linear', fill: 'forwards' },
     )
     return () => departure.cancel()
   }, [stage])
@@ -235,7 +235,7 @@ function App() {
     window.setTimeout(() => {
       setWelcomeStage('hidden')
       document.querySelector('#home')?.scrollIntoView({ behavior: 'auto' })
-    }, 1250)
+    }, 1500)
   }
   const replayVoyage = () => {
     window.scrollTo({ top: 0, behavior: 'auto' })
