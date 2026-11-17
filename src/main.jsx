@@ -159,13 +159,15 @@ function WelcomeVoyage({ stage, onArrived, onEnter }) {
 }
 
 function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
-  const dock = categories.slice(0, 5)
+  const dockOrder = ['stay', 'eat', 'ride', 'water', 'explore']
+  const dockLabels = { stay: 'Stay', eat: 'Food & Drinks', ride: 'Rides', water: 'Sea Experiences', explore: 'Explore & Enjoy' }
+  const dock = dockOrder.map((id) => categories.find((category) => category.id === id))
   return <section className={`landing ${loaded ? 'is-loaded' : ''}`} id="home">
     <img className="scene-photo" src={heroImage} alt="Aerial view of Saint Martin's Island, Bangladesh at golden hour" onLoad={() => setLoaded(true)} /><div className="scene-grade" /><img className="scene-foreground" src={heroImage} alt="" aria-hidden="true" /><div className="scene-vignette" /><div className="grain" />
     <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#dashboard" onClick={() => setMenuOpen(false)}>All services</a><a href="#partners" onClick={() => setMenuOpen(false)}>For owners</a><a href="#travel-status" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><button className="language" type="button" aria-label="Switch to Bangla">বাং</button><button className="portal-button" type="button" onClick={() => document.querySelector('#dashboard')?.scrollIntoView({ behavior: 'smooth' })}>Open dashboard <span>↗</span></button><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
     <section className="hero-copy"><p className="eyebrow hero-name"><span /> DWEEP ONE</p><h1>Your island,<br /><em>beautifully connected.</em></h1><p className="intro">Stay, move, eat, explore and care for Saint Martin—through one calm, trusted place.</p><button className="explore-button" type="button" onClick={() => document.querySelector('#dashboard')?.scrollIntoView({ behavior: 'smooth' })}><span>Explore every service</span><i>↓</i></button></section>
     <aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside>
-    <section className="service-dock" aria-label="Featured island services"><div className="dock-label"><span>START HERE</span><small>Everything in one place</small></div><div className="services">{dock.map((service) => <button key={service.id} type="button" onClick={() => onCategory(service.id)}><small>{service.number}</small><Icon name={service.icon} size={20} /><span><strong>{service.title}</strong><em>{service.eyebrow.toLowerCase()}</em></span><b>↗</b></button>)}</div></section>
+    <section className="service-dock" aria-label="Featured island services"><div className="dock-label"><span>START HERE</span><small>Everything in one place</small></div><div className="services">{dock.map((service) => <button key={service.id} type="button" onClick={() => onCategory(service.id)}><small>{service.number}</small><Icon name={service.icon} size={20} /><span><strong>{dockLabels[service.id]}</strong><em>{service.eyebrow.toLowerCase()}</em></span><b>↗</b></button>)}</div></section>
   </section>
 }
 
@@ -193,12 +195,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [activeCategory, setActiveCategory] = useState('ride')
-  const [welcomeStage, setWelcomeStage] = useState(() => {
-    try {
-      const forceReplay = new URLSearchParams(window.location.search).get('welcome') === '1'
-      return forceReplay || !window.localStorage.getItem('dweep-one-welcomed') ? 'arriving' : 'hidden'
-    } catch { return 'arriving' }
-  })
+  const [welcomeStage, setWelcomeStage] = useState('arriving')
   useEffect(() => { const timer = window.setTimeout(() => setLoaded(true), 160); return () => window.clearTimeout(timer) }, [])
   useEffect(() => {
     document.body.classList.toggle('welcome-locked', welcomeStage !== 'hidden')
@@ -208,7 +205,6 @@ function App() {
   const enterIsland = () => {
     setWelcomeStage('departing')
     window.setTimeout(() => {
-      try { window.localStorage.setItem('dweep-one-welcomed', '1') } catch { /* private mode */ }
       setWelcomeStage('hidden')
       document.querySelector('#home')?.scrollIntoView({ behavior: 'auto' })
     }, 1800)
