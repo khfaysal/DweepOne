@@ -34,3 +34,5 @@ body.welcome-locked{overflow:hidden}.welcome-voyage{position:fixed;z-index:220;i
 @media(max-width:720px){.welcome-name{top:12%}.welcome-name strong{font-size:17vw}.welcome-copy h1{font-size:2.1rem}.welcome-copy button{margin-top:.8rem}.welcome-copy{bottom:4.5%}}
 
 .service-dock .services button{grid-template-columns:28px minmax(0,1fr) 16px;align-content:center}.service-dock .services button>span{min-width:0}.service-dock .services button strong{line-height:1.2;min-height:2.1em;display:flex;align-items:flex-end}.service-dock .services button em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.welcome-copy button.discover-waiting{display:flex;opacity:1;visibility:visible;pointer-events:auto;cursor:default;filter:saturate(.78);transform:none}.welcome-copy button.discover-waiting:hover{background:#efc870;color:#133f40;border-color:#efc870}.welcome-copy button.discover-waiting:hover i{background:#164548;color:#efc870;transform:none}

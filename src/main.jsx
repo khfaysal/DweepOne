@@ -153,7 +153,7 @@ function WelcomeVoyage({ stage, onArrived, onEnter }) {
     <div className="distant-island" aria-hidden="true"><i /><i /><i /><span /></div>
     <div className="arrival-vessel" onAnimationEnd={(event) => { if (stage === 'arriving' && ['ship-arrival', 'real-ship-arrival'].includes(event.animationName)) onArrived() }}><div className="ship-bob"><PassengerShip /><span className="ship-wake wake-one" /><span className="ship-wake wake-two" /></div></div>
     <div className="welcome-water" aria-hidden="true"><i /><i /><i /><i /></div>
-    <div className="welcome-copy"><p><span /> YOUR JOURNEY STARTS HERE</p><h1>Everything you need,<br /><em>waiting on the island.</em></h1><button type="button" onClick={onEnter} disabled={stage !== 'ready'}><span>DISCOVER</span><i>→</i></button><small>{stage === 'arriving' ? 'Your ship is arriving…' : 'Welcome ashore · Saint Martin’s Island'}</small></div>
+    <div className="welcome-copy"><p><span /> YOUR JOURNEY STARTS HERE</p><h1>Everything you need,<br /><em>waiting on the island.</em></h1><button className={stage === 'arriving' ? 'discover-waiting' : ''} type="button" onClick={() => { if (stage === 'ready') onEnter() }} aria-disabled={stage !== 'ready'}><span>DISCOVER</span><i>→</i></button><small>{stage === 'arriving' ? 'Your ship is arriving…' : 'Welcome ashore · Saint Martin’s Island'}</small></div>
     <div className="welcome-corner"><span>20.6275° N · 92.3226° E</span><b>Bay of Bengal</b></div>
   </section>
 }
