@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import heroImage from './assets/saint-martin-hero.png'
+import ferryImage from './assets/passenger-ferry.png'
 import './styles.css'
 
 const categories = [
@@ -115,7 +116,7 @@ function LiquidWordmark() {
   return <div className="liquid-wordmark" aria-hidden="true"><svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="liquidGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".84" /><stop offset=".42" stopColor="#b7f1ec" stopOpacity=".42" /><stop offset="1" stopColor="#75c9c7" stopOpacity=".12" /></linearGradient><filter id="liquid" x="-10%" y="-30%" width="120%" height="170%"><feTurbulence type="fractalNoise" baseFrequency=".003 .018" numOctaves="2" seed="8" result="noise"><animate attributeName="baseFrequency" dur="10s" values=".003 .018;.006 .012;.003 .018" repeatCount="indefinite" /></feTurbulence><feDisplacementMap in="SourceGraphic" in2="noise" scale="12" xChannelSelector="R" yChannelSelector="B" /></filter></defs><text x="600" y="178" textAnchor="middle" filter="url(#liquid)" fill="url(#liquidGradient)" stroke="rgba(255,255,255,.45)" strokeWidth="1">DWEEP ONE</text></svg></div>
 }
 
-function PassengerShip() {
+function IllustratedPassengerShip() {
   const passengers = [96, 125, 154, 184, 215, 245, 274, 304]
   return <svg className="passenger-ship" viewBox="0 0 430 230" aria-label="Passenger ship arriving at Saint Martin's Island" role="img">
     <g className="ship-smoke"><circle cx="112" cy="32" r="8" /><circle cx="99" cy="19" r="12" /><circle cx="82" cy="7" r="16" /></g>
@@ -135,6 +136,14 @@ function PassengerShip() {
       <path className="flag-pole" d="M244 34V5" /><path className="flag" d="M246 7h35l-8 9 8 9h-35V7Z" />
     </g>
   </svg>
+}
+
+function PassengerShip() {
+  return <div className="realistic-ferry" role="img" aria-label="A passenger ferry arriving at Saint Martin's Island">
+    <span className="ferry-smoke smoke-a" /><span className="ferry-smoke smoke-b" /><span className="ferry-smoke smoke-c" />
+    <img src={ferryImage} alt="" aria-hidden="true" />
+    <span className="bow-spray spray-one" /><span className="bow-spray spray-two" />
+  </div>
 }
 
 function WelcomeVoyage({ stage, onArrived, onEnter }) {
@@ -201,7 +210,7 @@ function App() {
     window.setTimeout(() => {
       try { window.localStorage.setItem('dweep-one-welcomed', '1') } catch { /* private mode */ }
       setWelcomeStage('hidden')
-      document.querySelector('#dashboard')?.scrollIntoView({ behavior: 'auto' })
+      document.querySelector('#home')?.scrollIntoView({ behavior: 'auto' })
     }, 1800)
   }
   const replayVoyage = () => {
