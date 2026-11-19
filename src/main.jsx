@@ -23,10 +23,10 @@ const categories = [
     description: 'Bring hotels, resorts and small local stays into one availability catalogue with clear policies and verified ownership.',
     accent: '#60a98f',
     items: [
-      { title: 'Hotels & resorts', subtitle: 'Rooms with property facilities', meta: 'Standard · deluxe · family rooms', status: 'Seasonal stay', icon: 'hotel' },
-      { title: 'Motels & guesthouses', subtitle: 'Practical value accommodation', meta: 'Private and shared facilities', status: 'Seasonal stay', icon: 'guest' },
-      { title: 'Eco-cottages', subtitle: 'Small-scale island stays', meta: 'South beach and village areas', status: 'Verify owner', icon: 'cottage' },
-      { title: 'Group stays', subtitle: 'Rooms for families and tour groups', meta: 'Capacity checked per property', status: 'On request', icon: 'group' },
+      { title: 'Hotels & resorts', subtitle: 'Rooms with property facilities', meta: 'Standard · deluxe · family rooms', status: 'Seasonal stay', icon: 'hotel', image: 'https://api.resortian.com/images/blogs/1779609864112-c8c94772b0eec70b.webp' },
+      { title: 'Motels & guesthouses', subtitle: 'Practical value accommodation', meta: 'Private and shared facilities', status: 'Seasonal stay', icon: 'guest', image: 'https://www.tripsilo.com/uploads/images/hotels/slider/497765_2020-12-03.jpg' },
+      { title: 'Eco-cottages', subtitle: 'Small-scale island stays', meta: 'South beach and village areas', status: 'Verify owner', icon: 'cottage', image: 'https://www.bdbooking.com/upload/property/hotel/02272021235345395603b3df9508a2.jpg' },
+      { title: 'Group stays', subtitle: 'Rooms for families and tour groups', meta: 'Capacity checked per property', status: 'On request', icon: 'group', image: 'https://www.snstwinbeach.com/admin/public/settingImage/67111f143f89b.jpeg' },
     ],
   },
   {
@@ -90,8 +90,8 @@ const categories = [
   },
 ]
 
-const serviceNames = { stay: 'Stay', eat: 'Food & Drinks', ride: 'Rides', water: 'Sea Experiences', explore: 'Explore & Enjoy', transfer: 'Travel & Transfer', essential: 'Island Essentials' }
-const primaryServiceIds = ['stay', 'eat', 'ride', 'water', 'explore']
+const serviceNames = { stay: 'Stay', eat: 'Food & Drinks', ride: 'Rides', water: 'Sea Experiences', explore: 'Explore & Enjoy', transfer: 'SeaRoute', essential: 'Island Essentials' }
+const primaryServiceIds = ['stay', 'eat', 'ride', 'water', 'transfer']
 
 const pathMap = {
   ride: 'M5 18h3l3-8h8l3 8h2M8 18a3 3 0 1 0 0 .1M21 18a3 3 0 1 0 0 .1M11 10l-2-3h3',
@@ -191,8 +191,33 @@ function WelcomeVoyage({ stage, onArrived, onEnter }) {
 }
 
 function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
+  const bannerRef = useRef(null)
+  useEffect(() => {
+    const services = bannerRef.current.querySelector('.service-dock')
+    const root = document.documentElement
+    const updateClearance = () => {
+      const { top, bottom, height } = services.getBoundingClientRect()
+      const clearance = bottom > 0 && top < window.innerHeight
+        ? Math.min(height, window.innerHeight - top)
+        : 0
+      root.style.setProperty('--service-clearance', `${clearance}px`)
+    }
+    const observer = new ResizeObserver(updateClearance)
+    observer.observe(services)
+    services.addEventListener('transitionend', updateClearance)
+    window.addEventListener('scroll', updateClearance, { passive: true })
+    window.addEventListener('resize', updateClearance)
+    updateClearance()
+    return () => {
+      observer.disconnect()
+      services.removeEventListener('transitionend', updateClearance)
+      window.removeEventListener('scroll', updateClearance)
+      window.removeEventListener('resize', updateClearance)
+      root.style.removeProperty('--service-clearance')
+    }
+  }, [])
   const dock = primaryServiceIds.map((id) => categories.find((category) => category.id === id))
-  return <section className={`landing ${loaded ? 'is-loaded' : ''}`} id="home">
+  return <section ref={bannerRef} className={`landing ${loaded ? 'is-loaded' : ''}`} id="home">
     <img className="scene-photo" src={heroImage} alt="Aerial view of Saint Martin's Island, Bangladesh at golden hour" onLoad={() => setLoaded(true)} /><div className="scene-grade" /><img className="scene-foreground" src={heroImage} alt="" aria-hidden="true" /><div className="scene-vignette" /><div className="grain" />
     <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#provider-network" onClick={() => setMenuOpen(false)}>For owners</a><a href="#travel-guidance" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><button className="language" type="button" aria-label="Switch to Bangla">বাং</button><button className="portal-button" type="button" onClick={() => document.querySelector('#how-it-works')?.scrollIntoView({ behavior: 'smooth' })}>How we serve <span>↗</span></button><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
     <section className="hero-copy"><p className="eyebrow hero-name"><span /> DWEEP ONE</p><h1>Your island,<br /><em>beautifully connected.</em></h1><p className="intro">Stay, move, eat, explore and care for Saint Martin—through one calm, trusted place.</p><button className="explore-button" type="button" onClick={() => document.querySelector('#how-it-works')?.scrollIntoView({ behavior: 'smooth' })}><span>See how it works</span><i>↓</i></button></section>
@@ -240,11 +265,18 @@ function ProviderDirectory({ categoryId }) {
   const directory = providerDirectory[categoryId]
   if (!directory) return null
   return <section className="provider-directory">
-    <div className={`provider-banner ${directory.image ? '' : 'no-image'}`}>{directory.image && <div className="provider-media"><img src={directory.image} alt={directory.imageAlt} />{directory.secondaryImage && <img src={directory.secondaryImage} alt="Illustrative island seafood and food-stall scene" />}</div>}<div><p className="dash-kicker">PUBLIC CONTACT DIRECTORY · 2026</p><h2>Find a local contact.</h2><p>{directory.note}</p>{directory.image && <small>Category images are AI-generated and illustrative—not verified photographs of any listed business.</small>}</div></div>
+    <div className={`provider-banner ${directory.image ? '' : 'no-image'}`}>{directory.image && <div className="provider-media"><img src={directory.image} alt={directory.imageAlt} referrerPolicy="no-referrer" />{directory.secondaryImage && <img src={directory.secondaryImage} alt="Real Saint Martin seafood and food-market scene" referrerPolicy="no-referrer" />}{directory.imageSourceUrl && <a className="provider-banner-credit" href={directory.imageSourceUrl} target="_blank" rel="noreferrer">Real photograph · {directory.imageCredit} ↗</a>}</div>}<div><p className="dash-kicker">PUBLIC CONTACT DIRECTORY · 2026</p><h2>Find a local contact.</h2><p>{directory.note}</p>{directory.image && <small>All directory photographs are sourced from real business, booking, travel or news pages. Each card states whether its image is the exact property or a clearly labelled service-area scene.</small>}</div></div>
     <div className="provider-heading"><div><p className="dash-kicker">CONTACTS FROM YOUR DOCUMENT</p><h3>{directory.providers.length} listings to confirm directly</h3></div><p>Publication here does not prove that a business is operating today or that a number will be answered. Never send payment before confirming identity and terms.</p></div>
     <div className="provider-grid">{directory.providers.map((provider, index) => {
       const phone = provider.contact.match(/0\d[\d ]{8,}/)?.[0]?.replace(/\s/g, '')
-      return <article className="provider-card" key={`${provider.name}-${index}`}><div className="provider-card-top"><span>{String(index + 1).padStart(2, '0')}</span><small>{provider.status}</small></div><h4>{provider.name}</h4><p className="provider-location"><Icon name="island" size={16} /> {provider.location}</p><div className="provider-contact"><span>PUBLIC CONTACT</span><strong>{provider.contact}</strong>{provider.email && <a href={`mailto:${provider.email}`}>{provider.email}</a>}</div><p className="provider-source">{provider.source}</p>{phone ? <a className="contact-action" href={`tel:${phone}`}>Call public number <span>↗</span></a> : <span className="contact-action disabled">Confirm locally</span>}</article>
+      return <article className="provider-card" key={`${provider.name}-${index}`}>
+        <div className={`provider-card-photo ${provider.photo ? '' : 'unavailable'}`}>
+          {provider.photo ? <img src={provider.photo} alt={provider.photoAlt} loading="lazy" referrerPolicy="no-referrer" onError={(event) => event.currentTarget.parentElement.classList.add('load-failed')} /> : <div className="photo-empty"><Icon name="island" size={25} /><span>Business-specific photo<br />not verified online</span></div>}
+          {provider.photo && <span className="photo-fallback">Source image is temporarily unavailable</span>}
+          <div className="photo-provenance"><span>{provider.photoMatch || 'Photo unavailable'}</span>{provider.photoSourceUrl && <a href={provider.photoSourceUrl} target="_blank" rel="noreferrer">{provider.photoCredit || 'View source'} ↗</a>}</div>
+        </div>
+        <div className="provider-card-body"><div className="provider-card-top"><span>{String(index + 1).padStart(2, '0')}</span><small>{provider.status}</small></div><h4>{provider.name}</h4><p className="provider-location"><Icon name="island" size={16} /> {provider.location}</p><div className="provider-contact"><span>PUBLIC CONTACT</span><strong>{provider.contact}</strong>{provider.email && <a href={`mailto:${provider.email}`}>{provider.email}</a>}</div><p className="provider-source">{provider.source}</p>{phone ? <a className="contact-action" href={`tel:${phone}`}>Call public number <span>↗</span></a> : <span className="contact-action disabled">Confirm locally</span>}</div>
+      </article>
     })}</div>
   </section>
 }
@@ -255,7 +287,7 @@ function ServicePage({ categoryId, onBack, onCategory }) {
     <header className="service-page-header"><Mark /><button type="button" onClick={onBack}>← Back to island</button><span>DWEEP ONE · SERVICES</span></header>
     <div className="service-page-hero"><div className="service-breadcrumb">ISLAND SERVICES / {serviceNames[active.id].toUpperCase()}</div><div className="service-page-title"><div><p>{active.eyebrow}</p><h1>{serviceNames[active.id]}</h1><span>{active.description}</span></div><div className="service-page-art"><Icon name={active.icon} size={112} /></div></div></div>
     <nav className="service-page-tabs" aria-label="Service pages">{primaryServiceIds.map((id) => { const category = categories.find((item) => item.id === id); return <button type="button" className={id === active.id ? 'active' : ''} key={id} onClick={() => onCategory(id)}><Icon name={category.icon} size={18} /><span>{serviceNames[id]}</span></button> })}</nav>
-    <main className="service-options"><div className="service-options-heading"><div><p className="dash-kicker">AVAILABLE OPTIONS</p><h2>Choose what fits<br /><em>your island plan.</em></h2></div><p>These are presentation-stage service options. Live prices, owner availability and requests will be connected in the next functional phase.</p></div><div className="option-grid">{active.items.map((item, index) => <article className="option-card" key={item.title}><div className="option-icon"><Icon name={item.icon} size={29} /></div><div className="option-index">{String(index + 1).padStart(2, '0')}</div><h4>{item.title}</h4><p>{item.subtitle}</p><div className="option-foot"><span>{item.meta}</span><small>{item.status}</small></div><button type="button"><span>View service details</span> ↗</button></article>)}</div></main>
+    <main className="service-options"><div className="service-options-heading"><div><p className="dash-kicker">AVAILABLE OPTIONS</p><h2>Choose what fits<br /><em>your island plan.</em></h2></div><p>These are presentation-stage service options. Live prices, owner availability and requests will be connected in the next functional phase.</p></div><div className="option-grid">{active.items.map((item, index) => <article className={`option-card ${item.image ? 'has-image' : ''}`} key={item.title}>{item.image && <img className="option-card-image" src={item.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(event) => event.currentTarget.classList.add('load-failed')} />}<div className="option-icon"><Icon name={item.icon} size={29} /></div><div className="option-index">{String(index + 1).padStart(2, '0')}</div><h4>{item.title}</h4><p>{item.subtitle}</p><div className="option-foot"><span>{item.meta}</span><small>{item.status}</small></div><button type="button"><span>View service details</span> ↗</button></article>)}</div></main>
     <ProviderDirectory categoryId={active.id} />
     <section className="service-handoff"><div><p className="dash-kicker">HOW THIS SERVICE WORKS</p><h2>Simple for visitors.<br />Focused for owners.</h2></div><ol><li><b>01</b><span><strong>Browse</strong><small>Compare the right options</small></span></li><li><b>02</b><span><strong>Request</strong><small>Share dates and needs</small></span></li><li><b>03</b><span><strong>Review</strong><small>Owner checks availability</small></span></li><li><b>04</b><span><strong>Confirm</strong><small>Receive the final details</small></span></li></ol></section>
     <footer className="service-page-footer"><Mark /><button type="button" onClick={onBack}>Return to island banner ↑</button></footer>
@@ -303,7 +335,26 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'auto' })
     setWelcomeStage('arriving')
   }
-  return <main>{welcomeStage !== 'hidden' && <WelcomeVoyage stage={welcomeStage} onArrived={() => setWelcomeStage('ready')} onEnter={enterIsland} />}{currentPage === 'home' ? <><Hero loaded={loaded} setLoaded={setLoaded} menuOpen={menuOpen} setMenuOpen={setMenuOpen} onCategory={openCategory} /><HomeSections onCategory={openCategory} onReplay={replayVoyage} /></> : <ServicePage categoryId={currentPage} onBack={returnHome} onCategory={openCategory} />}<div className={`loading-curtain ${loaded ? 'done' : ''}`} aria-hidden="true"><Mark /></div></main>
+  return <main>
+    {welcomeStage === 'hidden' && <EmergencyAlerts />}
+    {welcomeStage !== 'hidden' && <WelcomeVoyage stage={welcomeStage} onArrived={() => setWelcomeStage('ready')} onEnter={enterIsland} />}{currentPage === 'home' ? <><Hero loaded={loaded} setLoaded={setLoaded} menuOpen={menuOpen} setMenuOpen={setMenuOpen} onCategory={openCategory} /><HomeSections onCategory={openCategory} onReplay={replayVoyage} /></> : <ServicePage categoryId={currentPage} onBack={returnHome} onCategory={openCategory} />}<div className={`loading-curtain ${loaded ? 'done' : ''}`} aria-hidden="true"><Mark /></div></main>
+}
+
+function EmergencyAlerts() {
+  const panel = useRef(null)
+  return <>
+    <button className="emergency-trigger" type="button" aria-haspopup="dialog"
+      onClick={() => panel.current.showModal()}>
+      <Icon name="notice" size={20} /> Emergency
+    </button>
+    <dialog ref={panel} className="emergency-panel" aria-labelledby="emergency-title">
+      <h2 id="emergency-title">Emergency alerts</h2>
+      <a href="tel:999">Call emergency services · 999</a>
+      <a href="tel:1090">Hear disaster warnings · 1090</a>
+      <a href="https://rapid.ddm.gov.bd/hazard/list">View official hazard updates ↗</a>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+  </>
 }
 
 createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
