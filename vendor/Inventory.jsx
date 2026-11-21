@@ -1,0 +1,80 @@
+import { useState } from 'react'
+import { ActionForm, Field, money, Notice, Status, useData } from '../client/src/panels/Workspace'
+
+const kindNames = { room: 'Room type', menu: 'Menu item', seating: 'Seating', service: 'Service' }
+const kinds = { hotel: ['room'], restaurant: ['menu', 'seating'], other: ['service'] }
+
+export function PhotoForm({ photo, save, itemId }) {
+  return <details><summary>{photo ? 'Change photo' : 'Add photo'}</summary>
+    {photo && <img className="ws-photo" src={photo.url} alt="Current listing" />}
+    <ActionForm label="Upload photo" submit={async ({ file }) => {
+      if (!file?.size || file.size > 3 * 1024 * 1024) throw new Error('Choose a PNG, JPEG or WebP up to 3 MiB.')
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result.split(',')[1])
+        reader.onerror = () => reject(new Error('This file could not be read.'))
+        reader.readAsDataURL(file)
+      })
+      return save({ action: 'photo', data, itemId })
+    }}><Field label="Photo (up to 3 MiB)" type="file" name="file" accept="image/png,image/jpeg,image/webp" /></ActionForm>
+  </details>
+}
+function ItemForm({ business, item, save }) {
+  const options = kinds[business.category]
+  const [kind, setKind] = useState(item?.kind || options[0])
+  return <ActionForm label={item ? 'Save item' : 'Add item'} reset={!item} submit={values => save({
+    action: 'item', itemId: item?._id, name: values.name, kind, price: Number(values.price), capacity: Number(values.capacity),
+    available: values.available === 'yes', slots: values.slots?.split(',').map(value => value.trim()),
+  })}>
+    <Field label="Type"><select value={kind} disabled={Boolean(item)} onChange={e => setKind(e.target.value)}>
+      {options.map(key => <option key={key} value={key}>{kindNames[key]}</option>)}</select></Field>
+    <Field label="Item name" name="name" defaultValue={item?.name} maxLength="120" />
+    <Field label={kind === 'room' ? 'Nightly price (BDT)' : 'Unit price (BDT)'} name="price" type="number" min="0" max="1000000" step=".01" defaultValue={item?.price} />
+    {kind !== 'menu' && <Field label={kind === 'seating' ? 'Seats per time slot' : kind === 'room' ? 'Rooms per night' : 'Units per day'} name="capacity" type="number" min="1" max="10000" defaultValue={item?.capacity || 1} />}
+    {kind === 'seating' && <Field label="Daily times (HH:MM, comma separated)" name="slots" placeholder="12:00, 18:30" defaultValue={item?.slots?.join(', ')} />}
+    <Availability available={item?.available ?? true} />
+  </ActionForm>
+}
+function Availability({ available }) {
+  return <Field label="Availability"><select name="available" defaultValue={available ? 'yes' : 'no'}>
+    <option value="yes">Available</option><option value="no">Unavailable</option></select></Field>
+}
+function DateRules({ item, save }) {
+  return <details><summary>Date-specific pricing and availability</summary>
+    {(item.dates || []).map(day => <div className="ws-group" key={day.date}>
+      <p>{day.date} · {money(day.price)} · {day.capacity} units · {day.available ? 'Available' : 'Closed'}</p>
+      <ActionForm label="Restore default for this date" submit={() => save({ action: 'date', itemId: item._id, date: day.date, reset: true })} />
+    </div>)}
+    <ActionForm label="Save date override" submit={values => save({ ...values, action: 'date', itemId: item._id,
+      price: Number(values.price), capacity: Number(values.capacity), available: values.available === 'yes' })}>
+      <Field label="Service date" name="date" type="date" /><Field label="Unit price (BDT)" type="number" name="price" min="0" step=".01" defaultValue={item.price} />
+      <Field label="Capacity" type="number" name="capacity" min="0" max="10000" defaultValue={item.capacity} /><Availability available={true} />
+    </ActionForm>
+  </details>
+}
+function AvailabilityLookup({ item, business, version }) {
+  const [date, setDate] = useState('')
+  const [retry, setRetry] = useState(0)
+  const result = useData(date && 'vendor?' + new URLSearchParams({ view: 'availability', date, itemId: item._id, businessId: business._id }), version + '-' + retry)
+  return <details><summary>Check remaining capacity</summary>
+    <Field label="Check date"><input type="date" value={date} onChange={e => setDate(e.target.value)} /></Field>
+    {date && (result.data ? <div><p>Unit price · {money(result.data.price)}</p>{result.data.slots.map(row =>
+      <p key={row.slot}>{row.slot && row.slot + ' · '}{row.remaining} available · {row.reserved} reserved</p>)}</div> :
+      <Notice error={result.error} retry={() => setRetry(n => n + 1)}/>)}
+  </details>
+}
+export function Inventory({ business, items, save, version }) {
+  return <>
+    <section className="ws-card"><h2>Add inventory</h2><ItemForm business={business} save={save} /></section>
+    <section className="ws-card"><h2>{business.name} inventory</h2>
+      {!items.length && <p className="ws-empty">Add your first {kindNames[kinds[business.category][0]].toLowerCase()} above.</p>}
+      {items.map(item => <article className="ws-group" key={item._id}>
+        <div className="ws-section-title"><div><h3>{item.name}</h3><p>{kindNames[item.kind]} · {money(item.price)}{item.capacity > 0 && ' · Capacity ' + item.capacity}</p></div>
+          <Status value={item.available ? 'available' : 'unavailable'} /></div>
+        <details><summary>Edit item</summary><ItemForm business={business} item={item} save={save}/></details>
+        {item.kind !== 'menu' && <><AvailabilityLookup item={item} business={business} version={version}/><DateRules item={item} save={save} /></>}
+        <PhotoForm photo={item.photo} itemId={item._id} save={save} />
+      </article>)}
+    </section>
+  </>
+}

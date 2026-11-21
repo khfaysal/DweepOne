@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { MongoClient } from 'mongodb'
+import { collection, closeDatabase } from './database.js'
 import { v2 as cloudinary } from 'cloudinary'
 
 export const maxBytes = 3 * 1024 * 1024
@@ -11,32 +11,11 @@ function required(key) {
   return process.env[key]
 }
 
-let connection
-async function connect() {
-  const client = new MongoClient(required('MONGODB_URI'), { maxPoolSize: 5, serverSelectionTimeoutMS: 5000 })
-  try {
-    const collection = client.db(required('MONGODB_DATABASE')).collection('images')
-    await collection.createIndex({ archived: 1, _id: 1 })
-    return { client, collection }
-  } catch (error) {
-    await client.close()
-    throw error
-  }
+export function images() {
+  return collection('images', [{ key: { archived: 1, _id: 1 } }])
 }
 
-export async function images() {
-  connection ??= connect().catch(error => {
-    connection = undefined
-    throw error
-  })
-  return (await connection).collection
-}
-
-export async function closeImages() {
-  const active = await connection
-  connection = undefined
-  await active?.client.close()
-}
+export { closeDatabase as closeImages }
 
 export function metadata(input, partial = false) {
   const fields = {}
@@ -67,24 +46,27 @@ export async function storeImage(bytes, input) {
   const collection = await images()
   const existing = await collection.findOne({ _id })
   if (existing) return existing
+  const asset = await uploadAsset(bytes, format, fields.name, 'dweep/images/' + _id, 'dweep/images')
+  const now = new Date()
+  const doc = { ...fields, ...asset, createdAt: now, updatedAt: now, archived: false }
+  await collection.updateOne({ _id }, { $setOnInsert: doc }, { upsert: true })
+  return collection.findOne({ _id })
+}
+
+export async function uploadAsset(bytes, format, name, publicId, folder) {
   cloudinary.config({
     cloud_name: required('CLOUDINARY_CLOUD_NAME'),
     api_key: required('CLOUDINARY_API_KEY'),
     api_secret: required('CLOUDINARY_API_SECRET'),
     secure: true,
   })
-  const publicId = 'dweep/images/' + _id
   const asset = await new Promise((resolve, reject) => {
     cloudinary.uploader.upload_stream({
       public_id: publicId, overwrite: false, resource_type: 'image',
-      allowed_formats: [format], asset_folder: 'dweep/images', display_name: fields.name,
+      allowed_formats: [format], asset_folder: folder, display_name: name,
     }, (error, result) => error ? reject(error) : resolve(result)).end(bytes)
   })
   if (asset.public_id !== publicId || !asset.secure_url?.startsWith('https://res.cloudinary.com/') ||
       !(asset.width > 0 && asset.height > 0)) throw new Error('Invalid upload response')
-  const now = new Date()
-  const doc = { ...fields, cloudinaryPublicId: publicId, url: asset.secure_url,
-    width: asset.width, height: asset.height, createdAt: now, updatedAt: now, archived: false }
-  await collection.updateOne({ _id }, { $setOnInsert: doc }, { upsert: true })
-  return collection.findOne({ _id })
+  return { cloudinaryPublicId: publicId, url: asset.secure_url, width: asset.width, height: asset.height }
 }

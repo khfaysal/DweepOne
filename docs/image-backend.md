@@ -1,6 +1,6 @@
 # Image backend and migration
 
-The React app keeps its existing hash routes, CSS, image elements and alt text. The hero and ferry use a build-time map in `src/image-manifest.json`. An empty map uses the bundled PNGs. A failed CDN request also falls back to the corresponding bundled PNG. The hero has different alt text in its informative and decorative placements. The frontend does not need a database request to render either image.
+The React app keeps its existing hash routes, CSS, image elements and alt text. The hero and ferry use a build-time map in `client/src/image-manifest.json`. An empty map uses the bundled PNGs. A failed CDN request also falls back to the corresponding bundled PNG. The hero has different alt text in its informative and decorative placements. The frontend does not need a database request to render either image.
 
 ## Configure development services
 

@@ -1,0 +1,51 @@
+.account-page {
+  min-height: 100svh;
+  background: #eff5f0;
+  color: #123e3d;
+  padding: clamp(1.1rem, 5vw, 4rem);
+}
+.account-shell { max-width: 38rem; margin: auto; }
+.account-shell header, .account-card nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.account-shell header { padding: 0 0 1.5rem; }
+.account-shell header span { font-size: .75rem; font-weight: 600; letter-spacing: .14em; }
+.account-page a { color: #075953; text-underline-offset: .2em; }
+.account-card {
+  background: #fff;
+  border: 1px solid #cbdcd4;
+  border-radius: 1rem;
+  padding: clamp(1.3rem, 5vw, 3rem);
+  overflow-wrap: anywhere;
+}
+.account-card h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: 0 0 1.25rem; }
+.account-card h2 { margin: 2rem 0 .6rem; font-size: 1.3rem; }
+.account-card p { line-height: 1.6; }
+.account-card form, .account-card label { display: grid; gap: .5rem; }
+.account-card form { gap: 1.15rem; }
+.account-card input, .account-card select, .account-card textarea {
+  width: 100%;
+  font: inherit;
+  padding: .8rem;
+  background: white;
+  color: inherit;
+  border: 1px solid #859f96;
+  border-radius: .45rem;
+}
+.account-card :focus-visible { outline: 3px solid #168a82; outline-offset: 2px; }
+.account-card button {
+  font: inherit;
+  background: #075953;
+  color: white;
+  border: 0;
+  padding: .8rem 1.2rem;
+  border-radius: .5rem;
+  cursor: pointer;
+}
+.account-card button:disabled { opacity: .65; cursor: wait; }
+.account-card nav, .account-card .account-signout { margin-top: 1.5rem; }
+.account-card [role="alert"] { margin: .5rem 0; color: #9a2f21; }
