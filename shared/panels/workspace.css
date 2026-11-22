@@ -25,8 +25,8 @@
 .ws h3 { font-size:1.05rem; }
 .ws-heading p,.ws-list p,.ws-muted { color:var(--muted); }
 .ws-heading p { margin-top:.65rem; }
-.ws-hero { color:white; padding:clamp(1.5rem,3vw,3rem); min-height:11.5rem; border-radius:.8rem; background:linear-gradient(90deg,#073d3cf5 10%,#063638c9 55%,#123a333d),url('../assets/saint-martin-hero.png') center 57%/cover; }
-.ws-admin .ws-hero { background-image:linear-gradient(90deg,#112f40f5 10%,#163647bf 60%,#112d3040),url('../assets/saint-martin-hero.png'); }
+.ws-hero { color:white; padding:clamp(1.5rem,3vw,3rem); min-height:11.5rem; border-radius:.8rem; background:linear-gradient(90deg,#073d3cf5 10%,#063638c9 55%,#123a333d),url('../../client/src/assets/saint-martin-hero.png') center 57%/cover; }
+.ws-admin .ws-hero { background-image:linear-gradient(90deg,#112f40f5 10%,#163647bf 60%,#112d3040),url('../../client/src/assets/saint-martin-hero.png'); }
 .ws-hero p { color:white; max-width:50ch; }
 .ws-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); gap:1rem; margin:0 0 1.4rem; }
 .ws-stats div,.ws-card { border:1px solid var(--line); background:white; border-radius:.7rem; }

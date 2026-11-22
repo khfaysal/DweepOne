@@ -12,7 +12,7 @@ export function localApi() {
     name: 'dweep-local-api', apply: 'serve',
     configureServer(server) {
       if (process.env.VERCEL || process.env.VERCEL_ENV) return
-      try { process.loadEnvFile('.env.local') } catch (error) { if (error.code !== 'ENOENT') throw error }
+      try { process.loadEnvFile(new URL('../.env.local', import.meta.url)) } catch (error) { if (error.code !== 'ENOENT') throw error }
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url, 'http://localhost')
         if (!Object.hasOwn(handlers, url.pathname)) return next()

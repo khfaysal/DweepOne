@@ -1,4 +1,5 @@
-import { Icon, Mark } from './Brand'
+import { accountLink } from '../../shared/links'
+import { Icon, Mark } from '../../shared/Brand'
 import { StrictMode, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import heroImage from './assets/saint-martin-hero.png'
@@ -6,9 +7,7 @@ import ferryImage from './assets/passenger-ferry.png'
 import { providerDirectory } from './providerData'
 import manifest from './image-manifest.json'
 import './styles.css'
-import { VendorPanel } from '../../vendor/VendorPanel'
-import { SuperAdminPanel } from '../../super-admin/SuperAdminPanel'
-import { Account, accountRoutes } from './panels/Account'
+import { Account, accountRoutes } from '../../shared/panels/Account'
 
 function managedImage(path, local) {
   return {
@@ -345,8 +344,6 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'auto' })
     setWelcomeStage('arriving')
   }
-  if (currentPage.startsWith('vendor/')) return <VendorPanel key={currentPage} route={currentPage} />
-  if (currentPage === 'admin/dashboard') return <SuperAdminPanel />
   if (accountRoutes.includes(currentPage)) {
     return <Account key={currentPage} route={currentPage} registrationRole={currentPage === 'register' ? 'customer' : undefined} />
   }
@@ -371,5 +368,17 @@ function EmergencyAlerts() {
     </dialog>
   </>
 }
+
+// Keep customer-site bookmarks to the former staff routes working.
+function redirectStaffBookmark() {
+  const route = window.location.hash.slice(2).split('?')[0]
+  if (['vendor/register', 'vendor/dashboard', 'admin/dashboard'].includes(route)) {
+    const destination = new URL(accountLink(route))
+    destination.hash = window.location.hash
+    window.location.replace(destination.href)
+  }
+}
+window.addEventListener('hashchange', redirectStaffBookmark)
+redirectStaffBookmark()
 
 createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)

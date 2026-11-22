@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { passwordLimits } from '../../../password-policy.js'
+import { passwordLimits } from '../../password-policy.js'
 import { request } from '../request'
+import { accountLink, panelLink } from '../links'
 import './account.css'
 
+const signInTitle = { client: 'Sign in', vendor: 'Vendor sign in', 'super-admin': 'Super admin sign in' }
 const home = { customer: 'account', vendor: 'vendor/dashboard', super_admin: 'admin/dashboard' }
-export const accountRoutes = ['login', 'register', 'vendor/register', ...Object.values(home)]
+export const accountRoutes = ['login', 'register', 'account']
 
 function Credentials({ registrationRole, onLogin }) {
   const [created, setCreated] = useState(false)
@@ -36,7 +38,7 @@ function Credentials({ registrationRole, onLogin }) {
   }
 
   return <>
-    <h1>{signingUp ? (registrationRole === 'vendor' ? 'Create a vendor account' : 'Create an account') : 'Sign in'}</h1>
+    <h1>{signingUp ? (registrationRole === 'vendor' ? 'Create a vendor account' : 'Create an account') : signInTitle[import.meta.env.PANEL]}</h1>
     {created && <p role="status">Your account is ready. Sign in to continue.</p>}
     <form onSubmit={submit}>
       {signingUp && <label>Your name<input name="name" autoComplete="name" required maxLength="100" /></label>}
@@ -48,8 +50,8 @@ function Credentials({ registrationRole, onLogin }) {
       <button disabled={busy}>{busy ? 'Please wait…' : signingUp ? 'Create account' : 'Sign in'}</button>
     </form>
     <nav aria-label="Account options">
-      {signingUp ? <a href="#/login">Sign in to an existing account</a> :
-        <><a href="#/register">Create a customer account</a><a href="#/vendor/register">Register as a vendor</a></>}
+      {signingUp ? <a href={accountLink(registrationRole === 'vendor' ? home.vendor : 'login')}>Sign in to an existing account</a> :
+        <><a href={accountLink('register')}>Create a customer account</a><a href={accountLink('vendor/register')}>Register as a vendor</a></>}
     </nav>
   </>
 }
@@ -89,7 +91,7 @@ export function Account({ route, registrationRole, workspace: Workspace }) {
     if (route === home[account.role]) {
       setRetry(value => value + 1)
     } else {
-      window.location.hash = '/' + home[account.role]
+      window.location.assign(accountLink(home[account.role]))
     }
   }
   let content
@@ -100,12 +102,12 @@ export function Account({ route, registrationRole, workspace: Workspace }) {
   else content = <>
     <h1>Your account</h1>
     <p>Signed in as <strong>{user.name}</strong><br />{user.email}</p>
-    {dashboard !== route && <p><a href={'#/' + dashboard}>Open your {user.role === 'super_admin' ? 'admin' : user.role} account</a></p>}
+    {dashboard !== route && <p><a href={accountLink(dashboard)}>Open your {user.role === 'super_admin' ? 'admin' : user.role} account</a></p>}
     <button type="button" className="account-signout" onClick={logout} disabled={busy}>Sign out</button>
   </>
 
   return <main className="account-page">
-    <div className="account-shell"><header><a href="#home">← Back to the island</a><span>DWEEP ONE</span></header>
+    <div className="account-shell"><header><a href={panelLink('client', '#home')}>← Back to the island</a><span>DWEEP ONE</span></header>
       <div className="account-card">{content}</div>
     </div>
   </main>

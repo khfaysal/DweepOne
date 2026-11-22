@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react'
-import { request } from '../client/src/request'
-import { ActionForm, BookingList, Field } from '../client/src/panels/Workspace'
+import { request } from '../shared/request'
+import { ActionForm, BookingList, Field } from '../shared/panels/Workspace'
 
 export function Reservations({ business, items, initial, save }) {
   const available = items.filter(item => item.available && item.kind !== 'menu')

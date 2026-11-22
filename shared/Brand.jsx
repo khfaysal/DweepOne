@@ -1,3 +1,4 @@
+import { panelLink } from './links'
 const pathMap = {
   ride: 'M5 18h3l3-8h8l3 8h2M8 18a3 3 0 1 0 0 .1M21 18a3 3 0 1 0 0 .1M11 10l-2-3h3',
   stay: 'M4 21V9l8-6 8 6v12M8 21v-8h8v8M10 16h4', food: 'M7 3v8M4 3v5c0 2 6 2 6 0V3M7 11v10M17 3v18M17 3c4 3 4 8 0 10',
@@ -18,6 +19,6 @@ export function Icon({ name, size = 24 }) {
 }
 
 export function Mark() {
-  return <a className="brand" href="#home" aria-label="Dweep One home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5C24 1 36 8 38 19c2 12-8 25-20 24C8 42 5 31 8 22c2-7 1-13 5-17Z" /><path d="M16 29c5-1 8 1 12-1 4-1 6-5 7-8M14 35c5-1 8 2 13 0" /></svg><span><strong>DWEEP ONE</strong><small>Saint Martin's Island</small></span></a>
+  return <a className="brand" href={panelLink('client', '#home')} aria-label="Dweep One home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5C24 1 36 8 38 19c2 12-8 25-20 24C8 42 5 31 8 22c2-7 1-13 5-17Z" /><path d="M16 29c5-1 8 1 12-1 4-1 6-5 7-8M14 35c5-1 8 2 13 0" /></svg><span><strong>DWEEP ONE</strong><small>Saint Martin's Island</small></span></a>
 }
 

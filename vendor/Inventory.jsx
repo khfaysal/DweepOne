@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ActionForm, Field, money, Notice, Status, useData } from '../client/src/panels/Workspace'
+import { ActionForm, Field, money, Notice, Status, useData } from '../shared/panels/Workspace'
 
 const kindNames = { room: 'Room type', menu: 'Menu item', seating: 'Seating', service: 'Service' }
 const kinds = { hotel: ['room'], restaurant: ['menu', 'seating'], other: ['service'] }

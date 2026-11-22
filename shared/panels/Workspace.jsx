@@ -1,3 +1,4 @@
+import { panelLink } from '../links'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Icon, Mark } from '../Brand'
 import { request } from '../request'
@@ -14,7 +15,7 @@ export function usePanelLocation() {
   function link(view, business = params.get('business')) {
     const next = new URLSearchParams({ view })
     if (business) next.set('business', business)
-    return base + '?' + next.toString()
+    return (base || '#/' + (import.meta.env.PANEL === 'vendor' ? 'vendor/dashboard' : 'admin/dashboard')) + '?' + next.toString()
   }
   return { view: params.get('view') || 'overview', businessId: params.get('business'), link }
 }
@@ -40,7 +41,7 @@ export function Workspace({ role, user, logout, signingOut, nav, active, childre
         <a key={key} href={href} onClick={() => setMenuOpen(false)} aria-current={active === key ? 'page' : undefined}><Icon name={icon} size={20}/>{label}</a>)}</nav>
       <div className="ws-profile"><b>{user.name}</b><small>{user.email}</small><button onClick={logout} disabled={signingOut}>Sign out</button></div>
     </aside>
-    <main className="ws-main"><header className="ws-top"><span>Saint Martin’s Island</span><a href="#home">Visit customer site</a></header>{children}</main>
+    <main className="ws-main"><header className="ws-top"><span>Saint Martin’s Island</span><a href={panelLink('client', '#home')}>Visit customer site</a></header>{children}</main>
   </div>
 }
 export function Heading({ title, children, action, hero = false }) {

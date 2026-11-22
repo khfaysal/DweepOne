@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { passwordLimits } from '../password-policy.js'
-import { Account } from '../client/src/panels/Account'
-import { request } from '../client/src/request'
-import { ActionForm, BookingList, Field, Heading, Notice, Stats, Status, Workspace, dayLabel, useData, usePanelLocation } from '../client/src/panels/Workspace'
+import { Account } from '../shared/panels/Account'
+import { request } from '../shared/request'
+import { ActionForm, BookingList, Field, Heading, Notice, Stats, Status, Workspace, dayLabel, useData, usePanelLocation } from '../shared/panels/Workspace'
 
 const navigation = [
   ['overview', 'Overview', 'explore'], ['reviews', 'Review queue', 'notice'], ['businesses', 'Businesses', 'shop'],

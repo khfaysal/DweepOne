@@ -1,10 +1,3 @@
-import { defineConfig } from 'vite'
-import { localApi } from './scripts/local-api.js'
-import react from '@vitejs/plugin-react'
+import { panelConfig } from './scripts/panel-config.js'
 
-export default defineConfig({
-  root: 'client',
-  envDir: '..',
-  build: { outDir: '../dist', emptyOutDir: true },
-  plugins: [react(), localApi()],
-})
+export default panelConfig('client', 5173, '../dist')

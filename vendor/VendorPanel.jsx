@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Account } from '../client/src/panels/Account'
-import { request } from '../client/src/request'
-import { ActionForm, Field, Heading, Notice, Stats, Status, Workspace, useData, usePanelLocation } from '../client/src/panels/Workspace'
+import { Account } from '../shared/panels/Account'
+import { request } from '../shared/request'
+import { ActionForm, Field, Heading, Notice, Stats, Status, Workspace, useData, usePanelLocation } from '../shared/panels/Workspace'
 import { Inventory, PhotoForm } from './Inventory'
 import { Reservations } from './Reservations'
 
