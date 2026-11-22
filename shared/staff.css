@@ -1,0 +1,8 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'DM Sans', sans-serif; }
+button, input, select, textarea { font: inherit; }
+.brand { display: flex; align-items: center; gap: .75rem; color: white; text-decoration: none; }
+.brand svg { width: 41px; height: 41px; fill: none; stroke: #c8eadd; stroke-width: 1.5; }
+.brand svg path:last-child { stroke: #f4cb73; }
+.brand span { display: grid; }
+.line-icon { fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }

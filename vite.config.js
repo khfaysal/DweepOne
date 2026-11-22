@@ -1,6 +1,3 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { panelConfig } from './scripts/panel-config.js'
 
-export default defineConfig({
-  plugins: [react()],
-})
+export default panelConfig('client', 5173, '../dist')
