@@ -9,7 +9,9 @@ function subscribe(listener) {
 }
 
 function App() {
-  const register = useSyncExternalStore(subscribe, () => location.hash.split('?')[0] === '#/vendor/register')
+  const register = useSyncExternalStore(subscribe, () => import.meta.env.SAME_ORIGIN_PANELS
+    ? location.pathname.replace(/\/$/, '') === '/vendor/register'
+    : location.hash.split('?')[0] === '#/vendor/register')
   const route = register ? 'vendor/register' : 'vendor/dashboard'
   return <VendorPanel key={route} route={route} />
 }

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/vendor", "destination": "/vendor/index.html" },
+    { "source": "/vendor/dashboard", "destination": "/vendor/index.html" },
+    { "source": "/vendor/register", "destination": "/vendor/index.html" },
+    { "source": "/admin", "destination": "/admin/index.html" },
+    { "source": "/admin/dashboard", "destination": "/admin/index.html" }
+  ]
+}

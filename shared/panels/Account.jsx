@@ -78,7 +78,11 @@ export function Account({ route, registrationRole, workspace: Workspace }) {
     try {
       await request('auth', { action: 'logout' })
       setUser(null)
-      window.location.hash = '/login'
+      if (import.meta.env.SAME_ORIGIN_PANELS && import.meta.env.PANEL !== 'client') {
+        window.location.replace(import.meta.env.BASE_URL)
+      } else {
+        window.location.hash = '/login'
+      }
     } catch (err) {
       setError(err.message)
     } finally {
