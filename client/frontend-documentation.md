@@ -14,6 +14,10 @@ Supervisor: [To be completed]
 
 Document status: Proposed scope; not a claim of implemented functionality.
 
+November 2026 scope addition: The team has proposed QR-based ship boarding and return tracking. See `docs/ship-passenger-tracking.md` for the current feature design and official-policy caveats. The earlier exclusion of ticket sales below remains the original proposal's scope; any authorized ticket purchase integration is a separate decision and is not implemented.
+
+November 2026 PlasticLoop addition: The team has proposed a small historical geography view with year-by-year island imagery and a separate approved waste-report overlay. See `docs/plasticloop-geography.md` for scope, source requirements and uncertainty labels. The `CoralLens` entry below describes the earlier, more advanced future analysis; the new map view is not implemented.
+
 
 SMART SAINT MARTIN  |  REVISED CAPSTONE DOCUMENTATION
 
