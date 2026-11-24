@@ -34,6 +34,8 @@ The collections are `users` (unique normalized email), `sessions` and `authAttem
 
 ## Verify locally
 
+From the repository root, run `npm ci` and `npm run db:check` on the computer running the app. The check loads `.env.local` and tests read access using the same MongoDB configuration as the server. A successful check prints “MongoDB connected.” After editing `.env.local`, restart the development server.
+
 Run `npm test` and `npm run build`. For the database-backed integration test, start a local disposable MongoDB replica set and pass its loopback URI. The test creates and removes a randomly named database.
 
 ```sh
