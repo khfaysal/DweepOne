@@ -373,9 +373,8 @@ function EmergencyAlerts() {
 function redirectStaffBookmark() {
   const route = window.location.hash.slice(2).split('?')[0]
   if (['vendor/register', 'vendor/dashboard', 'admin/dashboard'].includes(route)) {
-    const destination = new URL(accountLink(route))
-    destination.hash = window.location.hash
-    window.location.replace(destination.href)
+    const search = window.location.hash.slice(2 + route.length)
+    window.location.replace(accountLink(route) + search)
   }
 }
 window.addEventListener('hashchange', redirectStaffBookmark)

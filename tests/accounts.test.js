@@ -5,6 +5,7 @@ import { MongoClient } from 'mongodb'
 import auth from '../api/auth.js'
 import businesses from '../api/businesses.js'
 import admin from '../api/admin.js'
+import vendorApi from '../api/vendor.js'
 import { createUser, hashNewPassword } from '../server/auth.js'
 import { closeDatabase } from '../server/database.js'
 
@@ -94,6 +95,11 @@ test('accounts, roles, independent applications, session revocation and expiry a
   await createUser({ name: 'Operator', email: adminEmail, password }, 'super_admin')
   const operator = await login(adminEmail)
   assert.equal((await call(admin, { cookie: operator })).body.user.role, 'super_admin')
+  for (const cookie of [customer, operator]) {
+    assert.equal((await call(vendorApi, { cookie })).code, 403)
+    assert.equal((await post(vendorApi, { action: 'details' }, cookie)).code, 403)
+  }
+  assert.equal((await post(admin, { action: 'approve' }, vendor)).code, 403)
 
   assert.equal((await post(auth, { action: 'logout' }, vendor)).code, 204)
   assert.equal((await call(businesses, { cookie: vendor })).code, 401)

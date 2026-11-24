@@ -9,7 +9,7 @@ export function panelConfig(panel, port, outDir = 'dist') {
     root,
     envDir: '..',
     cacheDir: '../node_modules/.vite/' + panel,
-    define: { 'import.meta.env.PANEL': JSON.stringify(panel) },
+    define: { 'import.meta.env.PANEL': JSON.stringify(panel), 'import.meta.env.SAME_ORIGIN_PANELS': 'false' },
     server: {
       port,
       strictPort: true,

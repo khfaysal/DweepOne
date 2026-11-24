@@ -1,9 +1,24 @@
 # Run and deploy the three panels
 
-Install dependencies once with `npm ci` at the repository root. In separate terminals, change into `client`, `vendor`, or `super-admin` and run `npm run dev`. Their default ports are 5173, 5174, and 5175 respectively. Each server loads the root .env.local and serves the shared /api handlers. Any panel can run on its own.
+The repository contains three React/Vite apps. The root build packages each app with its own HTML and assets. All three call the Node functions in the root `api/` directory.
 
-Run `npm run build` inside a panel to produce that folder’s dist directory. Each build uses its own HTML and React entry point.
+| Panel | Entry URL | Other entry points |
+| --- | --- | --- |
+| Client | `/` | Existing links such as `/#/account` and `/#/service/stay` |
+| Vendor | `/vendor` | `/vendor/dashboard`, `/vendor/register` |
+| Super Admin | `/admin` | `/admin/dashboard` |
 
-For three Vercel projects, use the same repository root for all three so each includes the root api directory and shared dependencies. Set the install command to `npm ci`, the build command to `npm --prefix <folder> run build`, and the output directory to `<folder>/dist`. Replace <folder> with the panel folder for each project.
+## Deploy on Vercel
 
-Set VITE_CLIENT_URL, VITE_VENDOR_URL, and VITE_ADMIN_URL to the three public HTTPS origins before building. Configure the same MongoDB database and Cloudinary account on the server side of each project. Each panel calls /api on its own origin. The shared database connects accounts, business approvals and reservations across panels. Session cookies belong to the host, so separate production hostnames require separate sign-ins.
+1. Open the project that owns your domain. Verify its Git repository and production branch. Set **Root Directory** to the repository root and use Node.js 24.x.
+2. Deploy the revision containing `vercel.json`. It selects Vite, runs `npm run build`, publishes `dist`, and maps the staff entry URLs to their HTML files. The install command can use `npm ci` from the root lockfile.
+3. Configure the existing server variables in the appropriate Vercel environments before building. Accounts and sessions need `MONGODB_URI` and `MONGODB_DATABASE`. Use a transaction-capable MongoDB deployment for workspace operations. Image uploads use `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. Image-management writes use `IMAGE_ADMIN_TOKEN`. The combined build uses same-origin links and ignores the standalone `VITE_*_URL` settings.
+4. Open a Preview deployment and refresh each staff dashboard URL. A signed-out visitor should see that panel’s sign-in form. Check the authorized workspaces with test accounts in the Preview database, then deploy the tested revision to the production branch or promote a deployment built with the intended production settings.
+
+The host-wide session cookie works across all three panels. The server checks the session, role, business ownership and admin permissions on protected API requests. Administrator provisioning is described in [Accounts and business ownership](accounts.md).
+
+## Verify locally
+
+From the repository root, run `npm ci`, `npm run build`, `npm run test:routing`, and `npm test`. Set `TEST_MONGO_URI` to a disposable loopback replica set to include the database integration tests. Run `npm run preview` to open the combined build and shared API on one origin. Use development service settings in the root `.env.local` for local sign-ins.
+
+For hot reload, run `npm run dev` inside `client`, `vendor`, or `super-admin`. Their standalone servers use ports 5173, 5174, and 5175. Each panel also retains its individual build command.

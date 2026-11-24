@@ -11,11 +11,11 @@ const listen = notify => {
 export function usePanelLocation() {
   const hash = useSyncExternalStore(listen, () => window.location.hash)
   const [base, search] = hash.split('?')
-  const params = new URLSearchParams(search)
+  const params = new URLSearchParams(search ?? window.location.search)
   function link(view, business = params.get('business')) {
     const next = new URLSearchParams({ view })
     if (business) next.set('business', business)
-    return (base || '#/' + (import.meta.env.PANEL === 'vendor' ? 'vendor/dashboard' : 'admin/dashboard')) + '?' + next.toString()
+    return (base || '#') + '?' + next.toString()
   }
   return { view: params.get('view') || 'overview', businessId: params.get('business'), link }
 }
