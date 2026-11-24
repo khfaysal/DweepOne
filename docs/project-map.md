@@ -1,0 +1,71 @@
+# DweepOne project map
+
+Verified against the repository on 24 November 2026. This page describes the code that exists now. Older proposal documents describe a larger target and should not be read as a list of finished features.
+
+## What the project currently is
+
+DweepOne is a Saint Martin's Island tourism prototype with three React/Vite panels and one shared Node.js API. The panels are separate builds in one repository. They share account and workspace components, MongoDB collections, and Cloudinary-backed image handling. Vite serves the API locally through `scripts/local-api.js`; production expects the same handlers in `api/` as Vercel functions.
+
+```text
+client/ (visitor UI) ──┐
+vendor/ (business UI) ─┼── /api/* ── server/* ── MongoDB Atlas
+super-admin/ (admin) ──┘                  └───── Cloudinary images
+             └── shared/* components, request helper, panel links
+```
+
+## Directory ownership map
+
+| Path | Responsibility | Main files |
+| --- | --- | --- |
+| `client/` | Visitor landing page, service categories, contact directory, emergency dialog, customer sign-in and account page | `src/main.jsx`, `src/styles.css`, `src/providerData.js` |
+| `vendor/` | Vendor registration, business applications, approved-business inventory, date pricing, photos and manual reservations | `VendorPanel.jsx`, `Inventory.jsx`, `Reservations.jsx` |
+| `super-admin/` | Business review, account/team management, reservation lookup and audit history | `SuperAdminPanel.jsx` |
+| `shared/` | Shared sign-in UI, workspace widgets, request helper, branding, cross-panel links and styles | `panels/Account.jsx`, `panels/Workspace.jsx`, `request.js`, `links.js` |
+| `api/` | HTTP endpoints and role checks for auth, businesses, vendor operations, admin operations and images | `auth.js`, `businesses.js`, `vendor.js`, `admin.js`, `images.js` |
+| `server/` | MongoDB connection/transactions, authentication/session logic, business/booking rules, HTTP handling, image validation/upload | `database.js`, `auth.js`, `platform.js`, `http.js`, `images.js` |
+| `scripts/` | Local API adapter, Vite panel configuration, image inventory/migration and admin provisioning | `local-api.js`, `panel-config.js`, `migrate-images.js`, `create-admin.js` |
+| `tests/` | Node tests for accounts, dashboards, images and migration | `*.test.js` |
+| `docs/` | Operational notes and contributor records | `panels.md`, `accounts.md`, `image-backend.md`, `Faysal.md`, `Nadim.md` |
+| Repository root | Root Vite build, npm scripts, dependency lockfile, environment template and original implementation briefs | `package.json`, `vite.config.js`, `.env.example`, `backendDocumentation.md`, `threePannelDocumentation.md` |
+
+## Main flows
+
+1. A visitor browses categories and a public contact directory in `client/`. Most category cards are descriptive content; the visitor site does not yet submit bookings to the API.
+2. A customer or vendor registers through `shared/panels/Account.jsx` and `/api/auth`. A vendor can submit multiple business applications through `/api/businesses`.
+3. An admin provisioned with `npm run admin:create` uses `super-admin/` and `/api/admin` to approve, request corrections, reject, suspend or reactivate businesses. Admin roles include owner, reviewer and support, with different access.
+4. An approved vendor uses `vendor/` and `/api/vendor` to manage room types, restaurant menu/seating, or other services; set availability and date-specific price/capacity; upload photos; record and cancel direct reservations. Reservation writes use MongoDB transactions and a common business revision lock to guard capacity.
+5. `/api/images` manages general image records. Images are stored in Cloudinary and metadata in MongoDB. The homepage hero and ferry use `client/src/image-manifest.json` when populated, with bundled PNG fallback. The manifest is currently empty (`{}`).
+
+MongoDB collections in current code: `users`, `sessions`, `authAttempts`, `businesses`, `inventory`, `bookings`, `adminAuditLogs`, and `images`. Secrets belong in an ignored local environment file, based on `.env.example`.
+
+## Implemented versus proposed
+
+| Area | Current state |
+| --- | --- |
+| Visitor service browsing and contact directory | Implemented as UI/content; provider entries are not a live booking catalog |
+| Customer account | Registration, sign-in and basic account page; no customer reservation workflow |
+| Vendor and admin panels | Implemented for business applications, review, inventory and manual reservations; live database use needs configured services |
+| 3D GIS explorer | Proposed in `client/frontend-documentation.md`; no 3D scene in current code |
+| PlasticLoop waste workflow and historical geography | Waste reporting is mentioned in visitor content and proposal; the new year-by-year map is specified in `docs/plasticloop-geography.md`. Neither workflow nor map is implemented. |
+| SeaRoute and IslandSOS | Visitor category/emergency links exist; source-managed notices and offline cached SOS directory are not implemented |
+| Ship QR entry and return tracking | Newly specified in `docs/ship-passenger-tracking.md`; ticket integration, scan UI/API and passenger dashboard are not implemented |
+| Public activity booking, scuba eligibility, bilingual PWA | Proposed; not implemented in the current code |
+
+The capstone proposal in `client/frontend-documentation.md` suggests Next.js, FastAPI and PostgreSQL/PostGIS. The running repository uses React/Vite, Node/Vercel functions and MongoDB. Treat a stack change as a separate team decision, not an already completed migration.
+
+## Run and verify
+
+- Use the Node version required by project documentation (Node 24), then run `npm ci` at the root.
+- Start `npm run dev` at the root for the client, or run `npm run dev` inside `client/`, `vendor/`, and `super-admin/` in separate terminals. Their local ports are 5173, 5174 and 5175.
+- Run `npm test` and `npm run build` at the root. Database integration tests are skipped unless `TEST_MONGO_URI` points at a disposable local replica set. Panel-specific build commands are documented in `docs/panels.md`.
+- Refer to `docs/accounts.md`, `docs/image-backend.md`, and `docs/panels.md` for detailed behavior and configuration.
+
+## Documents to read in order
+
+1. This map for the current implementation.
+2. `docs/SRS.md` for the consolidated product requirements.
+3. `docs/work-tracker.md` for simultaneous work.
+4. `docs/panels.md`, `docs/accounts.md`, `docs/image-backend.md` for implemented operations.
+5. `docs/ship-passenger-tracking.md` and `docs/plasticloop-geography.md` for newly proposed modules.
+6. `threePannelDocumentation.md` and `backendDocumentation.md` for earlier implementation briefs.
+7. `client/frontend-documentation.md` for the proposed capstone scope, which is broader than the current code.
