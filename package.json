@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
     "test:routing": "node --test tests/panel-routing.js",
+    "db:check": "node --env-file-if-exists=.env.local scripts/check-database.js",
     "images:inventory": "node scripts/migrate-images.js",
     "images:migrate": "node --env-file-if-exists=.env.local scripts/migrate-images.js --apply",
     "admin:create": "node --env-file-if-exists=.env.local scripts/create-admin.js"
