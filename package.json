@@ -16,10 +16,14 @@
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
+    "cesium": "^1.147.0",
     "cloudinary": "^2.11.0",
     "mongodb": "^6.22.0",
     "react": "latest",
     "react-dom": "latest",
     "vite": "latest"
+  },
+  "devDependencies": {
+    "vite-plugin-static-copy": "^4.1.1"
   }
 }
