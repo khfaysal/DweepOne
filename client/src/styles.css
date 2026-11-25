@@ -121,5 +121,6 @@ body:not(.welcome-locked) .emergency-trigger {
 .explorer-preview p{font-size:.82rem;line-height:1.7;color:#607773;margin:0 0 1.4rem}
 .explorer-preview-action{width:100%;display:flex;justify-content:space-between;align-items:center;padding:.85rem 1rem;border:0;border-radius:6px;background:#124b4b;color:#f7d68f;font-size:.72rem;font-weight:700;cursor:pointer}
 .explorer-preview-action:hover,.explorer-preview-action:focus-visible{background:#20635e}
+.globe-entry{text-decoration:none}
 @media(max-width:720px){.globe-entry{top:88px;right:1rem;width:68px}.globe-visual{width:68px;height:68px}.globe-core{width:56px;height:56px}.globe-orbit{inset:5px}.globe-marker{width:5px;height:5px}.globe-entry-copy{display:none}}
 @media(prefers-reduced-motion:reduce){.globe-orbit,.globe-grid,.globe-marker{animation:none}.globe-visual{transition:none}}

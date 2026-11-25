@@ -1,6 +1,6 @@
 import { accountLink } from '../../shared/links'
 import { Icon, Mark } from '../../shared/Brand'
-import { StrictMode, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, StrictMode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import heroImage from './assets/saint-martin-hero.png'
 import ferryImage from './assets/passenger-ferry.png'
@@ -8,6 +8,8 @@ import { providerDirectory } from './providerData'
 import manifest from './image-manifest.json'
 import './styles.css'
 import { Account, accountRoutes } from '../../shared/panels/Account'
+
+const IslandExplorer = lazy(() => import('./explorer/IslandExplorer'))
 
 function managedImage(path, local) {
   return {
@@ -185,7 +187,6 @@ function WelcomeVoyage({ stage, onArrived, onEnter }) {
 
 function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
   const bannerRef = useRef(null)
-  const explorerDialogRef = useRef(null)
   useEffect(() => {
     const services = bannerRef.current.querySelector('.service-dock')
     const root = document.documentElement
@@ -213,20 +214,13 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
   const dock = primaryServiceIds.map((id) => categories.find((category) => category.id === id))
   return <section ref={bannerRef} className={`landing ${loaded ? 'is-loaded' : ''}`} id="home">
     <img className="scene-photo" {...heroSource} alt="Aerial view of Saint Martin's Island, Bangladesh at golden hour" onLoad={() => setLoaded(true)} /><div className="scene-grade" /><img className="scene-foreground" {...heroSource} alt="" aria-hidden="true" /><div className="scene-vignette" /><div className="grain" />
-    <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#provider-network" onClick={() => setMenuOpen(false)}>For owners</a><a href="#/account" onClick={() => setMenuOpen(false)}>My account</a><a href="#travel-guidance" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><button className="language" type="button" aria-label="Switch to Bangla">বাং</button><button className="portal-button" type="button" onClick={() => document.querySelector('#how-it-works')?.scrollIntoView({ behavior: 'smooth' })}>How we serve <span>↗</span></button><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
+    <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#/island-explorer" onClick={() => setMenuOpen(false)}>Island Explorer</a><a href="#provider-network" onClick={() => setMenuOpen(false)}>For owners</a><a href="#/account" onClick={() => setMenuOpen(false)}>My account</a><a href="#travel-guidance" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><button className="language" type="button" aria-label="Switch to Bangla">বাং</button><button className="portal-button" type="button" onClick={() => document.querySelector('#how-it-works')?.scrollIntoView({ behavior: 'smooth' })}>How we serve <span>↗</span></button><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
     <section className="hero-copy"><p className="eyebrow hero-name"><span /> DWEEP ONE</p><h1>Your island,<br /><em>beautifully connected.</em></h1><p className="intro">Stay, move, eat, explore and care for Saint Martin—through one calm, trusted place.</p><button className="explore-button" type="button" onClick={() => document.querySelector('#how-it-works')?.scrollIntoView({ behavior: 'smooth' })}><span>See how it works</span><i>↓</i></button></section>
-    <button className="globe-entry" type="button" onClick={() => explorerDialogRef.current?.showModal()} aria-label="Open the 3D island explorer preview">
+    <a className="globe-entry" href="#/island-explorer" aria-label="Open the 3D Island Explorer">
       <span className="globe-visual" aria-hidden="true"><span className="globe-orbit" /><span className="globe-core"><svg viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="1.15"><circle cx="48" cy="48" r="34" /><g className="globe-grid"><ellipse cx="48" cy="48" rx="15" ry="34" /><path d="M14 48h68M21 29c17 8 37 8 54 0M21 67c17-8 37-8 54 0" /></g></svg><span className="globe-marker" /></span></span>
-      <span className="globe-entry-copy"><small><span /> 3D EXPLORER</small><strong>See the whole island</strong><em>Preview the experience ↗</em></span>
-    </button>
+      <span className="globe-entry-copy"><small><span /> 3D EXPLORER</small><strong>See the whole island</strong><em>Open the globe ↗</em></span>
+    </a>
     <aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside>
-    <dialog ref={explorerDialogRef} className="explorer-preview" aria-labelledby="explorer-preview-title">
-      <div className="explorer-preview-heading"><span>DWEEP ONE / 3D EXPLORER</span><form method="dialog"><button type="submit" aria-label="Close 3D explorer preview">×</button></form></div>
-      <div className="explorer-preview-globe" aria-hidden="true"><Icon name="explore" size={76} /></div>
-      <h2 id="explorer-preview-title">The island, from every angle.</h2>
-      <p>We are preparing a 3D view of Saint Martin with selected landmarks and places to explore. The island model is not available yet.</p>
-      <button className="explorer-preview-action" type="button" onClick={() => { explorerDialogRef.current?.close(); onCategory('explore') }}>Browse Explore & Enjoy <span>↗</span></button>
-    </dialog>
     <section className="service-dock" aria-label="Featured island services"><div className="dock-label"><span>START HERE</span><small>Choose a service</small></div><div className="services">{dock.map((service) => <button key={service.id} type="button" onClick={() => onCategory(service.id)}><small>{service.number}</small><Icon name={service.icon} size={20} /><span><strong>{serviceNames[service.id]}</strong><em>{service.eyebrow.toLowerCase()}</em></span><b>↗</b></button>)}</div></section>
   </section>
 }
@@ -303,6 +297,7 @@ function currentRoute() {
   const path = window.location.hash.slice(2).split('?')[0]
   if (window.location.hash.startsWith('#/')) {
     if (accountRoutes.includes(path)) return path
+    if (path === 'island-explorer') return path
     if (path.startsWith('service/')) {
       const id = path.slice('service/'.length)
       if (categories.some(category => category.id === id)) return id
@@ -358,6 +353,9 @@ function App() {
   }
   if (accountRoutes.includes(currentPage)) {
     return <Account key={currentPage} route={currentPage} registrationRole={currentPage === 'register' ? 'customer' : undefined} />
+  }
+  if (currentPage === 'island-explorer') {
+    return <Suspense fallback={<main className="island-explorer-loading" role="status">Loading Island Explorer…</main>}><IslandExplorer /></Suspense>
   }
   return <main>
     {welcomeStage === 'hidden' && <EmergencyAlerts />}

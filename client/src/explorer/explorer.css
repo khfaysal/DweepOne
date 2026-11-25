@@ -1,0 +1,19 @@
+.island-explorer{min-height:100vh;background:#062e34;color:#f7f3e8;padding:1.25rem clamp(1rem,3vw,3rem) 2rem}
+.island-explorer-loading{min-height:100vh;display:grid;place-items:center;background:#062e34;color:#f7f3e8}
+.island-explorer-header{display:flex;align-items:center;gap:1.5rem;min-height:80px}
+.island-explorer-header>div{flex:1}
+.island-explorer-header span,.island-explorer-intro span{display:block;color:#f4cb78;font-size:.65rem;font-weight:700;letter-spacing:.16em}
+.island-explorer-header h1{font:400 clamp(1.6rem,3vw,2.7rem)/1.1 Georgia,serif;margin:.35rem 0 0}
+.island-explorer-back{color:#f7f3e8;border:1px solid rgba(247,243,232,.4);border-radius:999px;padding:.75rem 1rem;text-decoration:none;font-size:.75rem;white-space:nowrap}
+.island-explorer-back:hover,.island-explorer-back:focus-visible{background:rgba(255,255,255,.12)}
+.island-explorer-intro{display:flex;align-items:end;justify-content:space-between;gap:1rem;padding:.6rem 0 1.2rem}
+.island-explorer-intro p{max-width:650px;margin:0;color:#c4d6d3;font-size:.85rem;line-height:1.6}
+.island-explorer-intro span{white-space:nowrap}
+.explorer-viewer-shell{position:relative;height:min(72vh,750px);min-height:420px;overflow:hidden;border:1px solid rgba(244,203,120,.3);border-radius:18px;background:#09252e;box-shadow:0 22px 60px rgba(0,0,0,.25)}
+.explorer-viewer{width:100%;height:100%}
+.explorer-status{position:absolute;inset:0;display:grid;place-content:center;gap:1rem;padding:1rem;text-align:center;background:#09252e;color:#f7f3e8;font-size:1rem}
+.explorer-status p{max-width:420px;margin:0;line-height:1.5}
+.explorer-status button{justify-self:center;border:1px solid #f4cb78;border-radius:999px;background:transparent;color:#f4cb78;padding:.7rem 1.2rem;cursor:pointer}
+.explorer-notice{position:absolute;left:1rem;top:1rem;max-width:min(400px,calc(100% - 2rem));padding:.7rem .9rem;border-radius:8px;background:rgba(5,36,42,.9);color:#f7f3e8;font-size:.75rem;line-height:1.4;pointer-events:none}
+.explorer-viewer-shell .cesium-viewer-bottom{left:auto;right:8px;max-width:calc(100% - 16px)}
+@media(max-width:700px){.island-explorer-header{flex-wrap:wrap;gap:.75rem}.island-explorer-header>div{flex-basis:calc(100% - 110px)}.island-explorer-back{margin-left:auto}.island-explorer-intro{display:block}.island-explorer-intro span{margin-top:1rem}.explorer-viewer-shell{height:68vh;min-height:380px}}
