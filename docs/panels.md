@@ -1,6 +1,6 @@
 # Run and deploy the three panels
 
-The repository contains three React/Vite apps. The root build packages each app with its own HTML and assets. All three call the Node functions in the root `api/` directory.
+The repository contains three React/Vite apps. The root build packages each app with its own HTML and assets. All three call the shared handlers in `src/server/routes/` through the thin Vercel entry points in the root `api/` directory.
 
 | Panel | Entry URL | Other entry points |
 | --- | --- | --- |
@@ -21,4 +21,6 @@ The host-wide session cookie works across all three panels. The server checks th
 
 From the repository root, run `npm ci`, `npm run build`, `npm run test:routing`, and `npm test`. Set `TEST_MONGO_URI` to a disposable loopback replica set to include the database integration tests. Run `npm run preview` to open the combined build and shared API on one origin. Use development service settings in the root `.env.local` for local sign-ins.
 
-For hot reload, run `npm run dev` inside `client`, `vendor`, or `super-admin`. Their standalone servers use ports 5173, 5174, and 5175. Each panel also retains its individual build command.
+For hot reload, run `npm run dev` inside `src/client`, `src/vendor`, or `src/super-admin`. Their standalone servers use ports 5173, 5174, and 5175. Each panel also retains its individual build command.
+
+From the repository root, you can also use `npm run dev:client`, `npm run dev:vendor`, or `npm run dev:admin`. Install dependencies at the repository root; all panels share the root lockfile and `.env.local`.

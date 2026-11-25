@@ -5,7 +5,7 @@ import { viteStaticCopy } from 'vite-plugin-static-copy'
 import { localApi } from './local-api.js'
 
 export function panelConfig(panel, port, outDir = 'dist') {
-  const folder = new URL('../' + panel + '/', import.meta.url)
+  const folder = new URL('../src/' + panel + '/', import.meta.url)
   const root = fileURLToPath(folder)
   const cesiumAssets = ['Workers', 'ThirdParty', 'Assets', 'Widgets'].map(name => ({
     src: normalizePath(fileURLToPath(new URL(`../node_modules/cesium/Build/Cesium/${name}`, import.meta.url))),
@@ -14,14 +14,14 @@ export function panelConfig(panel, port, outDir = 'dist') {
   }))
   return {
     root,
-    envDir: '..',
-    cacheDir: '../node_modules/.vite/' + panel,
+    envDir: fileURLToPath(new URL('../', import.meta.url)),
+    cacheDir: fileURLToPath(new URL('../node_modules/.vite/' + panel, import.meta.url)),
     define: { 'import.meta.env.PANEL': JSON.stringify(panel), 'import.meta.env.SAME_ORIGIN_PANELS': 'false',
       ...(panel === 'client' ? { CESIUM_BASE_URL: JSON.stringify('/cesiumStatic/') } : {}) },
     server: {
       port,
       strictPort: true,
-      fs: { allow: ['.', '../shared', '../password-policy.js', '../client/src/assets/saint-martin-hero.png', '../node_modules'].map(path => fileURLToPath(new URL(path, folder))) },
+      fs: { allow: ['.', '../shared', '../client/src/assets/saint-martin-hero.png', '../../node_modules'].map(path => fileURLToPath(new URL(path, folder))) },
     },
     build: { outDir, emptyOutDir: true },
     plugins: [react(), localApi(), ...(panel === 'client' ? [viteStaticCopy({ targets: cesiumAssets })] : [])],

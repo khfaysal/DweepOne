@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { passwordLimits } from '../../password-policy.js'
+import { passwordLimits } from '../password-policy.js'
 import { request } from '../request'
 import { accountLink, panelLink } from '../links'
 import './account.css'

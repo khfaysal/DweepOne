@@ -2,7 +2,7 @@
 
 Run `npm run dev` in the repository root to serve the React app and Node API together with Node 24. Use a development MongoDB URI and database name in the server environment (`MONGODB_URI` and `MONGODB_DATABASE`). Use MongoDB Atlas or a local replica set for transactions. Configure the server-side Cloudinary variables in `.env.local` for photo uploads.
 
-The customer site lives in `client/`, the vendor panel in `vendor/`, and the administrative panel in `super-admin/`. The root build packages their independent frontends together. They share the API at the repository root.
+The customer site lives in `src/client/`, the vendor panel in `src/vendor/`, and the administrative panel in `src/super-admin/`. The root build packages their independent frontends together. They share the API at the repository root.
 
 Open **My account** in the island navigation, or open `/#/login`, `/#/register`, or `/vendor/register` on the combined site. After registration, sign in with the new credentials. Customers land at `/#/account`, vendors at `/vendor/dashboard`, and individually provisioned administrators at `/admin/dashboard`. Vendors can select a business, submit or correct its application and attach a cover photo. Approved businesses can manage inventory, date overrides, photos and reservations. Hotel stays count each night before checkout. Restaurant reservations count seats per date and time slot. Vendors can record direct bookings and cancel confirmed reservations.
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { passwordLimits } from '../password-policy.js'
+import { passwordLimits } from '../shared/password-policy.js'
 import { Account } from '../shared/panels/Account'
 import { request } from '../shared/request'
 import { ActionForm, BookingList, Field, Heading, Notice, Stats, Status, Workspace, dayLabel, useData, usePanelLocation } from '../shared/panels/Workspace'

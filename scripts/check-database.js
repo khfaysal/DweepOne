@@ -1,4 +1,4 @@
-import { closeDatabase, collection } from '../server/database.js'
+import { closeDatabase, collection } from '../src/server/database.js'
 
 const missing = ['MONGODB_URI', 'MONGODB_DATABASE'].filter(key => !process.env[key]?.trim())
 if (missing.length) {

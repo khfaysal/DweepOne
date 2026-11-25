@@ -63,7 +63,7 @@ saint-martin-dev/
 │   ├── src/
 │   │   ├── pages/
 │   │   │   ├── customer/
-│   │   │   ├── vendor/
+│   │   │   ├── src/vendor/
 │   │   │   └── admin/
 │   │   │
 │   │   ├── components/

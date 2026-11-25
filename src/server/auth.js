@@ -1,6 +1,6 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
-import { passwordLimits } from '../password-policy.js'
+import { passwordLimits } from '../shared/password-policy.js'
 import { collection } from './database.js'
 import { HttpError, textField } from './http.js'
 
