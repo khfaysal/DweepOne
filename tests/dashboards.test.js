@@ -5,13 +5,13 @@ import { Writable } from 'node:stream'
 import { v2 as cloudinary } from 'cloudinary'
 import { MongoClient } from 'mongodb'
 import { call, post } from './api-client.js'
-import { closeDatabase } from '../server/database.js'
-import { createUser } from '../server/auth.js'
+import { closeDatabase } from '../src/server/database.js'
+import { createUser } from '../src/server/auth.js'
 import auth from '../api/auth.js'
 import admin from '../api/admin.js'
 import applications from '../api/businesses.js'
 import vendor from '../api/vendor.js'
-import { reservationFields } from '../server/platform.js'
+import { reservationFields } from '../src/server/platform.js'
 
 test('hotel totals use the confirmed nightly rates and exclude checkout day', () => {
   const item = { name: 'Sea view', kind: 'room', available: true, price: 200, capacity: 2, dates: [{ date: '2027-01-02', price: 300 }] }

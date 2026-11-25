@@ -30,7 +30,7 @@ DweepOne shall help visitors explore Saint Martin's Island, find tourism service
 ### 1.3 References
 
 - `docs/project-map.md` describes the current code; `docs/accounts.md` and `docs/panels.md` describe existing operations.
-- `client/frontend-documentation.md` describes the broader capstone proposal.
+- `docs/frontend-documentation.md` describes the broader capstone proposal.
 - `docs/ship-passenger-tracking.md` and `docs/plasticloop-geography.md` define the two later feature additions.
 - The [22 October 2025 Saint Martin travel notification](https://www.dpp.gov.bd/upload_file/gazettes/59060_89585.pdf) requires a QR travel pass from a recognized portal and states an average of no more than 2,000 tourists per day. Applicable rules must be checked again before real operation.
 

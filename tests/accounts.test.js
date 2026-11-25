@@ -6,8 +6,8 @@ import auth from '../api/auth.js'
 import businesses from '../api/businesses.js'
 import admin from '../api/admin.js'
 import vendorApi from '../api/vendor.js'
-import { createUser, hashNewPassword } from '../server/auth.js'
-import { closeDatabase } from '../server/database.js'
+import { createUser, hashNewPassword } from '../src/server/auth.js'
+import { closeDatabase } from '../src/server/database.js'
 
 import { call, post } from './api-client.js'
 

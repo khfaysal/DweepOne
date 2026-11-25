@@ -1,9 +1,9 @@
 import { createInterface } from 'node:readline/promises'
 import { Writable } from 'node:stream'
-import { passwordLimits } from '../password-policy.js'
-import { createUser } from '../server/auth.js'
-import { closeDatabase } from '../server/database.js'
-import { HttpError } from '../server/http.js'
+import { passwordLimits } from '../src/shared/password-policy.js'
+import { createUser } from '../src/server/auth.js'
+import { closeDatabase } from '../src/server/database.js'
+import { HttpError } from '../src/server/http.js'
 
 const [name, email] = process.argv.slice(2)
 if (!name || !email || process.argv.length !== 4) {

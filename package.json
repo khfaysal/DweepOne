@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:client": "npm --prefix src/client run dev",
+    "dev:vendor": "npm --prefix src/vendor run dev",
+    "dev:admin": "npm --prefix src/super-admin run dev",
     "build": "node scripts/build-panels.js",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",

@@ -9,11 +9,13 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 | ID | Task and outcome | Owner | Branch | Files or directories reserved | Status | Last update (date) | PR / commit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-001 | Create current project map and team tracking guide | Codex | `dev1` (local) | `docs/project-map.md`, `docs/work-tracker.md` | Done locally; not committed | 2026-11-24 | — |
-| T-002 | Specify ship QR boarding and return tracking | Codex | `dev1` (local) | `docs/ship-passenger-tracking.md`, `docs/project-map.md`, `docs/work-tracker.md`, `client/frontend-documentation.md` | Done locally; not committed | 2026-11-24 | — |
+| T-002 | Specify ship QR boarding and return tracking | Codex | `dev1` (local) | `docs/ship-passenger-tracking.md`, `docs/project-map.md`, `docs/work-tracker.md`, `docs/frontend-documentation.md` | Done locally; not committed | 2026-11-24 | — |
 | T-003 | Confirm ticket issuer, QR integration and current entry policy with authorized operators | Unassigned | — | External agreement; no code reserved | Planned | 2026-11-24 | — |
-| T-004 | Specify PlasticLoop historical geography view | Codex | `dev1` (local) | `docs/plasticloop-geography.md`, `docs/project-map.md`, `docs/work-tracker.md`, `client/frontend-documentation.md` | Done locally; not committed | 2026-11-25 | — |
+| T-004 | Specify PlasticLoop historical geography view | Codex | `dev1` (local) | `docs/plasticloop-geography.md`, `docs/project-map.md`, `docs/work-tracker.md`, `docs/frontend-documentation.md` | Done locally; not committed | 2026-11-25 | — |
 | T-005 | Select and review historical island imagery and map layers | Unassigned | — | Dataset and asset paths to be agreed | Planned | 2026-11-25 | — |
 | T-006 | Consolidate project requirements into a short SRS | Codex | `dev1` (local) | `docs/SRS.md`, `docs/project-map.md`, `docs/work-tracker.md` | Done locally; not committed | 2026-11-25 | — |
+
+| T-007 | Consolidate application code under src and update imports, tooling and documentation | Codex | `dev` (local) | `src/`, `api/`, `scripts/`, `tests/`, `docs/`, `package.json`, `vite.config.js` | Review; not committed | 2026-11-25 | — |
 
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
@@ -40,10 +42,10 @@ Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a n
 
 | Area | Why overlap matters |
 | --- | --- |
-| `client/src/main.jsx` and `client/src/styles.css` | Visitor features and styling currently share large files. Two simultaneous edits can conflict. |
-| `shared/`, `server/auth.js`, `api/auth.js` | Changes affect all three panels and account/session behavior. |
-| `server/platform.js`, `api/vendor.js`, `api/admin.js` | Business status, inventory and booking rules cross vendor/admin boundaries. |
+| `src/client/src/main.jsx` and `src/client/src/styles.css` | Visitor features and styling currently share large files. Two simultaneous edits can conflict. |
+| `src/shared/`, `src/server/auth.js`, `src/server/routes/auth.js` | Changes affect all three panels and account/session behavior. |
+| `src/server/platform.js`, `src/server/routes/vendor.js`, `src/server/routes/admin.js` | Business status, inventory and booking rules cross src/vendor/admin boundaries. |
 | `package.json`, `package-lock.json`, `.env.example`, `scripts/panel-config.js` | Dependencies, environment variables and build configuration affect every panel. |
-| `client/src/image-manifest.json` and `scripts/migrate-images.js` | Image migration changes generated frontend references and external assets. |
+| `src/client/src/image-manifest.json` and `scripts/migrate-images.js` | Image migration changes generated frontend references and external assets. |
 
 No fixed person owns these areas yet. Put the current owner and file reservation on the live board for each task.
