@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "source": "OpenStreetMap contributors",
+  "sourceUrl": "https://www.openstreetmap.org/copyright",
+  "license": "ODbL 1.0",
+  "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "retrievedAt": "2026-11-25",
+  "retrieval": "OpenStreetMap API 0.6 map extract; bbox=92.305,20.568,92.350,20.649",
+  "verification": "Coastlines and paths compared with satellite imagery at island scale; individual building and facility positions and on-site existence are unverified",
+  "layers": [
+    { "id": "boundaries", "label": "Island coastlines", "file": "boundaries.geojson", "visible": true, "color": "#f4cb78", "style": "boundary" },
+    { "id": "roads", "label": "Roads", "file": "roads.geojson", "visible": true, "color": "#ffac65", "style": "line" },
+    { "id": "footpaths", "label": "Footpaths", "file": "footpaths.geojson", "visible": true, "color": "#e4f59f", "style": "line" },
+    { "id": "buildings", "label": "Buildings", "file": "buildings.geojson", "visible": false, "color": "#93d1d0", "style": "area" },
+    { "id": "beaches", "label": "Beaches", "file": "beaches.geojson", "visible": true, "color": "#f6db9a", "style": "place" },
+    { "id": "lodging", "label": "Hotels and resorts", "file": "lodging.geojson", "visible": false, "color": "#d4a6e7", "style": "place" },
+    { "id": "restaurants", "label": "Restaurants", "file": "restaurants.geojson", "visible": false, "color": "#f1a7a7", "style": "place" },
+    { "id": "ferries", "label": "Ferry terminal", "file": "ferries.geojson", "visible": true, "color": "#85d9ef", "style": "place" },
+    { "id": "attractions", "label": "Attractions", "file": "attractions.geojson", "visible": true, "color": "#c0f3cb", "style": "place" },
+    { "id": "emergency", "label": "Emergency facilities", "file": "emergency.geojson", "visible": false, "color": "#ff7979", "style": "place" }
+  ]
+}
