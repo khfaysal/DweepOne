@@ -1,0 +1,21 @@
+# Phase 7: reviewed Island Explorer places
+
+The public map now reads `GET /api/places`. Only approved, reviewed `places` records are returned. Existing OSM snapshot files still supply coastline, road and building context, but their 28 unverified facility records are no longer published as location markers. If the API fails, the list reports an error and remains usable for retry; the map itself remains available.
+
+## Data and permissions
+
+`places` is a separate MongoDB collection because `businesses` cannot represent public beaches, attractions or ferry terminals. Each record has a GeoJSON Point (`[longitude, latitude]`), category, description, position note, source URL and observation date, images with credits, access conditions, status, revision and timestamps. A linked business uses its existing `businessId`; business contact, owner, booking and internal notes are excluded from public responses. The collection has a `2dsphere` index, a status/read index and a unique partial business-link index. No existing collection is migrated or overwritten.
+
+- `GET /api/places` returns up to 100 approved reviewed locations; `GET /api/places?id=<place-id>` returns approved place and approved business details. The public read rechecks linked business approval, so suspended businesses disappear. The response is a field projection, not a raw document.
+- `GET/POST /api/vendor-places` requires a vendor session. An approved business owner may submit or resubmit one location for that business. Submitted coordinates and source are unverified until review. Category must fit the business type. Resubmissions use the current revision and cannot edit approved places.
+- `GET/POST /api/admin-places` requires a geography reviewer (`super_admin` owner or reviewer access). Reviewers can create, edit, approve, return for correction, reject, suspend and reactivate places. Approval requires an explicit verification attestation, review note and position accuracy label. Changes use revision checks and admin audit logs. Support staff cannot review geography.
+
+Scuba submissions additionally require a linked approved operator business, operator evidence, eligibility conditions and their source URL. A geography reviewer must check operator credentials, current activity, exact map position and conditions before approval. The UI shows provider-specific conditions only for an approved scuba record. [PADI's Discover Scuba Diving guidance](https://www.padi.com/us/en/blog/discover-scuba-diving-faqs) supplies a general reference for minimum age, medical questionnaire and instructor supervision; it does not verify a Saint Martin operator. [Scuba Tech BD's site](https://scubatechbd.com/about-us/) is a possible lead, but its own claims and text address do not establish current credentials or a reviewed coordinate.
+
+## Release data gap
+
+The repository contains **no curated, approved POI seed**. The 28 OSM facility records are explicitly unverified. The configured MongoDB connection failed a DNS lookup on 26 November 2026, so live approved-place and business counts could not be checked. FR-07's minimum of ten verified POIs is **not demonstrated**. No verified local scuba operator or reviewed coordinate is available for publication. A data steward must review at least ten distinct places, including Chera Dwip, with source rights, observation dates, position accuracy and business consent where linked; then submit and approve them through these endpoints. Do not convert the OSM records to verified status automatically.
+
+The existing booking flow is vendor-entered direct reservations. Customer booking and scuba provider review are still planned (FR-05/FR-06). Linked map markers open an approved business details route. That route explicitly states that online customer reservations are unavailable; the API supplies no fabricated booking link or availability.
+
+Focused tests cover point validation, source dates, role and ownership policy, approval, response projection, suspension, API method/auth responses, marker loading and absent booking navigation. Run `npm.cmd test`, `npm.cmd run build` and `npm.cmd run test:routing`. MongoDB workflow integration still requires a disposable local test database via `TEST_MONGO_URI`.

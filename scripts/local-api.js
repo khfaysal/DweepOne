@@ -5,6 +5,9 @@ const handlers = {
   '/api/businesses': () => import('../api/businesses.js'),
   '/api/vendor': () => import('../api/vendor.js'),
   '/api/images': () => import('../api/images.js'),
+  '/api/places': () => import('../api/places.js'),
+  '/api/vendor-places': () => import('../api/vendor-places.js'),
+  '/api/admin-places': () => import('../api/admin-places.js'),
 }
 
 export function localApi() {

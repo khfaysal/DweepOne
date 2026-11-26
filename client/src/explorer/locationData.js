@@ -65,7 +65,8 @@ export function locationFromOsm(feature, category, manifest) {
   })
 }
 
-export async function loadLocations({ baseUrl = '/', signal, fetcher = fetch } = {}) {
+// Editorial OSM extract remains available for geography review, never as a public POI fallback.
+export async function loadSnapshotLocations({ baseUrl = '/', signal, fetcher = fetch } = {}) {
   const manifest = await loadGeographyManifest(baseUrl, { signal, fetcher })
   const layers = manifest.layers.filter(layer => CATEGORY_BY_ID[layer.id])
   const results = await Promise.allSettled(layers.map(async layer => {
@@ -84,6 +85,17 @@ export async function loadLocations({ baseUrl = '/', signal, fetcher = fetch } =
     }
   })
   return { locations, issues, retrievedAt: manifest.retrievedAt, sourceLabel: manifest.source, datasetStatus: 'development' }
+}
+
+export async function loadLocations({ signal, fetcher = fetch } = {}) {
+  const response = await fetcher('/api/places', { signal })
+  if (signal?.aborted) throw new DOMException('Location request cancelled', 'AbortError')
+  if (!response.ok) throw new Error(`Location API returned HTTP ${response.status}`)
+  const data = await response.json()
+  if (!Array.isArray(data?.locations) || data.locations.length > 100) throw new Error('Invalid public location response')
+  const locations = data.locations.map(validateLocation)
+  if (locations.some(location => location.verification.status !== 'verified')) throw new Error('Unreviewed location in public response')
+  return { locations, issues: [], datasetStatus: 'reviewed', limited: data.limited === true }
 }
 
 const searchable = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase().trim()

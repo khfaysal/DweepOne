@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import * as Cesium from 'cesium'
 import { LOCATION_CATEGORIES } from '../client/src/explorer/locationCategories.js'
-import { bookingAction, filterLocations, loadLocations, locationCounts, representativePoint, safeLocationUrl, validateLocation } from '../client/src/explorer/locationData.js'
+import { bookingAction, filterLocations, loadLocations, loadSnapshotLocations, locationCounts, representativePoint, safeLocationUrl, validateLocation } from '../client/src/explorer/locationData.js'
 import { createLocationMarkers, markerImage } from '../client/src/explorer/locationMarkers.js'
 
 const fixture = {
@@ -14,7 +14,7 @@ const fixture = {
 const localFetch = async url => ({ ok: true, json: async () => JSON.parse(await readFile(`client/public${url}`, 'utf8')) })
 
 test('snapshot adapter labels all 28 actual OSM records as development data without commercial claims', async () => {
-  const data = await loadLocations({ fetcher: localFetch })
+  const data = await loadSnapshotLocations({ fetcher: localFetch })
   assert.equal(data.locations.length, 28)
   assert.equal(data.issues.length, 0)
   assert.equal(new Set(data.locations.map(location => location.id)).size, 28)
@@ -27,14 +27,24 @@ test('snapshot adapter labels all 28 actual OSM records as development data with
 })
 
 test('partial repository errors preserve available categories and report failures; abort never returns stale results', async () => {
-  const data = await loadLocations({ fetcher: url => url.endsWith('beaches.geojson') ? Promise.resolve({ ok: false, status: 503 }) : localFetch(url) })
+  const data = await loadSnapshotLocations({ fetcher: url => url.endsWith('beaches.geojson') ? Promise.resolve({ ok: false, status: 503 }) : localFetch(url) })
   assert.equal(data.locations.length, 25)
   assert.equal(data.issues[0].category, 'beaches')
-  await assert.rejects(loadLocations({ fetcher: async () => ({ ok: false, status: 500 }) }), /HTTP 500/)
-  await assert.rejects(loadLocations({ fetcher: url => url.endsWith('.geojson') ? Promise.resolve({ ok: false, status: 503 }) : localFetch(url) }), /No location categories/)
+  await assert.rejects(loadSnapshotLocations({ fetcher: async () => ({ ok: false, status: 500 }) }), /HTTP 500/)
+  await assert.rejects(loadSnapshotLocations({ fetcher: url => url.endsWith('.geojson') ? Promise.resolve({ ok: false, status: 503 }) : localFetch(url) }), /No location categories/)
   const controller = new AbortController()
   controller.abort()
-  await assert.rejects(loadLocations({ fetcher: localFetch, signal: controller.signal }), { name: 'AbortError' })
+  await assert.rejects(loadSnapshotLocations({ fetcher: localFetch, signal: controller.signal }), { name: 'AbortError' })
+})
+
+test('live adapter loads only reviewed API records and never promotes the OSM snapshot', async () => {
+  const verified = { ...fixture, verification: { status: 'verified', note: 'Reviewed', source: 'https://example.com/source', reviewedAt: '2026-11-26' } }
+  const fetcher = async url => { assert.equal(url, '/api/places'); return { ok: true, json: async () => ({ locations: [verified] }) } }
+  const data = await loadLocations({ fetcher })
+  assert.equal(data.locations.length, 1)
+  assert.equal(data.datasetStatus, 'reviewed')
+  await assert.rejects(loadLocations({ fetcher: async () => ({ ok: true, json: async () => ({ locations: [fixture] }) }) }), /Unreviewed/)
+  await assert.rejects(loadLocations({ fetcher: async () => ({ ok: false, status: 503 }) }), /HTTP 503/)
 })
 
 test('search intersects category with case/accent-insensitive terms and honest empty categories', () => {

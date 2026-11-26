@@ -10,6 +10,7 @@ import './styles.css'
 import { Account, accountRoutes } from '../../shared/panels/Account'
 
 const IslandExplorer = lazy(() => import('./explorer/IslandExplorer'))
+const BusinessDetails = lazy(() => import('./explorer/BusinessDetails'))
 
 function managedImage(path, local) {
   return {
@@ -298,6 +299,7 @@ function currentRoute() {
   if (window.location.hash.startsWith('#/')) {
     if (accountRoutes.includes(path)) return path
     if (path === 'island-explorer') return path
+    if (/^business\/[0-9a-f]{24}$/i.test(path)) return path
     if (path.startsWith('service/')) {
       const id = path.slice('service/'.length)
       if (categories.some(category => category.id === id)) return id
@@ -356,6 +358,9 @@ function App() {
   }
   if (currentPage === 'island-explorer') {
     return <Suspense fallback={<main className="island-explorer-loading" role="status">Loading Island Explorer…</main>}><IslandExplorer /></Suspense>
+  }
+  if (currentPage.startsWith('business/')) {
+    return <Suspense fallback={<main className="island-explorer-loading" role="status">Loading business details…</main>}><BusinessDetails placeId={currentPage.slice('business/'.length)} /></Suspense>
   }
   return <main>
     {welcomeStage === 'hidden' && <EmergencyAlerts />}
