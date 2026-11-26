@@ -1,5 +1,7 @@
 # Island Explorer geographic data
 
+Phase 6 adds [location discovery and clustered map markers](location-explorer.md) from this snapshot. All current place records are marked as unverified development data; empty categories do not imply that those services are absent from the island.
+
 Phase 5 adds [3D building extrusion, coverage assessment and reusable landmark models](buildings-and-landmarks.md). The Buildings entry described below is now owned by the 3D layer controller, defaults to local footprint extrusion, and is not drawn again as a flat layer. Current heights are explicitly illustrative; individual buildings remain unverified.
 
 ## Published snapshot
