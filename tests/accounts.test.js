@@ -1,3 +1,4 @@
+import { migrateLegacyAccount } from '../src/server/account-storage.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
@@ -6,7 +7,7 @@ import auth from '../api/auth.js'
 import businesses from '../api/businesses.js'
 import admin from '../api/admin.js'
 import vendorApi from '../api/vendor.js'
-import { createUser, hashNewPassword } from '../src/server/auth.js'
+import { createUser, hashNewPassword, sessionPanel, checkPanelRole } from '../src/server/auth.js'
 import { closeDatabase } from '../src/server/database.js'
 
 import { call, post } from './api-client.js'
@@ -32,12 +33,29 @@ test('guest sessions, anonymous access, account roles and request boundaries', a
   assert.equal((await call(auth, { method: 'DELETE' })).code, 405)
 })
 
+test('panel scope validation and sign-out cookies isolate each workspace', async () => {
+  for (const [panel, role] of [['client', 'customer'], ['vendor', 'vendor'], ['super-admin', 'super_admin']]) {
+    const headers = { 'x-dweep-panel': panel }
+    assert.equal(sessionPanel({ headers }), panel)
+    assert.doesNotThrow(() => checkPanelRole({ headers }, role))
+    assert.throws(() => checkPanelRole({ headers }, role === 'vendor' ? 'super_admin' : 'vendor'), { status: 403 })
+    assert.equal((await call(auth, { headers })).body.user, null)
+    const logout = await call(auth, { method: 'POST', body: { action: 'logout' }, headers })
+    assert.equal(logout.code, 204)
+    assert.ok(logout.headers['Set-Cookie'].includes('dweep_session_' + panel + '='))
+    assert.match(logout.headers['Set-Cookie'], /HttpOnly; SameSite=Lax; Path=\/; Max-Age=0/)
+  }
+  assert.equal((await call(auth, { headers: { 'x-dweep-panel': 'unknown' } })).code, 400)
+  assert.equal((await call(auth, { method: 'POST', body: { action: 'register', role: 'vendor', email: 'vendor@example.org' },
+    headers: { 'x-dweep-panel': 'super-admin' } })).code, 403)
+})
+
 const uri = process.env.TEST_MONGO_URI
 test('accounts, roles, independent applications, session revocation and expiry against MongoDB', { skip: !uri }, async t => {
   // Integration tests own a fresh, uniquely named database on a loopback MongoDB server.
-  assert.match(uri, /^mongodb:\/\/(?:127\.0\.0\.1|localhost):\d+\/?$/)
+  if (process.env.TEST_ALLOW_REMOTE !== '1') assert.match(uri, /^mongodb:\/\/(?:127\.0\.0\.1|localhost):\d+\/?$/)
   process.env.MONGODB_URI = uri
-  process.env.MONGODB_DATABASE = 'dweep_test_' + randomUUID().replaceAll('-', '')
+  process.env.MONGODB_DATABASE = 'dweep_test_' + randomUUID().replaceAll('-', '').slice(0, 24)
   process.env.NODE_ENV = 'production'
   const client = new MongoClient(uri, { serverSelectionTimeoutMS: 2500 })
   const db = client.db(process.env.MONGODB_DATABASE)
@@ -51,9 +69,12 @@ test('accounts, roles, independent applications, session revocation and expiry a
   const responses = await Promise.all([post(auth, registration), post(auth, registration)])
   assert.deepEqual(responses.map(r => r.code).sort(), [201, 409])
   assert.deepEqual(Object.keys(responses.find(r => r.code === 201).body.user).sort(), ['email', 'id', 'name', 'role'])
-  const stored = await db.collection('users').findOne({ email: email.toLowerCase() })
+  const stored = await db.collection('vendors').findOne({ email: email.toLowerCase() })
   assert.match(stored.passwordHash, /^[a-f0-9]{32}:[a-f0-9]{128}$/)
   assert.equal(stored.password, undefined)
+  const identity = await db.collection('users').findOne({ _id: stored._id })
+  assert.equal(identity.passwordHash, undefined)
+  assert.equal(identity.role, 'vendor')
   assert.equal((await post(auth, { action: 'login', email, password: 'wrong' })).code, 401)
 
   async function login(address) {
@@ -101,6 +122,53 @@ test('accounts, roles, independent applications, session revocation and expiry a
   }
   assert.equal((await post(admin, { action: 'approve' }, vendor)).code, 403)
 
+  await t.test('vendor and admin can stay signed in independently in the same browser', async () => {
+    const scoped = (panel, body, cookie) => call(auth, { method: 'POST', body, cookie, headers: { 'x-dweep-panel': panel } })
+    const vendorLogin = await scoped('vendor', { action: 'login', email, password }, vendor)
+    assert.equal(vendorLogin.code, 200)
+    const vendorCookie = vendorLogin.headers['Set-Cookie'].split(';')[0]
+    assert.match(vendorCookie, /^__Host-dweep_session_vendor=/)
+    assert.equal((await call(auth, { cookie: vendorCookie, headers: { 'x-dweep-panel': 'super-admin' } })).body.user, null)
+    const wrongRole = await scoped('super-admin', { action: 'login', email, password }, vendorCookie)
+    assert.equal(wrongRole.code, 403)
+    assert.equal(wrongRole.headers['Set-Cookie'], undefined)
+    const adminLogin = await scoped('super-admin', { action: 'login', email: adminEmail, password }, vendorCookie)
+    assert.equal(adminLogin.code, 200)
+    const adminCookie = adminLogin.headers['Set-Cookie'].split(';')[0]
+    assert.match(adminCookie, /^__Host-dweep_session_super-admin=/)
+    const combined = vendorCookie + '; ' + adminCookie
+    const asPanel = (panel, handler = auth) => call(handler, { cookie: combined, headers: { 'x-dweep-panel': panel } })
+    assert.equal((await asPanel('vendor')).body.user.role, 'vendor')
+    assert.equal((await asPanel('super-admin')).body.user.role, 'super_admin')
+    assert.equal((await asPanel('vendor', businesses)).code, 200)
+    assert.equal((await asPanel('super-admin', admin)).code, 200)
+    assert.equal((await asPanel('vendor', admin)).code, 403)
+    // Renaming a cookie must not turn a vendor session into an admin session.
+    const forged = vendorCookie.replace('_vendor=', '_super-admin=')
+    assert.equal((await call(auth, { cookie: forged, headers: { 'x-dweep-panel': 'super-admin' } })).body.user, null)
+    assert.equal((await scoped('super-admin', { action: 'logout' }, combined)).code, 204)
+    assert.equal((await asPanel('super-admin')).body.user, null)
+    assert.equal((await asPanel('vendor')).body.user.role, 'vendor')
+    assert.equal((await scoped('vendor', { action: 'logout' }, combined)).code, 204)
+    assert.equal((await asPanel('vendor')).body.user, null)
+  })
+
+  await t.test('explicit migration preserves legacy logins, sessions and profile details', async () => {
+    const legacy = { ...stored, _id: undefined, email: 'legacy@example.org', vendorProfile: { name: 'Legacy Inn' } }
+    delete legacy._id
+    const { insertedId } = await db.collection('users').insertOne(legacy)
+    const cookie = await login(legacy.email)
+    assert.equal(await db.collection('vendors').findOne({ _id: insertedId }), null)
+    assert.equal(await migrateLegacyAccount(insertedId), true)
+    assert.equal(await migrateLegacyAccount(insertedId), false)
+    assert.equal((await db.collection('users').findOne({ _id: insertedId })).passwordHash, undefined)
+    const moved = await db.collection('vendors').findOne({ _id: insertedId })
+    assert.equal(moved.passwordHash, stored.passwordHash)
+    assert.deepEqual(moved.vendorProfile, legacy.vendorProfile)
+    assert.equal((await call(auth, { cookie })).body.user.id, insertedId.toString())
+    await login(legacy.email)
+    assert.equal((await post(auth, { ...registration, email: legacy.email, role: 'customer' })).code, 409)
+  })
   assert.equal((await post(auth, { action: 'logout' }, vendor)).code, 204)
   assert.equal((await call(businesses, { cookie: vendor })).code, 401)
   await db.collection('sessions').updateMany({}, { $set: { expiresAt: new Date(0) } })

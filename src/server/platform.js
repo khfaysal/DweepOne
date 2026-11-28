@@ -15,12 +15,13 @@ export function application(input) {
   if (!['hotel', 'restaurant', 'other'].includes(input.category)) throw new HttpError(400, 'Choose a business category.')
   return {
     category: input.category, name: textField(input.name, 'business name', 120),
-    location: textField(input.location, 'location', 200), contact: textField(input.contact, 'contact', 150),
-    description: textField(input.description, 'description and services', 1500),
+    location: input.location ? textField(input.location, 'location', 200) : '',
+    contact: input.contact ? textField(input.contact, 'contact', 150) : '',
+    description: textField(input.description, 'business bio', 1500),
   }
 }
 export async function ownedBusiness(owner, value) {
-  const business = await (await businesses()).findOne({ _id: id(value), ownerId: id(owner.id) })
+  const business = await (await businesses()).findOne({ _id: id(value), ownerId: id(owner.id), status: { $ne: 'deleted' } })
   if (!business) throw new HttpError(404, 'Business not found.')
   return business
 }
@@ -45,7 +46,14 @@ export function inventoryFields(input, category) {
   const slots = input.kind === 'seating' ? input.slots : []
   if (!Array.isArray(slots) || slots.length > 48 || (input.kind === 'seating' && !slots.length) ||
       slots.some(slot => typeof slot !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(slot))) throw new HttpError(400, 'Enter seating times in HH:MM format.')
-  return { kind: input.kind, name: textField(input.name, 'item name', 120),
+  const mealPeriods = input.kind === 'menu' ? (input.mealPeriods ?? ['breakfast', 'lunch', 'evening', 'dinner']) : []
+  if (!Array.isArray(mealPeriods) || (input.kind === 'menu' && !mealPeriods.length) || mealPeriods.length > 4 ||
+      mealPeriods.some(period => !['breakfast', 'lunch', 'evening', 'dinner'].includes(period))) {
+    throw new HttpError(400, 'Choose valid meal periods.')
+  }
+  const weekendPrice = input.kind === 'room' && input.weekendPrice != null
+    ? numberValue(input.weekendPrice, 'weekend price in BDT', 0, 1000000, false) : null
+  return { kind: input.kind, name: textField(input.name, 'item name', 120), weekendPrice, mealPeriods: [...new Set(mealPeriods)],
     price: numberValue(input.price, 'price in BDT', 0, 1000000, false),
     capacity: input.kind === 'menu' ? 0 : numberValue(input.capacity, 'capacity', 1, 10000),
     slots: [...new Set(slots)].sort(), available: input.available }
@@ -53,7 +61,9 @@ export function inventoryFields(input, category) {
 
 export function ruleFor(item, date) {
   const override = item.dates?.find(day => day.date === date)
-  return { price: override?.price ?? item.price, capacity: override?.capacity ?? item.capacity,
+  const weekend = [4, 5, 6].includes(new Date(date + 'T00:00:00Z').getUTCDay())
+  const price = item.kind === 'room' && weekend ? (item.weekendPrice ?? item.price) : item.price
+  return { price: override?.price ?? price, capacity: override?.capacity ?? item.capacity,
     available: item.available && (override?.available ?? true) }
 }
 

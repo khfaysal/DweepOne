@@ -1,27 +1,35 @@
+import { Profile } from './Profile'
+import { profileComplete } from '../shared/vendor-profile'
 import { useState } from 'react'
 import { Account } from '../shared/panels/Account'
 import { request } from '../shared/request'
 import { ActionForm, Field, Heading, Notice, Stats, Status, Workspace, useData, usePanelLocation } from '../shared/panels/Workspace'
 import { Inventory, PhotoForm } from './Inventory'
+import { BusinessVisual, ActionDialog, DeleteAction } from '../shared/panels/WorkspaceVisuals'
+import { ReviewFeedback } from '../shared/panels/ReviewFeedback'
 import { Reservations } from './Reservations'
 
-const navigation = [['overview', 'Overview', 'explore'], ['businesses', 'My businesses', 'shop'],
+const navigation = [['home', 'Home', 'explore'], ['businesses', 'My businesses', 'shop'],
   ['inventory', 'Inventory & pricing', 'meal'], ['reservations', 'Reservations', 'ticket']]
 
 export function VendorPanel({ route }) {
   return <Account route={route} workspace={VendorWorkspace} registrationRole={route === 'vendor/register' ? 'vendor' : undefined}/>
 }
-function Application({ business, done }) {
-  return <ActionForm label={business ? 'Resubmit application' : 'Submit application'} reset={!business} submit={async values => {
-    const result = await request('businesses', { ...values, action: business ? 'resubmit' : 'create', id: business?._id })
+function Application({ business, profile, done }) {
+  const defaults = business || profile || {}
+  const resubmit = business && ['changes_requested', 'rejected'].includes(business.status)
+  return <ActionForm label={business ? (resubmit ? 'Submit changes for review' : 'Save business changes') : 'Submit application'} reset={!business} submit={async values => {
+    const result = await request('businesses', { location: business?.location, contact: business?.contact, ...values, action: business ? (resubmit ? 'resubmit' : 'edit') : 'create', id: business?._id, revision: business?.revision || 0 })
     done(result.business)
   }}>
-    <Field label="Business name" name="name" defaultValue={business?.name} maxLength="120" />
-    <Field label="Category"><select name="category" defaultValue={business?.category || 'hotel'}>
+    <Field label="Business name" name="name" defaultValue={defaults.name} maxLength="120" />
+    <Field label="Category"><select name="category" defaultValue={defaults.category || 'hotel'}>
       <option value="hotel">Hotel</option><option value="restaurant">Restaurant</option><option value="other">Other tourism service</option></select></Field>
-    <Field label="Location" name="location" defaultValue={business?.location} maxLength="200" />
-    <Field label="Business phone or email" name="contact" defaultValue={business?.contact} maxLength="150" />
-    <label className="ws-field ws-wide">Description and available services<textarea required name="description" rows="3" maxLength="1500" defaultValue={business?.description}/></label>
+    <>
+      <Field label="Location (optional)" name="location" required={false} defaultValue={defaults.location} maxLength="200" />
+      <Field label="Business contact (optional)" name="contact" required={false} defaultValue={defaults.contact} maxLength="150" />
+    </>
+    <label className="ws-field ws-wide">Short bio or motto<textarea required name="description" rows="3" maxLength="1500" placeholder="Tell us what your business offers in a sentence or two." defaultValue={defaults.description}/></label>
   </ActionForm>
 }
 function VendorWorkspace(props) {
@@ -30,49 +38,58 @@ function VendorWorkspace(props) {
   const [notice, setNotice] = useState('')
   const refresh = () => setVersion(value => value + 1)
   const list = useData('businesses', version)
+  const profileResult = useData('vendor?view=profile', version)
+  const profile = profileResult.data?.profile
   const rows = list.data?.businesses || []
   const selected = rows.find(row => row._id === businessId) || rows[0]
   const info = useData(selected && 'vendor?businessId=' + selected._id, version)
-  const business = info.data?.business || selected
-  const active = navigation.some(([key]) => key === view) ? view : 'overview'
+  const business = info.version === version && info.data ? info.data.business : selected
+  const active = view === 'profile' || navigation.some(([key]) => key === view) ? view : 'home'
   const nav = navigation.map(([key, label, icon]) => [key, label, icon, link(key, selected?._id)])
   async function save(input) {
     await request('vendor', { ...input, businessId: selected._id })
     setNotice(input.action === 'reserve' ? 'Reservation confirmed.' : input.action === 'cancel' ? 'Reservation cancelled.' : 'Changes saved.')
     refresh()
   }
-  const done = row => { setNotice('Application submitted for review.'); refresh(); window.location.hash = link('businesses', row._id) }
-  const heading = { overview: 'Vendor dashboard', businesses: 'My businesses', inventory: 'Inventory & pricing', reservations: 'Reservations' }[active]
-  return <Workspace {...props} role="Vendor" nav={nav} active={active}>
-    <Heading title={heading} hero={active === 'overview'}>{active === 'overview' ? 'Manage your island businesses and guest reservations.' : undefined}</Heading>
+  const done = row => { setNotice(row.status === 'pending' ? 'Application saved and awaiting admin review.' : 'Business changes saved.'); refresh(); window.location.hash = link('businesses', row._id) }
+  const heading = { profile: 'Business profile', home: 'Home', businesses: 'My businesses', inventory: 'Inventory & pricing', reservations: 'Reservations' }[active]
+  return <Workspace {...props} role="Vendor" nav={nav} active={active} profileHref={link('profile', selected?._id)} profilePhoto={profile?.photo}>
+    {active !== 'profile' && <Heading title={heading} hero={active === 'home'}>{active === 'home' ? 'Manage your island businesses and guest reservations.' : undefined}</Heading>}
     {notice && <p role="status">{notice}</p>}
     {!list.data ? <Notice error={list.error} retry={refresh}/> : <>
-      {active === 'overview' && <Stats rows={[[ 'Businesses', rows.length ], ['Approved', rows.filter(row => row.status === 'approved').length],
+      {active === 'profile' && (!profileResult.data ? <Notice error={profileResult.error} retry={refresh}/> : <Profile profile={profile} user={props.user} done={() => { setNotice('Business profile saved. New applications will use these details.'); refresh() }}/>) }
+      {active === 'home' && <section className="ws-card"><h2>{profileComplete(profile) ? 'Your profile is ready' : 'Set up your business profile'}</h2><p>Reuse your business details and help super admins review your service requests.</p><a href={link('profile')}>Manage business profile</a></section>}
+      {active === 'home' && <Stats rows={[[ 'Businesses', rows.length ], ['Approved', rows.filter(row => row.status === 'approved').length],
         ['Awaiting review', rows.filter(row => row.status === 'pending').length], ['Need corrections', rows.filter(row => row.status === 'changes_requested').length]]}/>}
-      {selected && <section className="ws-card"><div className="ws-section-title"><Field label="Selected business"><select value={selected._id}
+      {selected && ['businesses', 'inventory', 'reservations'].includes(active) && <section className="ws-card ws-selection"><div className="ws-section-title"><Field label="Selected business"><select value={selected._id}
         onChange={event => { setNotice(''); window.location.hash = link(active, event.target.value) }}>{rows.map(row => <option value={row._id} key={row._id}>{row.name}</option>)}</select></Field>
-        <Status value={business.status}/></div><p>{business.location} · {business.category}</p>
-        {business.reviewNote && <p><b>Review note</b> · {business.reviewNote}</p>}</section>}
-      {active === 'overview' && <section className="ws-card"><h2>{selected ? 'Business portfolio' : 'Register your first business'}</h2>
-        {rows.length ? <div className="ws-list">{rows.map(row => <article key={row._id}><div><a href={link('businesses', row._id)}>{row.name}</a><p>{row.location} · {row.category}</p></div><Status value={row.status}/></article>)}</div> :
+        <Status value={business.status}/></div><p>{business.location || 'Location not added'} · {business.category}</p>
+        <ReviewFeedback business={business}/></section>}
+      {active === 'home' && <section className="ws-card"><h2>{selected ? 'Business portfolio' : 'Register your first business'}</h2>
+        {rows.length ? <div className="ws-portfolio">{rows.map(row => <article key={row._id}><BusinessVisual business={row} compact/><div className="ws-portfolio-body"><Status value={row.status}/><h3><a href={link('businesses', row._id)}>{row.name}</a></h3><p>{row.description}</p><span className="ws-muted">{row.location || 'Saint Martin’s Island'}</span></div></article>)}</div> :
           <p>Submit your hotel, restaurant, or tourism service for review.</p>}
         <a className="ws-button" href={link('businesses')}>Manage business applications</a></section>}
       {active === 'businesses' && <>
-        {business && <section key={business._id} className="ws-card"><h2>{business.name}</h2><p>{business.description}</p><p>{business.contact}</p>
-          {business.photo && <img className="ws-photo" src={business.photo.url} alt={business.name} />}
-          {['approved','pending','changes_requested'].includes(business.status) && <PhotoForm save={save} />}
-          {business.status === 'approved' && <details><summary>Edit service information</summary>
-            <ActionForm label="Save business details" submit={values => save({ ...values, action: 'details' })}>
-              <Field label="Business contact" name="contact" defaultValue={business.contact} maxLength="150" />
-              <Field label="Services and description"><textarea name="description" required defaultValue={business.description} maxLength="1500" /></Field>
-            </ActionForm></details>}
-          {business.status === 'changes_requested' && <><h3>Correct your application</h3><Application business={business} done={done}/></>}
+        {business && <section key={business._id} className="ws-card ws-business-feature">
+          <BusinessVisual business={business}/>
+          <div className="ws-feature-content"><div className="ws-section-title"><div><span className="ws-kicker">YOUR BUSINESS</span><h2>{business.name}</h2></div><Status value={business.status}/></div>
+            <p className="ws-business-bio">{business.description}</p>
+            <div className="ws-business-meta"><span>{business.location || 'Location not added'}</span><span>{business.contact || 'Contact not added'}</span></div>
+            <div className="ws-card-actions">
+              <ActionDialog key={business.revision || 0} label="Edit" title="Edit your business">{close => <Application business={business} done={row => { done(row); close() }}/>}</ActionDialog>
+              <DeleteAction name={business.name} onDelete={async () => {
+                await request('businesses', { action: 'delete', id: business._id, revision: business.revision || 0 })
+                setNotice('Business deleted.'); refresh(); window.location.hash = link('businesses', null)
+              }}/>
+            </div>
+            <PhotoForm save={save} />
+          </div>
         </section>}
-        <section className="ws-card"><h2>New business application</h2><Application done={done}/></section></>}
+        <section className="ws-card ws-application-card"><span className="ws-kicker">GROW YOUR ISLAND BUSINESS</span><h2>Something new starts here.</h2><p>Your saved profile fills in the details below. Adjust them for this service if needed. After approval, add inventory, availability, photos, and prices.</p><a href={link('profile')}>Edit your business profile</a>{!profileResult.data ? <Notice error={profileResult.error} retry={refresh}/> : <Application key={profile?.updatedAt || 'new'} profile={profile} done={done}/>}</section></>}
       {['inventory','reservations'].includes(active) && (!business ? <section className="ws-card"><p>Register a business to get started.</p><a href={link('businesses')}>Open applications</a></section> :
         !info.data ? <Notice error={info.error} retry={refresh}/> :
         active === 'reservations' ? <Reservations key={business._id + '-' + version} business={business} items={info.data.items} initial={info.data.reservations} save={save}/> :
-        business.status === 'approved' ? <Inventory key={business._id} version={version} business={business} items={info.data.items} save={save}/> :
+        (business.status === 'approved' || info.data.items.length > 0) ? <Inventory key={business._id} version={version} business={business} items={info.data.items} save={save}/> :
         <section className="ws-card"><h2>Inventory opens after approval</h2><p>Check the application status and review note for {business.name}.</p></section>)}
       <button onClick={refresh}>Refresh workspace</button>
     </>}
