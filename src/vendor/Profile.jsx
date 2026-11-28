@@ -1,5 +1,6 @@
+import { PictureUpload } from '../shared/panels/PictureUpload'
 import { ServiceDrawing } from './ServiceDrawing'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Icon } from '../shared/Brand'
 import { ActionForm, Field } from '../shared/panels/Workspace'
 import { profileFields, profileComplete, businessTypes, profileBusinessType } from '../shared/vendor-profile'
@@ -11,43 +12,6 @@ const sections = [
   ['Service details', 'Set expectations before guests book.', 'meal', ['hours', 'facilities', 'policies', 'license']],
 ]
 
-function PictureUpload({ photo, done }) {
-  const [file, setFile] = useState(null)
-  const [preview, setPreview] = useState('')
-  const [error, setError] = useState('')
-  useEffect(() => {
-    if (!file) { setPreview(''); return }
-    const url = URL.createObjectURL(file)
-    setPreview(url)
-    return () => URL.revokeObjectURL(url)
-  }, [file])
-  return <div className="vp-picture-upload">
-    <ActionForm label={file ? 'Save picture' : 'Upload picture'} submit={async () => {
-      if (!file) throw new Error('Choose a picture first.')
-      const data = await new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(reader.result.split(',')[1])
-        reader.onerror = () => reject(new Error('Could not read this image. Please try again.'))
-        reader.readAsDataURL(file)
-      })
-      const result = await request('vendor', { action: 'profilePhoto', data })
-      done(result.profile)
-    }}>
-      {preview && <img className="vp-picture-preview" src={preview} alt="Selected profile picture preview"/>}
-      <Field label={photo ? 'Change profile picture' : 'Add a profile picture'}><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => {
-        const next = event.target.files?.[0]
-        setError(''); setFile(null)
-        if (!next) return
-        if (!['image/jpeg', 'image/png', 'image/webp'].includes(next.type) || next.size > 3 * 1024 * 1024) {
-          setError('Choose a JPEG, PNG or WebP image up to 3 MiB.'); event.target.value = ''; return
-        }
-        setFile(next)
-      }}/></Field>
-      <p className="ws-muted">JPG, PNG or WebP · Up to 3 MiB. A square picture works best.</p>
-    </ActionForm>
-    {error && <p role="alert">{error}</p>}
-  </div>
-}
 
 export function Profile({ profile, user, done }) {
   const [editing, setEditing] = useState(false)
@@ -91,13 +55,13 @@ export function Profile({ profile, user, done }) {
         </div>
       </div>
     </section>
-    <div className="vp-layout">
-      <aside className="vp-sidebar">
-        <section className="ws-card"><h3>{complete ? 'Ready for your next service' : 'Build a complete profile'}</h3><p className="ws-muted">{filled} of {required.length} essential details added</p>
+    <div className={'vp-layout' + (complete ? ' vp-layout-complete' : '')}>
+      {!complete && <aside className="vp-sidebar">
+        <section className="ws-card"><h3>Build a complete profile</h3><p className="ws-muted">{filled} of {required.length} essential details added</p>
           <progress value={progress} max="100" aria-label="Business profile completeness"/>
           <p>Your details fill new applications automatically. Super admins receive a copy with each request.</p>
         </section>
-      </aside>
+      </aside>}
       <div className="vp-content">
         {editing ? <section className="ws-card"><div className="ws-section-title"><h2>Edit business profile</h2><span className="ws-muted">Save a draft at any time</span></div>
           <ActionForm label="Save changes" submit={async input => { const result = await request('vendor', { ...input, action: 'profile' }); done(result.profile); setEditing(false) }}>

@@ -1,3 +1,4 @@
+import { ClientPicture } from './ClientPicture'
 import { useEffect, useState } from 'react'
 import { passwordLimits } from '../password-policy.js'
 import { request } from '../request'
@@ -114,6 +115,7 @@ export function Account({ route, registrationRole, workspace: Workspace }) {
   else if (dashboard === route && Workspace) return <Workspace user={user} logout={logout} signingOut={busy} />
   else content = <>
     <h1>Your account</h1>
+    {user.role === 'customer' && <ClientPicture/>}
     <p>Signed in as <strong>{user.name}</strong><br />{user.email}</p>
     {dashboard !== route && <p><a href={accountLink(dashboard)}>Open your {user.role === 'super_admin' ? 'admin' : user.role} account</a></p>}
     <button type="button" className="account-signout" onClick={logout} disabled={busy}>Sign out</button>

@@ -1,35 +1,40 @@
+import { selectedPhotos, uploadPhotos } from './service-photos'
 import { BusinessVisual, ActionDialog, DeleteAction } from '../shared/panels/WorkspaceVisuals'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { ActionForm, Field, money, Notice, Status, useData } from '../shared/panels/Workspace'
 
 const kindNames = { room: 'Room type', menu: 'Menu item', seating: 'Seating', service: 'Service' }
 const mealLabels = { breakfast: 'Breakfast', lunch: 'Lunch', evening: 'Evening', dinner: 'Dinner / night' }
 const kinds = { hotel: ['room'], restaurant: ['menu', 'seating'], other: ['service'] }
 
-export function PhotoForm({ photo, save, itemId }) {
-  return <details><summary>{photo ? 'Change photo' : 'Add photo'}</summary>
-    {photo && <img className="ws-photo" src={photo.url} alt="Current listing" />}
-    <ActionForm label="Upload photo" submit={async ({ file }) => {
-      if (!file?.size || file.size > 3 * 1024 * 1024) throw new Error('Choose a PNG, JPEG or WebP up to 3 MiB.')
-      const data = await new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(reader.result.split(',')[1])
-        reader.onerror = () => reject(new Error('This file could not be read.'))
-        reader.readAsDataURL(file)
-      })
-      return save({ action: 'photo', data, itemId })
-    }}><Field label="Photo (up to 3 MiB)" type="file" name="file" accept="image/png,image/jpeg,image/webp" /></ActionForm>
+export function PhotoForm({ save, itemId }) {
+  return <details><summary>Add your service photos</summary>
+    <p>Upload your own pictures. Up to 10 photos per listing; the first photo is the cover.</p>
+    <ActionForm label="Upload photos" reset submit={async (_, form) => {
+      await uploadPhotos(selectedPhotos(form), save, itemId)
+      return 'Photos uploaded.'
+    }}><Field label="Service photos (up to 3 MiB each)" type="file" name="photos" multiple accept="image/png,image/jpeg,image/webp" /></ActionForm>
   </details>
 }
 function ItemForm({ business, item, save }) {
+  const created = useRef(null)
   const options = kinds[business.category]
   const [kind, setKind] = useState(item?.kind || options[0])
-  return <ActionForm label={item ? 'Save item' : 'Add item'} reset={!item} submit={(values, form) => save({
+  return <ActionForm label={item ? 'Save item' : 'Add item'} reset={!item} submit={async (values, form) => {
+    const files = !item ? selectedPhotos(form) : []
+    const result = created.current || await save({
     mealPeriods: kind === 'menu' ? new FormData(form).getAll('mealPeriods') : undefined,
     weekendPrice: kind === 'room' && values.weekendPrice !== '' ? Number(values.weekendPrice) : null,
     action: 'item', itemId: item?._id, name: values.name, kind, price: Number(values.price), capacity: Number(values.capacity),
     available: values.available === 'yes', slots: values.slots?.split(',').map(value => value.trim()),
-  })}>
+  })
+    if (!item) {
+      created.current = result
+      await uploadPhotos(files, save, result.itemId)
+      created.current = null
+    }
+  }}>
+    {!item && <Field label="Service photos (1–10, up to 3 MiB each)" type="file" name="photos" multiple accept="image/png,image/jpeg,image/webp"/>}
     <Field label="Type"><select value={kind} disabled={Boolean(item)} onChange={e => setKind(e.target.value)}>
       {options.map(key => <option key={key} value={key}>{kindNames[key]}</option>)}</select></Field>
     <Field label="Item name" name="name" defaultValue={item?.name} maxLength="120" />
@@ -75,7 +80,7 @@ export function Inventory({ business, items, save, version }) {
     <section className="ws-card"><h2>{business.name} inventory</h2><p>{items.filter(item => item.kind === kinds[business.category][0]).length} {business.category === 'restaurant' ? 'menu items' : business.category === 'hotel' ? 'room types' : 'services'}</p>
       {!items.length && <p className="ws-empty">Add your first {kindNames[kinds[business.category][0]].toLowerCase()} above.</p>}
       {items.map(item => <article className="ws-group ws-inventory-card" key={item._id}>
-        <BusinessVisual business={{ ...business, name: item.name, photo: item.photo }} compact/>
+        <BusinessVisual business={{ ...business, name: item.name, photo: item.photo, photos: item.photos }} compact/>
         <div className="ws-inventory-content">
         <div className="ws-section-title"><div><h3>{item.name}</h3><p>{kindNames[item.kind]} · {money(item.price)}{item.capacity > 0 && ' · Capacity ' + item.capacity}</p></div>
           <Status value={item.available ? 'available' : 'unavailable'} /></div>

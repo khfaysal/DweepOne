@@ -20,15 +20,18 @@ async function attachPhoto(user, input) {
   try { format = formatOf(bytes) } catch (err) { if (err instanceof InputError) throw new HttpError(400, err.message); throw err }
   const folder = mediaFolder('vendor', 'services', user.id, business._id.toString())
   const photo = await uploadAsset(bytes, format, business.name, folder + '/' + digest(bytes), folder)
+  const photoList = { $ifNull: ['$photos', { $cond: ['$photo', ['$photo'], []] }] }
+  const hasRoom = { $expr: { $or: [{ $lt: [{ $size: photoList }, 10] }, { $in: [photo, photoList] }] } }
+  const galleryUpdate = [{ $set: { photos: { $cond: [{ $in: [photo, photoList] }, photoList, { $concatArrays: [photoList, [photo]] }] }, photo: { $ifNull: ['$photo', photo] } } }]
   if (itemFilter) {
     await manageBusiness(user, input.businessId, async ({ items, session }) => {
-      const result = await items.updateOne(itemFilter, { $set: { photo } }, { session })
-      if (!result.matchedCount) throw new HttpError(404, 'Item not found.')
+      const result = await items.updateOne({ ...itemFilter, ...hasRoom }, galleryUpdate, { session })
+      if (!result.matchedCount) throw new HttpError(409, 'Item not found or the 10-photo limit was reached.')
     }, statuses)
   } else {
-    const result = await (await businesses()).updateOne({ _id: business._id, ownerId: business.ownerId, status: { $in: statuses } },
-      { $set: { photo }, $inc: { revision: 1 } })
-    if (!result.matchedCount) throw new HttpError(409, 'The business status changed. Refresh to continue.')
+    const result = await (await businesses()).updateOne({ _id: business._id, ownerId: business.ownerId, status: { $in: statuses }, ...hasRoom },
+      [...galleryUpdate, { $set: { revision: { $add: [{ $ifNull: ['$revision', 0] }, 1] } } }])
+    if (!result.matchedCount) throw new HttpError(409, 'The business changed or the 10-photo limit was reached. Refresh to continue.')
   }
 }
 
@@ -114,8 +117,11 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
         if (item.kind !== fields.kind) throw new HttpError(400, 'The inventory type cannot be changed.')
         await checkCommittedCapacity(reservations, { ...item, ...fields }, session)
         await items.updateOne({ _id: item._id }, { $set: fields }, { session })
-      } else await items.insertOne({ ...filter, ...fields, createdAt: new Date(), dates: [] }, { session })
-      return
+      } else {
+        const result = await items.insertOne({ ...filter, ...fields, createdAt: new Date(), dates: [] }, { session })
+        return { itemId: result.insertedId }
+      }
+      return { itemId: item._id }
     }
     if (!item) throw new HttpError(400, 'Select an inventory item.')
     if (input.action === 'date') {
