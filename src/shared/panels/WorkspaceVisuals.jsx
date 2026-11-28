@@ -1,16 +1,15 @@
-import { useId, useRef } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Icon } from '../Brand'
 import { ActionForm } from './Workspace'
-import hotelImage from '../../client/src/assets/contact-directory/stay-illustration.png'
-import restaurantImage from '../../client/src/assets/contact-directory/vendor-illustration.png'
-import islandImage from '../../client/src/assets/saint-martin-hero.png'
-
 export function BusinessVisual({ business, compact = false }) {
-  const image = business.photo?.url || ({ hotel: hotelImage, restaurant: restaurantImage }[business.category] || islandImage)
+  const photos = business.photos?.length ? business.photos : business.photo ? [business.photo] : []
+  const [index, setIndex] = useState(0)
+  const current = photos[Math.min(index, photos.length - 1)]
   return <div className={'ws-business-visual' + (compact ? ' ws-visual-compact' : '')}>
-    <img src={image} alt={business.photo?.url ? business.name : ''} loading="lazy" />
+    {current ? <img src={current.url} alt={business.name + ' — photo ' + (Math.min(index, photos.length - 1) + 1)} loading="lazy"/> :
+      <div className="ws-photo-empty"><Icon name="camera" size={36}/><span>No service photos yet</span></div>}
     <span className="ws-category-chip"><Icon name={business.category === 'other' ? 'island' : business.category} size={16}/>{business.category}</span>
-    {!business.photo?.url && <span className="ws-image-caption">Category illustration</span>}
+    {photos.length > 1 && <div className="ws-gallery-controls"><button type="button" aria-label="Previous service photo" onClick={() => setIndex((index + photos.length - 1) % photos.length)}>Previous</button><span>{Math.min(index, photos.length - 1) + 1} / {photos.length}</span><button type="button" aria-label="Next service photo" onClick={() => setIndex((index + 1) % photos.length)}>Next</button></div>}
   </div>
 }
 

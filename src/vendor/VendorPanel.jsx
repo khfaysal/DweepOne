@@ -1,6 +1,7 @@
+import { selectedPhotos, uploadPhotos } from './service-photos'
 import { Profile } from './Profile'
 import { profileComplete } from '../shared/vendor-profile'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { Account } from '../shared/panels/Account'
 import { request } from '../shared/request'
 import { ActionForm, Field, Heading, Notice, Stats, Status, Workspace, useData, usePanelLocation } from '../shared/panels/Workspace'
@@ -16,12 +17,20 @@ export function VendorPanel({ route }) {
   return <Account route={route} workspace={VendorWorkspace} registrationRole={route === 'vendor/register' ? 'vendor' : undefined}/>
 }
 function Application({ business, profile, done }) {
+  const created = useRef(null)
   const defaults = business || profile || {}
   const resubmit = business && ['changes_requested', 'rejected'].includes(business.status)
-  return <ActionForm label={business ? (resubmit ? 'Submit changes for review' : 'Save business changes') : 'Submit application'} reset={!business} submit={async values => {
-    const result = await request('businesses', { location: business?.location, contact: business?.contact, ...values, action: business ? (resubmit ? 'resubmit' : 'edit') : 'create', id: business?._id, revision: business?.revision || 0 })
+  return <ActionForm label={business ? (resubmit ? 'Submit changes for review' : 'Save business changes') : 'Submit application'} reset={!business} submit={async (values, form) => {
+    const files = !business ? selectedPhotos(form) : []
+    const result = created.current || await request('businesses', { location: business?.location, contact: business?.contact, ...values, action: business ? (resubmit ? 'resubmit' : 'edit') : 'create', id: business?._id, revision: business?.revision || 0 })
+    if (!business) {
+      created.current = result
+      await uploadPhotos(files, input => request('vendor', { ...input, businessId: result.business._id }))
+      created.current = null
+    }
     done(result.business)
   }}>
+    {!business && <Field label="Service photos (1–10, up to 3 MiB each)" type="file" name="photos" multiple accept="image/png,image/jpeg,image/webp"/>}
     <Field label="Business name" name="name" defaultValue={defaults.name} maxLength="120" />
     <Field label="Category"><select name="category" defaultValue={defaults.category || 'hotel'}>
       <option value="hotel">Hotel</option><option value="restaurant">Restaurant</option><option value="other">Other tourism service</option></select></Field>
@@ -47,9 +56,10 @@ function VendorWorkspace(props) {
   const active = view === 'profile' || navigation.some(([key]) => key === view) ? view : 'home'
   const nav = navigation.map(([key, label, icon]) => [key, label, icon, link(key, selected?._id)])
   async function save(input) {
-    await request('vendor', { ...input, businessId: selected._id })
+    const result = await request('vendor', { ...input, businessId: selected._id })
     setNotice(input.action === 'reserve' ? 'Reservation confirmed.' : input.action === 'cancel' ? 'Reservation cancelled.' : 'Changes saved.')
     refresh()
+    return input.action === 'item' ? result : undefined
   }
   const done = row => { setNotice(row.status === 'pending' ? 'Application saved and awaiting admin review.' : 'Business changes saved.'); refresh(); window.location.hash = link('businesses', row._id) }
   const heading = { profile: 'Business profile', home: 'Home', businesses: 'My businesses', inventory: 'Inventory & pricing', reservations: 'Reservations' }[active]
@@ -58,7 +68,7 @@ function VendorWorkspace(props) {
     {notice && <p role="status">{notice}</p>}
     {!list.data ? <Notice error={list.error} retry={refresh}/> : <>
       {active === 'profile' && (!profileResult.data ? <Notice error={profileResult.error} retry={refresh}/> : <Profile profile={profile} user={props.user} done={() => { setNotice('Business profile saved. New applications will use these details.'); refresh() }}/>) }
-      {active === 'home' && <section className="ws-card"><h2>{profileComplete(profile) ? 'Your profile is ready' : 'Set up your business profile'}</h2><p>Reuse your business details and help super admins review your service requests.</p><a href={link('profile')}>Manage business profile</a></section>}
+      {active === 'home' && profileResult.data && !profileComplete(profile) && <section className="ws-card"><h2>Set up your business profile</h2><p>Reuse your business details and help super admins review your service requests.</p><a href={link('profile')}>Manage business profile</a></section>}
       {active === 'home' && <Stats rows={[[ 'Businesses', rows.length ], ['Approved', rows.filter(row => row.status === 'approved').length],
         ['Awaiting review', rows.filter(row => row.status === 'pending').length], ['Need corrections', rows.filter(row => row.status === 'changes_requested').length]]}/>}
       {selected && ['businesses', 'inventory', 'reservations'].includes(active) && <section className="ws-card ws-selection"><div className="ws-section-title"><Field label="Selected business"><select value={selected._id}

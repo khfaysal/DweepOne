@@ -249,6 +249,7 @@
 .vp-category { display:inline-block; color:var(--accent); background:#e8f3ed; border-radius:2rem; padding:.25rem .7rem; font-size:.875rem; font-weight:600; }
 .vp-layout { display:grid; grid-template-columns:minmax(240px, .8fr) minmax(0,2fr); align-items:start; gap:1.25rem; margin-top:1.25rem; }
 .vp-layout .ws-card { margin:0 0 1.25rem; }
+.vp-layout-complete { grid-template-columns:minmax(0,1fr); }
 .vp-sidebar { min-width:0; }
 .vp-sidebar p { margin-top:.65rem; font-size:.9375rem; }
 .vp-sidebar progress { width:100%; height:.5rem; border:0; border-radius:1rem; overflow:hidden; margin:.9rem 0 .15rem; background:#e5eeea; accent-color:var(--accent); }
@@ -308,8 +309,8 @@
 }
 
 .vp-cover { display:grid; grid-template-columns:minmax(0,1fr) minmax(200px,38%); gap:1.25rem; overflow:hidden; }
-.vp-cover-copy { max-width:none; }
-.vp-cover-copy > p { font-size:clamp(.875rem,1.6vw,1.35rem); white-space:nowrap; }
+.vp-cover-copy { max-width:none; transform:translateY(-.65rem); }
+.vp-cover-copy > p { font-size:clamp(.875rem,1.6vw,1.35rem); font-weight:700; white-space:nowrap; }
 .vp-service-drawing { display:block; width:100%; max-width:410px; height:auto; justify-self:end; color:#a6d5c0; }
 .vp-service-icons { display:flex; align-items:center; justify-content:flex-end; gap:1rem; }
 .vp-service-icons > svg { width:28%; height:auto; }
@@ -318,3 +319,8 @@
   .vp-cover-copy > p { font-size:clamp(.75rem,3.3vw,1.1rem); }
   .vp-service-drawing { width:65%; max-width:250px; }
 }
+
+.ws-photo-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.75rem; min-height:inherit; padding:4.5rem 1rem 2rem; color:var(--muted); }
+.ws-business-visual:has(.ws-photo-empty)::after { display:none; }
+.ws-gallery-controls { position:absolute; bottom:.7rem; left:.7rem; right:.7rem; display:flex; align-items:center; justify-content:space-between; gap:.5rem; z-index:1; color:white; background:#103e3be6; padding:.4rem; border-radius:.6rem; font-size:.875rem; }
+.ws-gallery-controls button { padding:.3rem .5rem; }

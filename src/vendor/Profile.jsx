@@ -91,13 +91,13 @@ export function Profile({ profile, user, done }) {
         </div>
       </div>
     </section>
-    <div className="vp-layout">
-      <aside className="vp-sidebar">
-        <section className="ws-card"><h3>{complete ? 'Ready for your next service' : 'Build a complete profile'}</h3><p className="ws-muted">{filled} of {required.length} essential details added</p>
+    <div className={'vp-layout' + (complete ? ' vp-layout-complete' : '')}>
+      {!complete && <aside className="vp-sidebar">
+        <section className="ws-card"><h3>Build a complete profile</h3><p className="ws-muted">{filled} of {required.length} essential details added</p>
           <progress value={progress} max="100" aria-label="Business profile completeness"/>
           <p>Your details fill new applications automatically. Super admins receive a copy with each request.</p>
         </section>
-      </aside>
+      </aside>}
       <div className="vp-content">
         {editing ? <section className="ws-card"><div className="ws-section-title"><h2>Edit business profile</h2><span className="ws-muted">Save a draft at any time</span></div>
           <ActionForm label="Save changes" submit={async input => { const result = await request('vendor', { ...input, action: 'profile' }); done(result.profile); setEditing(false) }}>

@@ -116,7 +116,14 @@ test('two dashboards share review, operations, permissions and reservation histo
     assert.equal((await edit('photo', { data }, hotel, other)).code,404)
     assert.equal((await edit('photo', { data })).code,200)
     assert.equal((await edit('photo', { data, itemId:room })).code,200)
+    // Re-uploading the same file is idempotent; a different photo extends the gallery.
+    assert.equal((await edit('photo', { data })).code, 200)
+    const secondPhoto = Buffer.from('89504e470d0a1a0a00', 'hex').toString('base64')
+    assert.equal((await edit('photo', { data: secondPhoto })).code, 200)
     const result = (await details(hotel)).body
+    assert.equal(result.business.photos.length, 2)
+    assert.deepEqual(result.business.photos[0], result.business.photo)
+    assert.equal(result.items[0].photos.length, 1)
     assert.ok(result.business.photo.cloudinaryPublicId.startsWith('dweep/vendors/services/' + result.business.ownerId + '/' + hotel + '/'))
     assert.equal(result.items[0].photo.url, result.business.photo.url)
   })
