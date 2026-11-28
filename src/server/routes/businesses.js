@@ -1,7 +1,9 @@
+import { vendorProfile, profileApplication } from '../vendor-profile.js'
 import { ObjectId } from 'mongodb'
 import { requireRole } from '../auth.js'
+import { transaction } from '../database.js'
 import { endpoint, HttpError } from '../http.js'
-import { application, businesses, id, ownedBusiness } from '../platform.js'
+import { application, businesses, id, ownedBusiness, inventory, bookings } from '../platform.js'
 
 export default endpoint(['GET', 'POST'], async (req, res) => {
   const user = await requireRole(req, 'vendor')
@@ -9,17 +11,41 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
   const table = await businesses()
   if (req.method === 'GET') {
     const { id } = req.query
-    if (id === undefined) return res.status(200).json({ businesses: await table.find({ ownerId }).sort({ _id: -1 }).toArray() })
+    if (id === undefined) return res.status(200).json({ businesses: await table.find({ ownerId, status: { $ne: 'deleted' } }).sort({ _id: -1 }).toArray() })
     const business = await ownedBusiness(user, id)
     return res.status(200).json({ business })
   }
-  const fields = application(req.body)
-  if (req.body.action === 'resubmit') {
-    const business = await table.findOneAndUpdate({ _id: id(req.body.id), ownerId, status: 'changes_requested' },
-      { $set: { ...fields, status: 'pending', updatedAt: new Date() }, $inc: { revision: 1 } }, { returnDocument: 'after' })
-    if (!business) throw new HttpError(409, 'Only applications returned for corrections can be resubmitted.')
-    return res.status(200).json({ business })
+  const input = req.body
+  if (['edit', 'resubmit', 'delete'].includes(input.action)) {
+    if (!Number.isSafeInteger(input.revision) || input.revision < 0) throw new HttpError(400, 'Refresh the business before editing.')
+    const items = await inventory(), reservations = await bookings()
+    const business = await transaction(async session => {
+      const current = await table.findOneAndUpdate({ _id: id(input.id), ownerId, status: { $ne: 'deleted' },
+        $expr: { $eq: [{ $ifNull: ['$revision', 0] }, input.revision] } },
+        { $inc: { revision: 1 } }, { session, returnDocument: 'after' })
+      if (!current) throw new HttpError(409, 'This business has changed or is not yours. Refresh and try again.')
+      if (input.action === 'delete') {
+        if (await reservations.findOne({ businessId: current._id, status: 'confirmed', days: { $gte: new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10) } }, { session })) {
+          throw new HttpError(409, 'Resolve current or upcoming confirmed reservations before deleting this business.')
+        }
+        await table.updateOne({ _id: current._id }, { $set: { status: 'deleted', deletedAt: new Date() } }, { session })
+        await items.updateMany({ businessId: current._id }, { $set: { deleted: true, available: false } }, { session })
+        return null
+      }
+      const fields = input.action === 'resubmit' ? profileApplication(input, await vendorProfile(user)) : application(input)
+      if (fields.category !== current.category && await items.findOne({ businessId: current._id }, { session })) {
+        throw new HttpError(409, 'The category cannot change after inventory has been created.')
+      }
+      if (input.action === 'resubmit' && !['changes_requested', 'rejected'].includes(current.status)) {
+        throw new HttpError(409, 'Only returned or rejected applications can be resubmitted.')
+      }
+      const status = input.action === 'resubmit' ? 'pending' : current.status
+      return table.findOneAndUpdate({ _id: current._id },
+        { $set: { ...fields, status, updatedAt: new Date() } }, { session, returnDocument: 'after' })
+    })
+    return res.status(200).json({ business, deleted: input.action === 'delete' })
   }
+  const fields = profileApplication(input, await vendorProfile(user))
   if (req.body.action && req.body.action !== 'create') throw new HttpError(400, 'Unknown application action.')
   const business = { ...fields, ownerId, status: 'pending', createdAt: new Date() }
   const { insertedId } = await table.insertOne(business)

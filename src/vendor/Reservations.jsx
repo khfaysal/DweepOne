@@ -26,7 +26,7 @@ export function Reservations({ business, items, initial, save }) {
       </ActionForm> : <p>Add available inventory to record reservations.</p>}
     </section>}
     <section className="ws-card"><h2>Reservation register</h2>
-      <BookingList rows={[...initial.records, ...more]} cancel={['approved','suspended'].includes(business.status) ? bookingId => save({ action: 'cancel', bookingId }) : undefined} />
+      <BookingList rows={[...initial.records, ...more]} cancel={business.status !== 'deleted' ? bookingId => save({ action: 'cancel', bookingId }) : undefined} />
       {next && <ActionForm label="Load older reservations" submit={async () => {
         const result = await request('vendor?view=reservations&businessId=' + business._id + '&after=' + next)
         setMore(rows => [...rows, ...result.records]); setAfter(result.next)

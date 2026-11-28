@@ -1,3 +1,6 @@
+import { updateAccount } from '../account-storage.js'
+import { mediaFolder } from '../media-folders.js'
+import { profileInput, vendorProfile } from '../vendor-profile.js'
 import { requireRole } from '../auth.js'
 import { endpoint, HttpError, textField } from '../http.js'
 import { digest, formatOf, InputError, maxBytes, uploadAsset } from '../images.js'
@@ -6,8 +9,8 @@ import { businesses, bookings, checkCommittedCapacity, dateValue, id, inventory,
 
 async function attachPhoto(user, input) {
   const business = await ownedBusiness(user, input.businessId)
-  const itemFilter = input.itemId ? { _id: id(input.itemId), businessId: business._id } : null
-  const statuses = itemFilter ? ['approved'] : ['pending', 'changes_requested', 'approved']
+  const itemFilter = input.itemId ? { _id: id(input.itemId), businessId: business._id, deleted: { $ne: true } } : null
+  const statuses = ['pending', 'approved', 'changes_requested', 'rejected', 'suspended']
   if (!statuses.includes(business.status)) throw new HttpError(409, 'Image changes are closed for this business.')
   if (itemFilter && !await (await inventory()).findOne(itemFilter)) throw new HttpError(404, 'Item not found.')
   if (typeof input.data !== 'string' || input.data.length > Math.ceil(maxBytes / 3) * 4) throw new HttpError(400, 'Choose an image up to 3 MiB.')
@@ -15,13 +18,13 @@ async function attachPhoto(user, input) {
   if (bytes.toString('base64') !== input.data) throw new HttpError(400, 'Invalid image.')
   let format
   try { format = formatOf(bytes) } catch (err) { if (err instanceof InputError) throw new HttpError(400, err.message); throw err }
-  const folder = 'dweep/businesses/' + business._id
+  const folder = mediaFolder('vendor', 'services', user.id, business._id.toString())
   const photo = await uploadAsset(bytes, format, business.name, folder + '/' + digest(bytes), folder)
   if (itemFilter) {
     await manageBusiness(user, input.businessId, async ({ items, session }) => {
       const result = await items.updateOne(itemFilter, { $set: { photo } }, { session })
       if (!result.matchedCount) throw new HttpError(404, 'Item not found.')
-    })
+    }, statuses)
   } else {
     const result = await (await businesses()).updateOne({ _id: business._id, ownerId: business.ownerId, status: { $in: statuses } },
       { $set: { photo }, $inc: { revision: 1 } })
@@ -31,11 +34,32 @@ async function attachPhoto(user, input) {
 
 export default endpoint(['GET', 'POST'], async (req, res) => {
   const user = await requireRole(req, 'vendor')
+  if (req.method === 'GET' && req.query.view === 'profile') return res.status(200).json({ profile: await vendorProfile(user) })
+  if (req.method === 'POST' && req.body.action === 'profilePhoto') {
+    const data = req.body.data
+    if (typeof data !== 'string' || data.length > Math.ceil(maxBytes / 3) * 4) throw new HttpError(400, 'Choose an image up to 3 MiB.')
+    const bytes = Buffer.from(data, 'base64')
+    if (bytes.toString('base64') !== data) throw new HttpError(400, 'Invalid image.')
+    let format
+    try { format = formatOf(bytes) } catch (error) { if (error instanceof InputError) throw new HttpError(400, error.message); throw error }
+    const folder = mediaFolder('vendor', 'profiles', user.id)
+    const photo = await uploadAsset(bytes, format, user.name, folder + '/' + digest(bytes), folder)
+    const record = await updateAccount({ _id: id(user.id), role: 'vendor' },
+      { $set: { 'vendorProfile.photo': photo, 'vendorProfile.updatedAt': new Date() } }, { returnDocument: 'after', projection: { vendorProfile: 1 } })
+    return res.status(200).json({ profile: record.vendorProfile })
+  }
+  if (req.method === 'POST' && req.body.action === 'profile') {
+    const profile = { ...profileInput(req.body), updatedAt: new Date() }
+    const record = await updateAccount({ _id: id(user.id), role: 'vendor' },
+      { $set: Object.fromEntries(Object.entries(profile).map(([key, value]) => ['vendorProfile.' + key, value])) },
+      { returnDocument: 'after', projection: { vendorProfile: 1 } })
+    return res.status(200).json({ profile: record.vendorProfile })
+  }
   if (req.method === 'GET') {
     const business = await ownedBusiness(user, req.query.businessId)
     const filter = { businessId: business._id }
     if (req.query.view === 'availability') {
-      const item = await (await inventory()).findOne({ ...filter, _id: id(req.query.itemId) })
+      const item = await (await inventory()).findOne({ ...filter, _id: id(req.query.itemId), deleted: { $ne: true } })
       if (!item || item.kind === 'menu') throw new HttpError(404, 'Reservable item not found.')
       const date = dateValue(req.query.date)
       const rows = await (await bookings()).find({ itemId: item._id, status: 'confirmed', days: date },
@@ -49,7 +73,7 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
       return res.status(200).json({ price: rule.price, slots })
     }
     if (req.query.view === 'reservations') return res.status(200).json(await page(await bookings(), filter, req.query))
-    const items = await (await inventory()).find(filter).sort({ name: 1 }).toArray()
+    const items = await (await inventory()).find({ ...filter, deleted: { $ne: true } }).sort({ name: 1 }).toArray()
     const reservations = await page(await bookings(), filter, {})
     return res.status(200).json({ business, items, reservations })
   }
@@ -63,6 +87,7 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
     if (input.action === 'details') {
       await (await businesses()).updateOne({ _id: business._id }, { $set: {
         description: textField(input.description, 'description', 1500), contact: textField(input.contact, 'contact', 150),
+        ...(input.location !== undefined ? { location: textField(input.location, 'location', 200) } : {}),
       } }, { session })
       return
     }
@@ -72,9 +97,18 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
       if (!changed.matchedCount) throw new HttpError(409, 'Select a confirmed reservation.')
       return
     }
-    const item = input.itemId ? await items.findOne({ ...filter, _id: id(input.itemId) }, { session }) : null
+    const item = input.itemId ? await items.findOne({ ...filter, _id: id(input.itemId), deleted: { $ne: true } }, { session }) : null
     if (input.itemId && !item) throw new HttpError(404, 'Inventory item not found.')
+    if (input.action === 'deleteItem') {
+      if (!item) throw new HttpError(404, 'Inventory item not found.')
+      if (await reservations.findOne({ itemId: item._id, status: 'confirmed', days: { $gte: new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10) } }, { session })) {
+        throw new HttpError(409, 'Resolve current or upcoming confirmed reservations before deleting this item.')
+      }
+      await items.updateOne({ _id: item._id }, { $set: { deleted: true, available: false, deletedAt: new Date() } }, { session })
+      return
+    }
     if (input.action === 'item') {
+      if (!item && business.status !== 'approved') throw new HttpError(409, 'New inventory opens after approval.')
       const fields = inventoryFields(input, business.category)
       if (item) {
         if (item.kind !== fields.kind) throw new HttpError(400, 'The inventory type cannot be changed.')
@@ -118,6 +152,6 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
     const { insertedId } = await reservations.insertOne({ ...entry, ...filter, itemId: item._id, businessName: business.name,
       requestId: token, status: 'confirmed', createdAt: new Date() }, { session })
     return { bookingId: insertedId }
-  }, input.action === 'cancel' ? ['approved', 'suspended'] : ['approved'])
+  }, ['cancel', 'item', 'date', 'deleteItem'].includes(input.action) ? ['pending', 'approved', 'changes_requested', 'rejected', 'suspended'] : ['approved'])
   res.status(200).json(result || { saved: true })
 })

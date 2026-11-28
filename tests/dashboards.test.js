@@ -22,9 +22,9 @@ test('hotel totals use the confirmed nightly rates and exclude checkout day', ()
 
 const uri = process.env.TEST_MONGO_URI
 test('two dashboards share review, operations, permissions and reservation history', { skip: !uri }, async t => {
-  assert.match(uri, /^mongodb:\/\/(?:127\.0\.0\.1|localhost):\d+\/?$/)
+  if (process.env.TEST_ALLOW_REMOTE !== '1') assert.match(uri, /^mongodb:\/\/(?:127\.0\.0\.1|localhost):\d+\/?$/)
   process.env.MONGODB_URI = uri
-  process.env.MONGODB_DATABASE = 'dweep_test_' + randomUUID().replaceAll('-', '')
+  process.env.MONGODB_DATABASE = 'dweep_test_' + randomUUID().replaceAll('-', '').slice(0, 24)
   const client = new MongoClient(uri)
   const db = client.db(process.env.MONGODB_DATABASE)
   t.after(async () => { try { await db.dropDatabase() } finally { await client.close(); await closeDatabase() } })
@@ -47,17 +47,25 @@ test('two dashboards share review, operations, permissions and reservation histo
   const edit = (action, body, businessId = hotel, cookie = host) => post(vendor, { businessId, action, ...body }, cookie)
   const review = async (businessId, action, cookie = owner) => {
     const row = (await details(businessId)).body.business
-    return post(admin, { id: businessId, revision: row.revision || 0, action, note: 'Updated information' }, cookie)
+    return post(admin, { id: businessId, revision: row.revision || 0, action, note: 'Updated information', changeArea: 'Business bio', suggestion: 'Describe the services offered clearly.' }, cookie)
   }
   const [arrival, secondNight, departure] = [2, 3, 4].map(day =>
     new Date(Date.UTC(new Date().getUTCFullYear() + 1, 0, day)).toISOString().slice(0, 10))
   const itemForm = { kind: 'room', name: 'Suite', capacity: 1, price: 1250, available: true }
   let room
+  await t.test('minimal applications stay pending and cannot add menu items', async () => {
+    const response = await post(applications, { name: 'Small Cafe', category: 'restaurant', description: 'Fresh island breakfasts.' }, host)
+    assert.equal(response.code, 201)
+    assert.equal(response.body.business.status, 'pending')
+    const businessId = response.body.business._id
+    assert.equal((await edit('item', { kind: 'menu', name: 'Eggs', price: 100, available: true, mealPeriods: ['breakfast'] }, businessId)).code, 409)
+    assert.equal((await edit('photo', { data: 'invalid' }, businessId)).code, 400)
+  })
   await t.test('correction, resubmission, competing decisions and scoped reads', async () => {
     assert.equal((await edit('item', itemForm)).code, 409)
     assert.equal((await review(hotel, 'correct')).code, 200)
-    assert.equal((await post(applications, { ...form, id: hotel, action: 'resubmit' }, other)).code, 409)
-    assert.equal((await post(applications, { ...form, id: hotel, action: 'resubmit' }, host)).code, 200)
+    assert.equal((await post(applications, { ...form, id: hotel, action: 'resubmit', revision: (await details(hotel)).body.business.revision }, other)).code, 409)
+    assert.equal((await post(applications, { ...form, id: hotel, action: 'resubmit', revision: (await details(hotel)).body.business.revision }, host)).code, 200)
     const decisions = await Promise.all([review(hotel, 'approve'), review(hotel, 'approve')])
     assert.deepEqual(decisions.map(res => res.code).sort(), [200,409])
     assert.equal((await details(cafe)).body.business.status, 'pending')
@@ -109,15 +117,104 @@ test('two dashboards share review, operations, permissions and reservation histo
     assert.equal((await edit('photo', { data })).code,200)
     assert.equal((await edit('photo', { data, itemId:room })).code,200)
     const result = (await details(hotel)).body
-    assert.ok(result.business.photo.cloudinaryPublicId.startsWith('dweep/businesses/' + hotel + '/'))
+    assert.ok(result.business.photo.cloudinaryPublicId.startsWith('dweep/vendors/services/' + result.business.ownerId + '/' + hotel + '/'))
     assert.equal(result.items[0].photo.url, result.business.photo.url)
+  })
+  await t.test('owners edit and delete services; admin instructions survive resubmission', async () => {
+    const created = await post(applications, { name: 'Test service', category: 'other', description: 'Guided walks' }, host)
+    const businessId = created.body.business._id
+    const current = async () => (await details(businessId)).body.business
+    const change = async (action, fields = {}, cookie = host) => {
+      const row = await current()
+      return post(applications, { ...row, ...fields, id: businessId, revision: row.revision || 0, action }, cookie)
+    }
+    assert.equal((await change('edit', { name: 'Coastal walks' }, other)).code, 409)
+    assert.equal((await change('edit', { name: 'Coastal walks' })).code, 200)
+    assert.equal((await current()).status, 'pending')
+    assert.equal((await review(businessId, 'correct')).code, 200)
+    assert.equal((await current()).suggestion, 'Describe the services offered clearly.')
+    assert.equal((await change('resubmit', { description: 'Small guided beach walks.' })).code, 200)
+    assert.equal((await current()).reviewHistory.length, 1)
+    assert.equal((await review(businessId, 'approve')).code, 200)
+    const fields = { kind: 'service', name: 'Morning walk', price: 200, capacity: 5, available: true }
+    assert.equal((await edit('item', fields, businessId)).code, 200)
+    const itemId = (await details(businessId)).body.items[0]._id
+    const snapshot = await current()
+    assert.equal((await change('edit', { description: 'Updated bio' })).code, 200)
+    assert.equal((await current()).status, 'approved')
+    assert.equal((await post(applications, { ...snapshot, id: businessId, revision: snapshot.revision, action: 'delete' }, host)).code, 409)
+    assert.equal((await change('edit', { category: 'hotel' })).code, 409)
+    assert.equal((await edit('deleteItem', { itemId }, businessId, other)).code, 409)
+    assert.equal((await review(businessId, 'correct')).code, 200)
+    assert.equal((await edit('item', { ...fields, itemId, price: 250 }, businessId)).code, 200)
+    assert.equal((await edit('item', fields, businessId)).code, 409)
+    assert.equal((await change('resubmit')).code, 200)
+    assert.equal((await review(businessId, 'approve')).code, 200)
+    assert.equal((await call(admin, { cookie: owner, query: { view: 'business-inventory', id: businessId } })).body.items.length, 1)
+    const booking = await edit('reserve', { itemId, date: arrival, quantity: 1, guest: 'Walker', contact: 'Phone', requestId: randomUUID() }, businessId)
+    assert.equal(booking.code, 200)
+    assert.equal((await edit('deleteItem', { itemId }, businessId)).code, 409)
+    assert.equal((await change('delete')).code, 409)
+    assert.equal((await edit('cancel', { bookingId: booking.body.bookingId }, businessId)).code, 200)
+    assert.equal((await edit('deleteItem', { itemId }, businessId)).code, 200)
+    assert.equal((await details(businessId)).body.items.length, 0)
+    assert.equal((await edit('item', { ...fields, itemId }, businessId)).code, 404)
+    assert.equal((await change('delete', {}, other)).code, 409)
+    assert.equal((await change('delete')).code, 200)
+    assert.equal((await details(businessId)).code, 404)
+    assert.equal((await call(applications, { cookie: host })).body.businesses.some(row => row._id === businessId), false)
+    assert.ok(await db.collection('bookings').findOne({ guest: 'Walker' }))
+  })
+  await t.test('vendor profiles are private, reused and attached to admin reviews', async () => {
+    const profile = { name: 'Island Services', ownerName: 'Host', category: 'other', description: 'Island tours', contact: '01700000000', email: 'host@example.org', location: 'Jetty', hours: '9am–5pm' }
+    assert.equal((await call(vendor, { query: { view: 'profile' } })).code, 401)
+    assert.equal((await post(vendor, { ...profile, action: 'profile' }, owner)).code, 403)
+    assert.equal((await post(vendor, { ...profile, action: 'profile' }, host)).code, 200)
+    assert.equal((await call(vendor, { cookie: host, query: { view: 'profile' } })).body.profile.hours, profile.hours)
+    assert.equal((await call(vendor, { cookie: other, query: { view: 'profile' } })).body.profile, null)
+    const response = await post(applications, { action: 'create', name: 'Sunset tours', vendorProfile: { name: 'Forged' } }, host)
+    assert.equal(response.code, 201)
+    const business = response.body.business
+    assert.equal(business.contact, profile.contact)
+    assert.equal(business.vendorProfile.name, profile.name)
+    assert.equal((await post(vendor, { ...profile, name: 'Changed name', action: 'profile' }, host)).code, 200)
+    const reviews = await call(admin, { cookie: owner, query: { view: 'businesses', q: 'Sunset tours' } })
+    assert.equal(reviews.body.records[0].vendorProfile.name, profile.name)
+    assert.equal((await review(business._id, 'correct')).code, 200)
+    const current = (await details(business._id)).body.business
+    const resubmitted = await post(applications, { ...current, action: 'resubmit', id: business._id, revision: current.revision }, host)
+    assert.equal(resubmitted.code, 200)
+    assert.equal(resubmitted.body.business.vendorProfile.name, 'Changed name')
+  })
+  await t.test('profile pictures are scoped to the signed-in vendor and survive detail edits', async t => {
+    Object.assign(process.env, { CLOUDINARY_CLOUD_NAME: 'test', CLOUDINARY_API_KEY: 'test', CLOUDINARY_API_SECRET: 'test' })
+    t.mock.method(cloudinary.uploader, 'upload_stream', (options, done) => new Writable({
+      write(chunk, encoding, next) { next() },
+      final(next) { done(null, { public_id: options.public_id, secure_url: 'https://res.cloudinary.com/test/' + options.public_id, width: 32, height: 32 }); next() },
+    }))
+    const data = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64')
+    assert.equal((await post(vendor, { action: 'profilePhoto', data })).code, 401)
+    assert.equal((await post(vendor, { action: 'profilePhoto', data }, owner)).code, 403)
+    assert.equal((await post(vendor, { action: 'profilePhoto', data: 'invalid' }, host)).code, 400)
+    const uploaded = await post(vendor, { action: 'profilePhoto', data }, host)
+    assert.equal(uploaded.code, 200)
+    const photo = uploaded.body.profile.photo
+    assert.ok(photo.cloudinaryPublicId.startsWith('dweep/vendors/profiles/'))
+    const saved = await post(vendor, { ...uploaded.body.profile, action: 'profile', name: 'Updated profile', photo: { url: 'https://example.org/forged.png' } }, host)
+    assert.equal(saved.code, 200)
+    assert.deepEqual(saved.body.profile.photo, photo)
+    assert.equal(saved.body.profile.name, 'Updated profile')
+    assert.equal((await call(vendor, { cookie: other, query: { view: 'profile' } })).body.profile, null)
+    const draft = await post(vendor, { action: 'profilePhoto', data }, other)
+    assert.equal(draft.code, 200)
+    assert.notEqual(draft.body.profile.photo.cloudinaryPublicId, photo.cloudinaryPublicId)
   })
   await t.test('administrative permissions, search and durable audit', async () => {
     assert.equal((await post(admin, { action:'teammate', access:'support', name:'Support', email:'support@example.org', password }, owner)).code,200)
     const support = await login('support@example.org')
     assert.equal((await review(hotel,'suspend',support)).code,403)
     assert.equal((await call(admin, { cookie:support, query:{ view:'team' } })).code,403)
-    assert.equal((await call(admin,{ cookie:support,query:{ view:'reservations' } })).body.records.length,4)
+    assert.equal((await call(admin,{ cookie:support,query:{ view:'reservations' } })).body.records.length,5)
     const directory = (await call(admin,{cookie:owner,query:{view:'accounts',q:'host@'}})).body.records
     assert.equal(directory.length,1); assert.equal(directory[0].passwordHash,undefined)
     assert.equal((await post(admin,{action:'disable',id:directory[0]._id},owner)).code,200)

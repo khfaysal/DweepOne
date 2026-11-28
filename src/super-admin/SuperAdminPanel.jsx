@@ -1,8 +1,11 @@
+import { VendorProfileSummary } from '../shared/panels/VendorProfileSummary'
 import { useState } from 'react'
 import { passwordLimits } from '../shared/password-policy.js'
 import { Account } from '../shared/panels/Account'
+import { BusinessVisual } from '../shared/panels/WorkspaceVisuals'
+import { ReviewFeedback } from '../shared/panels/ReviewFeedback'
 import { request } from '../shared/request'
-import { ActionForm, BookingList, Field, Heading, Notice, Stats, Status, Workspace, dayLabel, useData, usePanelLocation } from '../shared/panels/Workspace'
+import { ActionForm, BookingList, Field, Heading, Notice, Stats, Status, Workspace, dayLabel, money, useData, usePanelLocation } from '../shared/panels/Workspace'
 
 const navigation = [
   ['overview', 'Overview', 'explore'], ['reviews', 'Review queue', 'notice'], ['businesses', 'Businesses', 'shop'],
@@ -11,29 +14,50 @@ const navigation = [
 ]
 const decisions = {
   pending: [['approve', 'Approve'], ['correct', 'Request corrections'], ['reject', 'Reject']],
-  approved: [['suspend', 'Suspend business']], suspended: [['reactivate', 'Reactivate business']],
+  approved: [['correct', 'Request improvements'], ['suspend', 'Suspend business']], suspended: [['reactivate', 'Reactivate business']],
 }
 
 export function SuperAdminPanel() { return <Account route="admin/dashboard" workspace={AdminWorkspace}/> }
 
+function ServiceReview({ row }) {
+  const [retry, setRetry] = useState(0)
+  const result = useData('admin?view=business-inventory&id=' + row._id, (row.revision || 0) + '-' + retry)
+  if (!result.data) return <Notice error={result.error} retry={() => setRetry(value => value + 1)}/>
+  return <div className="ws-group"><h4>Service items ({result.data.items.length})</h4>
+    {!result.data.items.length && <p>No inventory yet. New businesses add inventory after approval.</p>}
+    {result.data.items.map(item => <div key={item._id}><h4>{item.name}</h4><p>{item.kind} · {money(item.price)} · {item.available ? 'Available' : 'Unavailable'}</p>
+      {item.kind === 'room' && <p>{item.capacity} rooms · Thu–Sat: {money(item.weekendPrice ?? item.price)}</p>}
+      {item.kind === 'menu' && <p>{(item.mealPeriods || ['breakfast', 'lunch', 'evening', 'dinner']).join(', ')}</p>}
+    </div>)}
+  </div>
+}
 function Review({ row, save }) {
+  const [open, setOpen] = useState(false)
   const options = decisions[row.status] || []
   const [decision, setDecision] = useState(options[0]?.[0])
-  return <details><summary>Application details</summary>
+  return <details onToggle={event => setOpen(event.currentTarget.open)}><summary>Review application</summary>
     {row.photo && <img className="ws-photo" alt={row.name} src={row.photo.url}/>}
     <p>{row.description}</p><p>Business contact · {row.contact}</p>
-    {row.reviewNote && <p>Last review · {row.reviewNote}</p>}
-    {options.length > 0 && <ActionForm label="Save decision" submit={values => save({ action: decision, note: values.note, id: row._id, revision: row.revision || 0 })}>
+    <VendorProfileSummary profile={row.vendorProfile}/>
+    <ReviewFeedback business={row}/>
+    {open && <ServiceReview row={row}/>}
+    {options.length > 0 && <ActionForm label="Save decision" submit={values => save({ action: decision, note: values.note, changeArea: values.changeArea, suggestion: values.suggestion, id: row._id, revision: row.revision || 0 })}>
       <Field label="Decision"><select value={decision} onChange={event => setDecision(event.target.value)}>
         {options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
-      <Field label="Review note"><textarea name="note" rows="2" maxLength="1000" required={['correct', 'reject', 'suspend'].includes(decision)}/></Field>
+      {decision === 'correct' && <Field label="Where should the vendor make changes?" name="changeArea" maxLength="200" placeholder="Business bio, room details, menu prices…"/>}
+      <Field label={decision === 'correct' ? 'What needs to change, and why?' : 'Review note'}><textarea name="note" rows="2" maxLength="1000" required={['correct', 'reject', 'suspend'].includes(decision)}/></Field>
+      {decision === 'correct' && <>
+        <Field label="Suggested improvements"><textarea name="suggestion" required rows="3" maxLength="1000" placeholder="Give the vendor specific instructions or an example of the information needed."/></Field>
+        <p>The vendor will see this feedback in their workspace. New inventory and reservations pause until the changes are resubmitted and approved.</p>
+      </>}
     </ActionForm>}
   </details>
 }
 function BusinessList({ rows, save }) {
-  return rows.length ? <div className="ws-list">{rows.map(row => <article key={row._id} className="ws-business-row">
+  return rows.length ? <div className="ws-review-grid">{rows.map(row => <article key={row._id} className="ws-business-row">
+    <BusinessVisual business={row} compact/><div className="ws-review-body">
     <div className="ws-section-title"><div><h3>{row.name}</h3><p>{row.category} · {row.location} · {dayLabel(row.createdAt)}</p></div><Status value={row.status}/></div>
-    <Review key={row.status + '-' + (row.revision || 0)} row={row} save={save}/></article>)}</div> : <p className="ws-empty">No matching businesses.</p>
+    <Review key={row.status + '-' + (row.revision || 0)} row={row} save={save}/></div></article>)}</div> : <p className="ws-empty">No matching businesses.</p>
 }
 function TeamForm({ save }) {
   const { min, max } = passwordLimits('super_admin')

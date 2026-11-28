@@ -1,3 +1,4 @@
+import { findAccount, insertAccount } from './account-storage.js'
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { passwordLimits } from '../shared/password-policy.js'
@@ -7,7 +8,6 @@ import { HttpError, textField } from './http.js'
 const derive = promisify(scrypt)
 const hash = value => createHash('sha256').update(value).digest('hex')
 const sessionSeconds = 7 * 24 * 60 * 60
-export const users = () => collection('users', [{ key: { email: 1 }, unique: true }])
 const expiryIndex = [{ key: { expiresAt: 1 }, expireAfterSeconds: 0 }]
 const sessions = () => collection('sessions', expiryIndex)
 
@@ -42,8 +42,7 @@ export async function createUser(input, role, { access, session } = {}) {
   const record = { email, name, role, passwordHash, createdAt: new Date() }
   try {
     if (role === 'super_admin' && access) record.access = access
-    const { insertedId } = await (await users()).insertOne(record, { session })
-    return publicUser({ ...record, _id: insertedId })
+    return publicUser(await insertAccount(record, session))
   } catch (error) {
     if (error.code === 11000) throw new HttpError(409, 'An account already uses this email address.')
     throw error
@@ -71,7 +70,7 @@ export async function authenticate(email, password) {
   if (typeof password !== 'string' || password.length > 128 || !password.length) {
     throw new HttpError(401, 'Incorrect email or password.')
   }
-  const user = await (await users()).findOne({ email })
+  const user = await findAccount({ email })
   const [salt, expected] = user?.passwordHash?.split(':') || ['missing-account', '00'.repeat(64)]
   const actual = await passwordKey(password, salt)
   if (!timingSafeEqual(actual, Buffer.from(expected, 'hex')) || !user) throw new HttpError(401, 'Incorrect email or password.')
@@ -79,28 +78,45 @@ export async function authenticate(email, password) {
   return user
 }
 
-function cookieName() {
-  return process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'preview' || process.env.VERCEL_ENV === 'production'
-    ? '__Host-dweep_session' : 'dweep_session'
+const panelRoles = { client: 'customer', vendor: 'vendor', 'super-admin': 'super_admin' }
+
+export function sessionPanel(req) {
+  const panel = req.headers['x-dweep-panel']
+  if (panel === undefined) return null // Compatibility for existing API clients.
+  if (typeof panel !== 'string' || !Object.hasOwn(panelRoles, panel)) throw new HttpError(400, 'Unknown account panel.')
+  return panel
 }
 
-function sessionCookie(token, seconds) {
-  const name = cookieName()
+export function checkPanelRole(req, role) {
+  const panel = sessionPanel(req)
+  if (panel && panelRoles[panel] !== role) throw new HttpError(403, 'Use an account registered for this panel.')
+}
+
+function cookieName(req) {
+  const base = process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'preview' || process.env.VERCEL_ENV === 'production'
+    ? '__Host-dweep_session' : 'dweep_session'
+  const panel = sessionPanel(req)
+  return base + (panel ? '_' + panel : '')
+}
+
+function sessionCookie(req, token, seconds) {
+  const name = cookieName(req)
   return name + '=' + token + '; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + seconds + (name.startsWith('__Host-') ? '; Secure' : '')
 }
 
 function sessionId(req) {
-  const prefix = cookieName() + '='
+  const prefix = cookieName(req) + '='
   const token = req.headers.cookie?.split(';').map(item => item.trim()).find(item => item.startsWith(prefix))?.slice(prefix.length)
   return token && /^[a-f0-9]{64}$/.test(token) ? hash(token) : null
 }
 
 export async function signIn(req, res, user) {
-  // Remove an existing session in this browser when switching accounts.
+  // Replace only the session belonging to the requested panel.
+  checkPanelRole(req, user.role)
   await revokeSession(req)
   const token = randomBytes(32).toString('hex')
-  await (await sessions()).insertOne({ _id: hash(token), userId: user._id, epoch: user.epoch || 0, expiresAt: new Date(Date.now() + sessionSeconds * 1000) })
-  res.setHeader('Set-Cookie', sessionCookie(token, sessionSeconds))
+  await (await sessions()).insertOne({ _id: hash(token), userId: user._id, panel: sessionPanel(req), epoch: user.epoch || 0, expiresAt: new Date(Date.now() + sessionSeconds * 1000) })
+  res.setHeader('Set-Cookie', sessionCookie(req, token, sessionSeconds))
   return publicUser(user)
 }
 
@@ -111,15 +127,16 @@ async function revokeSession(req) {
 
 export async function signOut(req, res) {
   await revokeSession(req)
-  res.setHeader('Set-Cookie', sessionCookie('', 0))
+  res.setHeader('Set-Cookie', sessionCookie(req, '', 0))
 }
 
 export async function sessionUser(req) {
   const id = sessionId(req)
   if (!id) return null
   const session = await (await sessions()).findOne({ _id: id, expiresAt: { $gt: new Date() } })
-  if (!session) return null
-  const user = await (await users()).findOne({ _id: session.userId }, { projection: { passwordHash: 0 } })
+  if (!session || (session.panel ?? null) !== sessionPanel(req)) return null
+  const user = await findAccount({ _id: session.userId }, { projection: { passwordHash: 0 } })
+  if (user && sessionPanel(req) && panelRoles[sessionPanel(req)] !== user.role) return null
   return user && !user.disabled && (user.epoch || 0) === (session.epoch || 0) ? publicUser(user) : null
 }
 
