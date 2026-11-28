@@ -35,21 +35,21 @@ export function useData(path, version) {
 export function Workspace({ role, user, logout, signingOut, nav, active, profileHref, profilePhoto, children }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const vendor = role === 'Vendor'
-  const NavigationContainer = vendor ? 'header' : 'aside'
+  const NavigationContainer = 'header'
   return <div className={'ws ' + (role === 'Vendor' ? 'ws-vendor' : 'ws-admin')}>
-    <NavigationContainer className={vendor ? 'ws-vendor-bar' : 'ws-side'}><Mark />{!vendor && <p className="ws-role">{role} workspace</p>}
+    <NavigationContainer className={'ws-vendor-bar' + (!vendor ? ' ws-admin-bar' : '')}><Mark />
       <button type="button" className="ws-menu-toggle" aria-expanded={menuOpen} aria-controls="workspace-nav" onClick={() => setMenuOpen(open => !open)}>Menu</button>
       <nav id="workspace-nav" className={menuOpen ? 'ws-nav-open' : ''} aria-label={role + ' navigation'}>{nav.map(([key, label, icon, href]) =>
         <a key={key} href={href} onClick={() => setMenuOpen(false)} aria-current={active === key ? 'page' : undefined}><Icon name={icon} size={20}/>{label}</a>)}</nav>
       <div className="ws-profile">
-        {profileHref ? <a className="ws-profile-link" href={profileHref} aria-label={`Open ${user.name}'s business profile`} aria-current={active === 'profile' ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
+        {profileHref ? <a className="ws-profile-link" href={profileHref} aria-label={`Open ${user.name}'s ${vendor ? 'business' : 'admin'} profile`} aria-current={active === 'profile' ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
           {profilePhoto?.url ? <img className="ws-profile-avatar" src={profilePhoto.url} alt=""/> : <svg className="ws-profile-avatar" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="24" fill="#d9e8e4"/><circle cx="24" cy="18" r="8" fill="#486d60"/><path d="M9 44v-5a15 15 0 0 1 30 0v5" fill="#486d60"/></svg>}
           <span>{user.name}</span>
         </a> : <><b>{user.name}</b><small>{user.email}</small></>}
         <button onClick={logout} disabled={signingOut}>Sign out</button>
       </div>
     </NavigationContainer>
-    <main className="ws-main">{!vendor && <header className="ws-top"><span>Saint Martin’s Island</span><a href={panelLink('client', '#home')}>Visit customer site</a></header>}{children}</main>
+    <main className="ws-main">{children}</main>
   </div>
 }
 export function Heading({ title, children, action, hero = false }) {

@@ -1,4 +1,7 @@
-import { accountPage, prepareAccounts, updateAccount } from '../account-storage.js'
+import { adminProfileInput, adminProfileProjection, publicAdminProfile } from '../admin-profile.js'
+import { digest, formatOf, InputError, maxBytes, uploadAsset } from '../images.js'
+import { mediaFolder } from '../media-folders.js'
+import { accountPage, findAccount, prepareAccounts, updateAccount } from '../account-storage.js'
 import { createUser, requireRole } from '../auth.js'
 import { transaction } from '../database.js'
 import { endpoint, HttpError, textField } from '../http.js'
@@ -28,7 +31,11 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
   if (req.method === 'GET') {
     const view = req.query.view
     if (!view) return res.status(200).json({ user })
-    permit(user, view === 'business-inventory' ? 'businesses' : view)
+    if (view === 'profile') {
+      const record = await findAccount({ _id: id(user.id), role: 'super_admin' }, { projection: adminProfileProjection })
+      return res.status(200).json({ profile: publicAdminProfile(record) })
+    }
+    permit(user, ['business-inventory', 'providers'].includes(view) ? 'businesses' : view)
     if (view === 'business-inventory') {
       const businessId = id(req.query.id)
       const business = await (await businesses()).findOne({ _id: businessId, status: { $ne: 'deleted' } })
@@ -47,14 +54,47 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
       if (query.status) filter.status = textField(query.status, 'status', 30)
       return res.status(200).json(await page(await businesses(), filter, query))
     }
+    if (view === 'providers') {
+      const result = await accountPage({ role: 'vendor', ...search(query, ['name', 'email', 'vendorProfile.name', 'vendorProfile.ownerName', 'vendorProfile.contact', 'vendorProfile.location']) }, query,
+        { name: 1, email: 1, vendorProfile: 1, disabled: 1, createdAt: 1 })
+      const services = await (await businesses()).find({ ownerId: { $in: result.records.map(row => row._id) }, status: { $ne: 'deleted' } }).sort({ createdAt: -1 }).toArray()
+      result.records = result.records.map(provider => ({ ...provider, services: services.filter(service => service.ownerId.equals(provider._id)) }))
+      return res.status(200).json(result)
+    }
     if (view === 'accounts' || view === 'team') {
       const role = view === 'team' ? 'super_admin' : { $in: ['vendor', 'customer'] }
       return res.status(200).json(await accountPage({ role, ...search(query, ['name', 'email']) }, query, userFields))
     }
-    if (view === 'reservations') return res.status(200).json(await page(await bookings(), search(query, ['businessName', 'guest', 'itemName']), query))
+    if (view === 'reservations') {
+      const filter = search(query, ['businessName', 'guest', 'contact', 'itemName'])
+      if (query.category) {
+        if (!['hotel', 'restaurant', 'other'].includes(query.category)) throw new HttpError(400, 'Choose a service category.')
+        filter.kind = { hotel: 'room', restaurant: 'seating', other: 'service' }[query.category]
+      }
+      if (query.status) {
+        if (!['confirmed', 'cancelled'].includes(query.status)) throw new HttpError(400, 'Choose a reservation status.')
+        filter.status = query.status
+      }
+      return res.status(200).json(await page(await bookings(), filter, query))
+    }
     return res.status(200).json(await page(await audit(), search(query, ['actor', 'subject', 'action']), query))
   }
   const input = req.body
+  if (['profile', 'profilePhoto'].includes(input.action)) {
+    let fields
+    if (input.action === 'profile') fields = adminProfileInput(input)
+    else {
+      if (typeof input.data !== 'string' || input.data.length > Math.ceil(maxBytes / 3) * 4) throw new HttpError(400, 'Choose an image up to 3 MiB.')
+      const bytes = Buffer.from(input.data, 'base64')
+      if (bytes.toString('base64') !== input.data) throw new HttpError(400, 'Invalid image.')
+      let format
+      try { format = formatOf(bytes) } catch (error) { if (error instanceof InputError) throw new HttpError(400, error.message); throw error }
+      const folder = mediaFolder('super_admin', 'profiles', user.id)
+      fields = { photo: await uploadAsset(bytes, format, user.name, folder + '/' + digest(bytes), folder) }
+    }
+    const record = await updateAccount({ _id: id(user.id), role: 'super_admin' }, { $set: fields }, { returnDocument: 'after', projection: adminProfileProjection })
+    return res.status(200).json({ profile: publicAdminProfile(record) })
+  }
   const logs = await audit()
   if (Object.hasOwn(transitions, input.action)) {
     permit(user, 'businesses')

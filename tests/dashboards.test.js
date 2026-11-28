@@ -53,6 +53,17 @@ test('two dashboards share review, operations, permissions and reservation histo
     new Date(Date.UTC(new Date().getUTCFullYear() + 1, 0, day)).toISOString().slice(0, 10))
   const itemForm = { kind: 'room', name: 'Suite', capacity: 1, price: 1250, available: true }
   let room
+  await t.test('provider directory groups services by owner without exposing credentials', async () => {
+    const response = await call(admin, { cookie: owner, query: { view: 'providers', q: 'host' } })
+    assert.equal(response.code, 200)
+    assert.equal(response.body.records.length, 1)
+    const provider = response.body.records[0]
+    assert.equal(provider.name, 'host')
+    assert.equal(provider.passwordHash, undefined)
+    assert.equal(provider.services.length, 2)
+    assert.ok(provider.services.every(service => service.ownerId === provider._id))
+    assert.equal((await call(admin, { cookie: host, query: { view: 'providers' } })).code, 403)
+  })
   await t.test('minimal applications stay pending and cannot add menu items', async () => {
     const response = await post(applications, { name: 'Small Cafe', category: 'restaurant', description: 'Fresh island breakfasts.' }, host)
     assert.equal(response.code, 201)
@@ -102,6 +113,10 @@ test('two dashboards share review, operations, permissions and reservation histo
     assert.equal((await reserve('12:00',2)).code,409)
     assert.equal((await reserve('18:00',4)).code,200)
     assert.equal((await reserve('21:00',1)).code,400)
+    const directory = await call(admin, { cookie: owner, query: { view: 'reservations', category: 'restaurant', status: 'confirmed', q: 'Group' } })
+    assert.equal(directory.code, 200)
+    assert.equal(directory.body.records.length, 2)
+    assert.ok(directory.body.records.every(row => row.businessName === 'Coral Café' && row.guest === 'Group' && row.kind === 'seating'))
   })
   await t.test('business and catalog photos are attached to their owner after upload', async t => {
     Object.assign(process.env, { CLOUDINARY_CLOUD_NAME: 'test', CLOUDINARY_API_KEY: 'test', CLOUDINARY_API_SECRET: 'test' })
