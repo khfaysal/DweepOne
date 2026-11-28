@@ -5,6 +5,8 @@ import * as Cesium from 'cesium'
 import { LOCATION_CATEGORIES } from '../client/src/explorer/locationCategories.js'
 import { bookingAction, filterLocations, loadLocations, loadSnapshotLocations, locationCounts, representativePoint, safeLocationUrl, validateLocation } from '../client/src/explorer/locationData.js'
 import { createLocationMarkers, markerImage } from '../client/src/explorer/locationMarkers.js'
+import { renderGeographyLayer } from '../client/src/explorer/renderGeography.js'
+import { ISLAND_MAP } from '../client/src/explorer/islandMapConfig.js'
 
 const fixture = {
   id: 'test:location', name: 'Test café', category: 'restaurants', coordinates: { longitude: 92.32, latitude: 20.62 },
@@ -12,6 +14,29 @@ const fixture = {
   source: { label: 'Test', url: 'https://example.com/source' }, detailsUrl: 'https://example.com/details', images: [], restrictions: [], reservation: null,
 }
 const localFetch = async url => ({ ok: true, json: async () => JSON.parse(await readFile(`client/public${url}`, 'utf8')) })
+
+test('island frame covers both labeled islands and cancelled geography leaves no layer', async () => {
+  for (const point of [ISLAND_MAP.mainIsland, ISLAND_MAP.cheraDwip]) {
+    assert.ok(point.longitude >= ISLAND_MAP.frame.west && point.longitude <= ISLAND_MAP.frame.east)
+    assert.ok(point.latitude >= ISLAND_MAP.frame.south && point.latitude <= ISLAND_MAP.frame.north)
+  }
+  let releaseAdd, cancelled = false, removed = 0, rendered = 0
+  const source = { entities: { values: [] } }
+  const C = { Color: { fromCssColorString: () => ({ withAlpha: () => ({}) }) },
+    GeoJsonDataSource: { load: async () => source } }
+  const viewer = { isDestroyed: () => false, dataSources: {
+    add: () => new Promise(resolve => { releaseAdd = () => resolve(source) }),
+    remove: () => { removed++ },
+  }, scene: { requestRender: () => { rendered++ } } }
+  const layer = { color: '#ffffff', style: 'line', id: 'roads', visible: true }
+  const pending = renderGeographyLayer(viewer, C, layer, { features: [] }, () => cancelled)
+  await Promise.resolve()
+  cancelled = true
+  releaseAdd()
+  assert.equal(await pending, null)
+  assert.equal(removed, 1)
+  assert.equal(rendered, 0)
+})
 
 test('snapshot adapter labels all 28 actual OSM records as development data without commercial claims', async () => {
   const data = await loadSnapshotLocations({ fetcher: localFetch })

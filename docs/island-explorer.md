@@ -1,16 +1,88 @@
-# Island Explorer geographic data
+# Island Explorer
 
-Phase 8 adds [environment and SOS map boundaries](environment-sos-integration.md). Waste markers require approved generalized report groups, historical comparison waits for three reviewed images, and the SOS route caches source-checked contacts. No unverified OSM emergency facility is promoted as verified guidance.
+## Purpose and coverage
 
-Phase 7 uses the [reviewed places backend](island-places-backend.md) for public markers. The 28 unverified OSM facilities in this geographic snapshot are not automatically published as approved POIs.
+The visitor route `/#/island-explorer` provides an interactive map and searchable place list for Saint Martin's Island and Chera Dwip. It frames both mapped islands, shows coastline, roads and footpaths, and offers 2D/3D camera controls, imagery/terrain choices, building extrusion, place clusters and layer filters. The frame is a viewing area, not a legal boundary or navigation chart. The current public place API shows only approved records; the 28 OSM place candidates retained in the geographic snapshot are **unverified development source data**, not approved public markers. Empty place categories do not establish that a service is absent.
 
-Phase 6 adds [location discovery and clustered map markers](location-explorer.md) from this snapshot. All current place records are marked as unverified development data; empty categories do not imply that those services are absent from the island.
+## Architecture and setup
 
-Phase 5 adds [3D building extrusion, coverage assessment and reusable landmark models](buildings-and-landmarks.md). The Buildings entry described below is now owned by the 3D layer controller, defaults to local footprint extrusion, and is not drawn again as a flat layer. Current heights are explicitly illustrative; individual buildings remain unverified.
+React and Vite build the visitor route; CesiumJS renders the globe. Node/Vercel API handlers use MongoDB for reviewed places and approved waste groups. Local, versioned GeoJSON supplies map context; the SOS directory uses a JSON source and an offline service worker. The route and Cesium are lazy loaded. Run `npm install`, copy `.env.example` to root `.env.local`, then run `npm run dev`. Run `npm test`, `npm run test:routing` after a build, and `npm run build` for all panels. A working MongoDB connection is needed for live approved places and waste; the map context, bundled imagery and empty/error list states remain available without it.
+
+| Variable | Use |
+| --- | --- |
+| `MONGODB_URI`, `MONGODB_DATABASE` | Server-side database connection; never expose to the browser. |
+| `VITE_CESIUM_ION_TOKEN` | Optional browser-visible, origin- and asset-restricted token for ion aerial imagery, World Terrain and OSM Buildings. Without it, OSM raster tiles and the bundled overview are used; terrain is an ellipsoid. |
+| `VITE_CLIENT_URL`, `VITE_VENDOR_URL`, `VITE_ADMIN_URL` | Panel links for local or deployed origins. |
+
+```mermaid
+flowchart LR
+  Visitor --> React[React visitor route]
+  React --> Cesium[Cesium viewer]
+  Cesium --> GeoJSON[Local GeoJSON]
+  Cesium --> Imagery[Ion or OSM imagery]
+  React --> Places[Reviewed places API]
+  React --> Waste[Generalized waste API]
+  React --> SOS[SOS directory and cache]
+  Places --> MongoDB[(MongoDB)]
+  Waste --> MongoDB
+```
+
+`IslandExplorer.jsx` hosts `CesiumViewer.jsx`, `LocationExplorer.jsx` and `HistoricalComparison.jsx`. `renderGeography.js` renders reviewed local layers; `buildingLayers.js` owns local extrusions or optional Cesium OSM Buildings, and `landmarkModels.js` validates and loads approved GLB models. `locationMarkers.js` clusters reviewed places. `WasteMapLayer.jsx` handles public generalized groups; `SOSDirectory.jsx` is a separate cached route. Shared server auth governs `places` and `wasteReports`; no migration of existing `businesses`, `inventory` or `bookings` is performed.
+
+```mermaid
+flowchart LR
+  OSM[Bounded OSM extract] --> Review[Editorial review and validation]
+  Review --> Manifest[Versioned manifest and GeoJSON]
+  Manifest --> Context[Coastline, roads, footpaths and buildings]
+  Candidates[Vendor or admin place submissions] --> Approval[Geography review]
+  Approval --> Places[(MongoDB places)]
+  Places --> Markers[Public approved markers]
+```
+
+## Map rendering and integration
+
+Local GeoJSON is validated for geometry, unique OSM IDs and WGS84 coordinate order before rendering. Cesium uses an optional restricted ion token for aerial imagery and World Terrain, with OSM/bundled imagery and ellipsoid fallbacks. The 1,245 mapped building footprints use local extrusion; an unknown height is shown as an illustrative 3 m and is never presented as surveyed. Optional OSM 3D tiles require ion access and have unverified island coverage. The GLB loader accepts only reviewed, licensed models; **none are approved for production**. See [buildings and landmarks](buildings-and-landmarks.md).
+
+`GET /api/places` projects approved places and rechecks linked business approval. `GET/POST /api/vendor-places` accepts owned business submissions; `GET/POST /api/admin-places` requires geography reviewer access and records review/audit actions. Approved business markers open a details route, but online customer booking is unavailable; no booking availability is inferred from map data. See [reviewed places](island-places-backend.md). `GET /api/waste-map` exposes only consented, reviewed groups of at least three reports in approximately 1 km cells; `GET /api/admin-waste-map` limits precise positions to a super-admin owner. Collector permission, submission, tracking and moderation workflows are pending. Historical comparison is gated on three licensed, reviewed, aligned snapshots; the manifest currently has zero. These views do not claim that imagery differences prove land loss. See [environment and SOS boundaries](environment-sos-integration.md).
+
+The `/#/island-sos` route displays source-checked national contacts with verification and cache timestamps. It reuses approved `emergency` places for facilities; no island facility is approved in this repository. Contact and facility caches support offline reopening after a successful load. The directory does not dispatch help or transmit the visitor's location.
+
+```mermaid
+sequenceDiagram
+  actor Visitor
+  participant Explorer as Explorer route
+  participant Map as Cesium map
+  participant API as Places API
+  Visitor->>Explorer: Open map and browse list
+  Explorer->>Map: Load local geography and imagery
+  Explorer->>API: Request approved places
+  API-->>Explorer: Reviewed places or error
+  Visitor->>Explorer: Search or filter category
+  Explorer->>Map: Update clustered markers
+  Visitor->>Explorer: Select place
+  Explorer->>Map: Fly to map position
+  Explorer-->>Visitor: Source, accuracy and eligible details link
+```
+
+## Security, performance and verification
+
+Public responses omit private reporter, business owner and internal review fields; role checks run on the server. OSM facilities and unreviewed emergency points are not promoted as verified. The list remains usable when Cesium/WebGL or the places API fails, with retry states. Cesium is loaded only on the explorer route, the viewer and listeners are cleaned up on exit, markers reuse data sources, and tile activity returns to request-render mode after settling. Building tiles have a bounded cache; approved GLB models would load sequentially. [Phase 9 test record](island-explorer-testing.md) reports 41 passing tests, 2 skipped MongoDB integration tests, a passing production build and routing test, and actual asset sizes. No lint script is configured. Browser/device measurements for this final pass and live MongoDB reads are unverified.
+
+## Limitations and next work
+
+FR-07 is **blocked for release**: the repository has no curated approved POI seed, and the live approved-place count could not be checked after the configured MongoDB DNS failure. At least ten distinct places, including Chera Dwip, need source, position and business review. Source OSM records do not satisfy that requirement. Historic images, report workflows, collector grants and reviewed island emergency facilities remain pending. Review island imagery and individual facilities in the field; test the configured ion token, target mobile devices, screen readers and live database flows before release. No survey-grade accuracy, complete photorealistic coverage or official government integration is claimed.
+
+## Capstone demonstration
+
+1. Open `/#/island-explorer`; frame both islands and show coastline, roads and footpaths. Switch 2D/3D and explain the imagery/terrain fallback.
+2. Search and filter the reviewed place list; show its honest empty or approved state, a marker/details source, and the booking limitation.
+3. Toggle local building extrusion and explain illustrative height and the absence of approved GLB assets.
+4. Open PlasticLoop and historical controls to show privacy thresholds and pending data; open Island SOS and show source/cache times and offline wording.
+5. Show the automated test/build record, then name the POI, MongoDB, imagery and field-review release blockers.
 
 ## Published snapshot
 
-The visitor map loads versioned local GeoJSON from `client/public/geography/`. It does not call Overpass or the OSM map API when visitors open the page. `manifest.json` controls layer files, labels, initial visibility, colors, source attribution, extraction date and verification status. Changing a dataset or adding a manifest layer does not require changes to Cesium rendering code.
+The visitor map loads versioned local GeoJSON from `client/public/geography/`. It does not call Overpass or the OSM map API when visitors open the page. `manifest.json` records layer files, labels, source attribution, extraction date and verification status. Facility files in the table below are editorial source data; current public place markers come only from the reviewed places API.
 
 The current snapshot was retrieved **25 November 2026** using a single bounded [OpenStreetMap API 0.6 map request](https://wiki.openstreetmap.org/wiki/API_v0.6#Retrieving_map_data_by_bounding_box:_GET_/api/0.6/map): `bbox=92.305,20.568,92.350,20.649` (west, south, east, north). The XML contained 7,605 nodes, 1,371 ways and 4 relations. Published categories are:
 

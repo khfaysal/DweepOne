@@ -1,4 +1,4 @@
-export async function renderGeographyLayer(viewer, Cesium, layer, collection) {
+export async function renderGeographyLayer(viewer, Cesium, layer, collection, isCancelled = () => false) {
   const color = Cesium.Color.fromCssColorString(layer.color)
   const dataSource = await Cesium.GeoJsonDataSource.load(collection, {
     clampToGround: true,
@@ -43,8 +43,13 @@ export async function renderGeographyLayer(viewer, Cesium, layer, collection) {
       }
     }
   }
+  if (isCancelled() || viewer.isDestroyed()) return null
   dataSource.show = layer.visible
   await viewer.dataSources.add(dataSource)
+  if (isCancelled() || viewer.isDestroyed()) {
+    if (!viewer.isDestroyed()) viewer.dataSources.remove(dataSource, true)
+    return null
+  }
   viewer.scene.requestRender()
   return dataSource
 }

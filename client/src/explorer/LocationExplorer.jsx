@@ -59,13 +59,18 @@ export default function LocationExplorer({ viewer, Cesium, mapReady, markersVisi
 
   useEffect(() => {
     const abort = new AbortController()
+    let disposed = false
+    const timeout = window.setTimeout(() => {
+      abort.abort()
+      if (!disposed) setData({ status: 'error', locations: [], issues: [] })
+    }, 15000)
     setData(value => ({ ...value, status: 'loading' }))
     repository({ baseUrl: import.meta.env.BASE_URL, signal: abort.signal }).then(result => {
       if (!abort.signal.aborted) setData({ ...result, status: 'ready' })
     }).catch(() => {
       if (!abort.signal.aborted) setData({ status: 'error', locations: [], issues: [] })
-    })
-    return () => abort.abort()
+    }).finally(() => window.clearTimeout(timeout))
+    return () => { disposed = true; window.clearTimeout(timeout); abort.abort() }
   }, [attempt, repository])
 
   function selectLocation(location) {

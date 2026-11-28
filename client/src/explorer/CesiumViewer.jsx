@@ -36,6 +36,7 @@ export default function CesiumViewer() {
   const viewerRef = useRef(null)
   const cesiumRef = useRef(null)
   const geographicSourcesRef = useRef(new Map())
+  const morphCleanupRef = useRef(null)
   const worldTerrainRef = useRef(null)
   const imageryVisibleRef = useRef(true)
   const terrainEnabledRef = useRef(true)
@@ -82,8 +83,8 @@ export default function CesiumViewer() {
           try {
             const collection = await loadGeoJsonLayer(baseUrl, layer, { signal: geographyAbort.signal })
             if (cancelled || viewer.isDestroyed()) return
-            const source = await renderGeographyLayer(viewer, Cesium, layer, collection)
-            if (cancelled || viewer.isDestroyed()) return
+            const source = await renderGeographyLayer(viewer, Cesium, layer, collection, () => cancelled || geographyAbort.signal.aborted)
+            if (!source) return
             geographicSourcesRef.current.set(layer.id, source)
             setGeographyLayers(items => items.map(item => item.id === layer.id
               ? { ...item, status: 'ready', count: collection.features.length } : item))
@@ -195,7 +196,7 @@ export default function CesiumViewer() {
             })
             guardingCamera = false
           }
-          setHeading(Cesium.Math.toDegrees(camera.heading))
+          setHeading(Math.round(Cesium.Math.toDegrees(camera.heading)))
         })
         removeRenderError = viewer.scene.renderError.addEventListener(() => {
           if (!cancelled) { setStatus('error'); warn('The globe could not render on this device. Check WebGL support and try again.') }
@@ -316,6 +317,8 @@ export default function CesiumViewer() {
       removeTerrainReady?.()
       removeTerrainError?.()
       removeTerrainTileError?.()
+      morphCleanupRef.current?.()
+      morphCleanupRef.current = null
       worldTerrainRef.current = null
       if (viewerRef.current) {
         if (!viewerRef.current.isDestroyed()) viewerRef.current.destroy()
@@ -404,12 +407,16 @@ export default function CesiumViewer() {
       if (switchingMode) return
       const next = viewer.scene.mode === Cesium.SceneMode.SCENE2D ? '3D' : '2D'
       setSwitchingMode(true)
+      morphCleanupRef.current?.()
       const remove = viewer.scene.morphComplete.addEventListener(() => {
         remove()
+        morphCleanupRef.current = null
+        if (viewer.isDestroyed()) return
         setMode(next)
         setSwitchingMode(false)
         frameIsland(viewer, Cesium)
       })
+      morphCleanupRef.current = remove
       const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.6
       if (next === '2D') viewer.scene.morphTo2D(duration)
       else viewer.scene.morphTo3D(duration)

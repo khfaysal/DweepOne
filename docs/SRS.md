@@ -77,20 +77,33 @@ Each requirement is independently identifiable. `Must` identifies core scope; `S
 | FR-01 | Must | The system shall register customer and vendor accounts, authenticate them, and reject unauthorized role access. | Current |
 | FR-02 | Must | A vendor shall submit multiple business applications; an administrator shall approve, request correction, reject, suspend or reactivate each application with an audit record. | Current |
 | FR-03 | Must | An approved vendor shall manage owned inventory, availability, date-specific capacity/prices, photos and direct reservations. The system shall prevent confirmed reservations from exceeding capacity. | Current |
-| FR-04 | Must | Visitors shall browse an island service directory and view the source or verification state of public listings. | Partly current |
-| FR-05 | Must | Customers shall search available stays and eligible activities, create their own reservations and cancel them under the applicable policy. | Planned |
-| FR-06 | Must | Scuba bookings shall require a verified operator, displayed eligibility rules and provider review before confirmation. A booking shall not represent diving clearance. | Planned |
-| FR-07 | Must | The island explorer shall show at least 10 curated points of interest, link to relevant listings and label model accuracy and data provenance. | Planned |
-| FR-08 | Must | A visitor shall submit a PlasticLoop report with photo, waste category, location and consent; the system shall issue a trackable report status. | Planned |
-| FR-09 | Must | An administrator shall moderate PlasticLoop reports and assign approved tasks; a collector shall record collection and completion with timestamps. | Planned |
-| FR-10 | Should | PlasticLoop shall let visitors compare at least three reviewed historical island snapshots, with source/date/resolution labels and an optional, separate, generalized waste-report layer. | Planned |
+| FR-04 | Must | Visitors shall browse an island service directory and view the source or verification state of public listings. | partial: reviewed listing and source-label paths exist; live record count unavailable. |
+| FR-05 | Must | Customers shall search available stays and eligible activities, create their own reservations and cancel them under the applicable policy. | planned: existing reservations are vendor-entered. |
+| FR-06 | Must | Scuba bookings shall require a verified operator, displayed eligibility rules and provider review before confirmation. A booking shall not represent diving clearance. | planned: submission checks exist; no verified operator or customer booking flow. |
+| FR-07 | Must | The island explorer shall show at least 10 curated points of interest, link to relevant listings and label model accuracy and data provenance. | blocked: map/review infrastructure exists; ten approved POIs are not demonstrated. |
+| FR-08 | Must | A visitor shall submit a PlasticLoop report with photo, waste category, location and consent; the system shall issue a trackable report status. | planned: no submission or tracking workflow. |
+| FR-09 | Must | An administrator shall moderate PlasticLoop reports and assign approved tasks; a collector shall record collection and completion with timestamps. | planned: no moderation or collector workflow. |
+| FR-10 | Should | PlasticLoop shall let visitors compare at least three reviewed historical island snapshots, with source/date/resolution labels and an optional, separate, generalized waste-report layer. | partial: comparison and privacy gates exist; zero reviewed snapshots or approved report groups. |
 | FR-11 | Should | Administrators shall publish travel notices with source, verification time and validity; expired notices shall not appear as current. | Planned |
-| FR-12 | Should | Administrators shall maintain verified emergency contacts and guidance; visitors who previously loaded them shall be able to read the cached directory offline with last verification/sync dates. | Planned |
+| FR-12 | Should | Administrators shall maintain verified emergency contacts and guidance; visitors who previously loaded them shall be able to read the cached directory offline with last verification/sync dates. | partial: dated national contacts and offline cache exist; admin maintenance and reviewed island facilities are pending. |
 | FR-13 | Must | For each authorized ship pass, boarding staff shall record outbound and return scans by direction and sailing; repeated scans shall not increase passenger counts. | Planned |
 | FR-14 | Must | The passenger dashboard shall distinguish reserved passes, outbound boarded, confirmed arrivals if available, return boarded and unresolved passengers by local date and operator coverage. | Planned |
 | FR-15 | Must | If authorized to control entry allocation, ticket reservation shall enforce the approved, versioned policy and vessel capacity atomically across participating operators. | Planned; external agreement required |
 | FR-16 | Must | Administrators shall be able to reconcile missed scans, changed trips and disputed records with a reason and audit trail. | Planned |
 | FR-17 | Should | Core navigation and essential safety information shall be available in Bengali and English. | Planned |
+
+### Island Explorer evidence map (28 November 2026)
+
+| Scope | Status | Evidence / gap |
+| --- | --- | --- |
+| FR-07 island frame, local context and source labels | verified | Automated checks cover both islands, GeoJSON validation, layer/marker behavior and production assets; map labels disclose accuracy limits. |
+| FR-07 at least ten curated POIs | blocked | No approved seed; MongoDB DNS failure prevented a live count. The 28 OSM source facilities are unverified and excluded from public approved markers. |
+| FR-07 listing links and model accuracy | partial | Approved business details and model provenance contracts exist; no approved production GLB or customer booking action is available. |
+| FR-05/FR-06 customer/scuba booking | planned | Vendor-entered reservations exist, but customer creation and provider review remain absent. |
+| FR-08/FR-09 report lifecycle | planned | Public generalized read and owner-only precise read are boundaries, not a report-to-close workflow. |
+| FR-10 imagery comparison and waste display | partial | Three-image metadata gate and safe waste grouping exist; reviewed imagery and consented reports are absent. |
+| FR-12/NFR-05 SOS offline contacts | partial | A prior production-preview offline reopen showed cached contacts; admin updates, island facilities and QR offline behavior are pending. |
+| NFR-04 device accessibility and NFR-07 API p95 | unverified | Code and automated tests cover list fallback and controls; device/screen reader and defined load measurements were not run in Phase 9. |
 
 ## 5. Nonfunctional requirements
 
