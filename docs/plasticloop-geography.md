@@ -1,6 +1,6 @@
 # PlasticLoop historical geography view
 
-Status: proposed feature, design only. Added 25 November 2026. No historical imagery, shoreline analysis, map timeline, or PlasticLoop report workflow is implemented in the current app.
+Status: proposal with [Phase 8 map integration boundaries](environment-sos-integration.md). No reviewed historical imagery, shoreline analysis, or PlasticLoop report submission/tracking workflow is implemented.
 
 ## Purpose
 

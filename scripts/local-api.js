@@ -8,6 +8,8 @@ const handlers = {
   '/api/places': () => import('../api/places.js'),
   '/api/vendor-places': () => import('../api/vendor-places.js'),
   '/api/admin-places': () => import('../api/admin-places.js'),
+  '/api/waste-map': () => import('../api/waste-map.js'),
+  '/api/admin-waste-map': () => import('../api/admin-waste-map.js'),
 }
 
 export function localApi() {

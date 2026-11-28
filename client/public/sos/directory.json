@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "verifiedAt": "2026-11-28",
+  "contacts": [
+    { "id": "national-emergency", "name": "National Emergency Service", "phone": "999", "details": "National emergency number. Calling does not automatically share this map position.", "source": { "label": "Department of Disaster Management", "url": "https://rapid.ddm.gov.bd/service/list" } },
+    { "id": "disaster-warning", "name": "Disaster warning helpline", "phone": "1090", "details": "Government disaster warning voice service; not an emergency dispatch number.", "source": { "label": "Department of Disaster Management", "url": "https://rapid.ddm.gov.bd/service/list" } }
+  ]
+}

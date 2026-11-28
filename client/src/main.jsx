@@ -11,6 +11,7 @@ import { Account, accountRoutes } from '../../shared/panels/Account'
 
 const IslandExplorer = lazy(() => import('./explorer/IslandExplorer'))
 const BusinessDetails = lazy(() => import('./explorer/BusinessDetails'))
+const SOSDirectory = lazy(() => import('./sos/SOSDirectory'))
 
 function managedImage(path, local) {
   return {
@@ -299,6 +300,7 @@ function currentRoute() {
   if (window.location.hash.startsWith('#/')) {
     if (accountRoutes.includes(path)) return path
     if (path === 'island-explorer') return path
+    if (path === 'island-sos') return path
     if (/^business\/[0-9a-f]{24}$/i.test(path)) return path
     if (path.startsWith('service/')) {
       const id = path.slice('service/'.length)
@@ -362,6 +364,9 @@ function App() {
   if (currentPage.startsWith('business/')) {
     return <Suspense fallback={<main className="island-explorer-loading" role="status">Loading business details…</main>}><BusinessDetails placeId={currentPage.slice('business/'.length)} /></Suspense>
   }
+  if (currentPage === 'island-sos') {
+    return <Suspense fallback={<main className="island-explorer-loading" role="status">Loading Island SOS…</main>}><SOSDirectory /></Suspense>
+  }
   return <main>
     {welcomeStage === 'hidden' && <EmergencyAlerts />}
     {welcomeStage !== 'hidden' && <WelcomeVoyage stage={welcomeStage} onArrived={() => setWelcomeStage('ready')} onEnter={enterIsland} />}{currentPage === 'home' ? <><Hero loaded={loaded} setLoaded={setLoaded} menuOpen={menuOpen} setMenuOpen={setMenuOpen} onCategory={openCategory} /><HomeSections onCategory={openCategory} onReplay={replayVoyage} /></> : <ServicePage categoryId={currentPage} onBack={returnHome} onCategory={openCategory} />}<div className={`loading-curtain ${loaded ? 'done' : ''}`} aria-hidden="true"><Mark /></div></main>
@@ -379,6 +384,7 @@ function EmergencyAlerts() {
       <a href="tel:999">Call emergency services · 999</a>
       <a href="tel:1090">Hear disaster warnings · 1090</a>
       <a href="https://rapid.ddm.gov.bd/hazard/list">View official hazard updates ↗</a>
+      <a href="#/island-sos" onClick={() => panel.current?.close()}>Open cached Island SOS directory</a>
       <form method="dialog"><button>Close</button></form>
     </dialog>
   </>

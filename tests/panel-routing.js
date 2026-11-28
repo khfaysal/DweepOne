@@ -29,7 +29,7 @@ test('built panels serve direct links, panel assets and the shared API on one or
   }
   const auth = await fetch(origin + '/api/auth')
   assert.deepEqual(await auth.json(), { user: null })
-  for (const path of ['/api/admin', '/api/vendor', '/api/businesses', '/api/vendor-places', '/api/admin-places']) {
+  for (const path of ['/api/admin', '/api/vendor', '/api/businesses', '/api/vendor-places', '/api/admin-places', '/api/admin-waste-map']) {
     const response = await fetch(origin + path)
     assert.equal(response.status, 401, path)
     assert.equal(response.headers.get('cache-control'), 'no-store')
@@ -38,6 +38,7 @@ test('built panels serve direct links, panel assets and the shared API on one or
   const invalidPlace = await fetch(origin + '/api/places?id=invalid')
   assert.equal(invalidPlace.status, 400)
   assert.deepEqual(await invalidPlace.json(), { error: 'Invalid record ID.' })
+  assert.equal((await fetch(origin + '/api/waste-map', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 405)
   for (const path of ['/vendor/assets/missing.js', '/admin/assets/missing.css', '/api/missing']) {
     assert.equal((await fetch(origin + path)).status, 404, path)
   }

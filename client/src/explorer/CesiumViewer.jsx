@@ -3,6 +3,7 @@ import { ISLAND_MAP } from './islandMapConfig'
 import { loadGeographyManifest, loadGeoJsonLayer } from './geographicData'
 import { renderGeographyLayer } from './renderGeography'
 import BuildingVisualization from './BuildingVisualization'
+import WasteMapLayer from './WasteMapLayer'
 import LocationExplorer from './LocationExplorer'
 import { LOCATION_CATEGORIES } from './locationCategories'
 import { Icon } from '../../../shared/Brand'
@@ -462,6 +463,7 @@ export default function CesiumViewer() {
           <label><input type="checkbox" checked={imageryVisible} onChange={toggleImagery} /><span>Imagery <small>({imagerySource})</small></span></label>
           <label title={terrainAvailable ? '' : 'A Cesium World Terrain token and loaded provider are required'}><input type="checkbox" checked={terrainAvailable && terrainEnabled} disabled={!terrainAvailable} onChange={toggleTerrain} /><span>World Terrain <small>({terrainAvailable ? terrainEnabled ? 'on' : 'off' : 'unavailable'})</small></span></label>
           <BuildingVisualization viewer={viewerRef.current} Cesium={cesiumRef.current} ionToken={ionToken} geographicSources={geographicSourcesRef.current} geographyRevision={geographyLayers.filter(layer => layer.status === 'ready').length} />
+          <WasteMapLayer viewer={viewerRef.current} Cesium={cesiumRef.current} />
           {geographyMeta && <p>Extracted {geographyMeta.retrievedAt}. {geographyMeta.verification}.</p>}
           {geographyLayers.length === 0 && <p>Loading local map data…</p>}
           {geographyLayers.map(layer => <label key={layer.id} title={layer.error || ''}>

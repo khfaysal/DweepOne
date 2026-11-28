@@ -1,5 +1,7 @@
 # Island Explorer geographic data
 
+Phase 8 adds [environment and SOS map boundaries](environment-sos-integration.md). Waste markers require approved generalized report groups, historical comparison waits for three reviewed images, and the SOS route caches source-checked contacts. No unverified OSM emergency facility is promoted as verified guidance.
+
 Phase 7 uses the [reviewed places backend](island-places-backend.md) for public markers. The 28 unverified OSM facilities in this geographic snapshot are not automatically published as approved POIs.
 
 Phase 6 adds [location discovery and clustered map markers](location-explorer.md) from this snapshot. All current place records are marked as unverified development data; empty categories do not imply that those services are absent from the island.
