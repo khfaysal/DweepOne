@@ -309,6 +309,27 @@ test('two dashboards share review, operations, permissions and reservation histo
     assert.equal((await review(businessId, 'suspend')).code, 200)
     assert.deepEqual((await publicSea()).body.businesses, [])
   })
+  await t.test('public SeaRoute exposes approved travel providers and excludes unrelated services', async () => {
+    const created = await post(applications, { name: 'Island Travel', category: 'other', serviceType: 'searoute', seaRouteCategory: 'passenger-ship', description: 'Passenger travel', mapLatitude: '20.6275', mapLongitude: '92.3226' }, host)
+    assert.equal(created.code, 201)
+    const businessId = created.body.business._id
+    const publicSeaRoute = () => call(applications, { query: { view: 'searoute' } })
+    assert.deepEqual((await publicSeaRoute()).body.businesses, [])
+    assert.equal((await review(businessId, 'approve')).code, 200)
+    const service = await edit('item', { kind: 'service', name: 'Passenger crossing', price: 300, capacity: 2, available: true }, businessId)
+    assert.equal(service.code, 200)
+    const result = await publicSeaRoute()
+    assert.equal(result.code, 200)
+    assert.equal(result.body.businesses.length, 1)
+    const listing = result.body.businesses[0]
+    assert.equal(listing._id, businessId)
+    assert.equal(listing.seaRouteCategory, 'passenger-ship')
+    assert.deepEqual(listing.mapLocation, { latitude: 20.6275, longitude: 92.3226 })
+    assert.deepEqual(listing.services, [{ _id: service.body.itemId, name: 'Passenger crossing', price: 300 }])
+    for (const key of Object.keys(listing)) assert.ok(['_id', 'name', 'description', 'location', 'mapLocation', 'seaRouteCategory', 'photo', 'photos', 'services'].includes(key))
+    assert.equal((await review(businessId, 'suspend')).code, 200)
+    assert.deepEqual((await publicSeaRoute()).body.businesses, [])
+  })
   await t.test('administrative permissions, search and durable audit', async () => {
     assert.equal((await post(admin, { action:'teammate', access:'support', name:'Support', email:'support@example.org', password }, owner)).code,200)
     const support = await login('support@example.org')

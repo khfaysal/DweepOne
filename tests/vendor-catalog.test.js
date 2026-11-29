@@ -83,3 +83,17 @@ test('sea experiences require a supported category and clear unrelated service c
   assert.equal(application({ ...input, serviceType: 'other', seaCategory: 'snorkeling' }).seaCategory, null)
   assert.equal(application({ ...input, category: 'hotel', stayCategory: 'eco-cottage', seaCategory: 'snorkeling' }).seaCategory, undefined)
 })
+
+test('SeaRoute requires a valid category and stays separate from sea experiences', () => {
+  const input = { category: 'other', serviceType: 'searoute', name: 'Island Travel', description: 'Travel services', seaCategory: 'snorkeling' }
+  for (const seaRouteCategory of [undefined, '', 'invalid', {}, ['passenger-ship']]) assert.throws(() => application({ ...input, seaRouteCategory }), /SeaRoute category/)
+  for (const seaRouteCategory of ['passenger-ship', 'ticket-assistance', 'jetty-transfer']) {
+    const result = application({ ...input, seaRouteCategory })
+    assert.equal(result.serviceType, 'searoute')
+    assert.equal(result.seaRouteCategory, seaRouteCategory)
+    assert.equal(result.seaCategory, null)
+    assert.equal(result.rideCategory, null)
+  }
+  assert.equal(application({ ...input, serviceType: 'sea', seaRouteCategory: 'passenger-ship' }).seaRouteCategory, null)
+  assert.equal(application({ ...input, serviceType: 'other', seaRouteCategory: 'passenger-ship' }).seaRouteCategory, null)
+})

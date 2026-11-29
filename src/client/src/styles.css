@@ -255,3 +255,9 @@ body:not(.welcome-locked) .emergency-trigger {
 .sea-hero .service-page-title h1 { font-size: clamp(2.75rem, 5.5vw, 5.75rem); line-height: 1; }
 .sea-content .stay-category-icon { background: #dcecee; color: #326e7a; }
 .sea-content .stay-collection { background: #e0ebeb; margin-bottom: 0; }
+
+/* SeaRoute travel providers and boarding or office locations. */
+.searoute-hero .stay-hero-photo { object-position: center 62%; opacity: .25; }
+.searoute-hero .stay-art, .searoute-hero .service-page-title p { color: #c5d9f3; }
+.searoute-content .stay-category-icon { background: #e0e7f0; color: #4c668b; }
+.searoute-content .stay-collection { background: #e2e9ef; margin-bottom: 0; }

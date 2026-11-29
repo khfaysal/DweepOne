@@ -1,3 +1,6 @@
+import { SeaRouteContent, SeaRouteArt } from './SeaRoutePage'
+import { seaRouteCategories } from '../../shared/searoute-categories'
+import seaRouteBanner from './assets/searoute-banner.jpg'
 import { SeaContent, SeaArt } from './SeaPage'
 import { seaCategories } from '../../shared/sea-categories'
 import seaBanner from './assets/sea-banner.jpg'
@@ -73,15 +76,10 @@ const categories = [
     ],
   },
   {
-    id: 'transfer', number: '06', eyebrow: 'ARRIVE INFORMED', title: 'Travel & transfer', icon: 'transfer',
-    description: 'A clear route from the mainland to the island, with freshness labels for schedules and authorization notices.',
+    id: 'transfer', number: '06', eyebrow: 'ARRIVE INFORMED', title: 'SeaRoute', icon: 'transfer',
+    description: 'Discover passenger ships, ticket assistance and jetty transfers. Confirm sailing schedules and availability directly with your provider.',
     accent: '#758dc0',
-    items: [
-      { title: 'Authorized ship', subtitle: 'Mainland-to-island passenger travel', meta: 'Government clearance required', status: 'Seasonal service', icon: 'ship' },
-      { title: 'Ticket assistance', subtitle: 'Compare approved operator options', meta: 'Identity and date required', status: 'Source checked', icon: 'ticket' },
-      { title: 'Jetty transfer', subtitle: 'Arrival pickup and luggage support', meta: 'Property or local operator', status: 'Pre-arrange', icon: 'luggage' },
-      { title: 'Travel notices', subtitle: 'Sailing, weather and access updates', meta: 'Source and timestamp always shown', status: 'Freshness checked', icon: 'notice' },
-    ],
+    items: seaRouteCategories,
   },
   {
     id: 'essential', number: '07', eyebrow: 'HERE WHEN NEEDED', title: 'Island essentials', icon: 'essential',
@@ -303,9 +301,9 @@ function ServicePage({ categoryId, onBack, onCategory }) {
   const active = categories.find((category) => category.id === categoryId) || categories[0]
   return <section className="service-page" style={{ '--category-accent': active.accent }}>
     <header className="service-page-header"><Mark /><button type="button" onClick={onBack}>← Back to island</button><span>DWEEP ONE · SERVICES</span></header>
-    <div className={`service-page-hero ${['stay', 'eat', 'ride', 'water'].includes(active.id) ? 'stay-hero' : ''} ${active.id === 'eat' ? 'food-hero' : active.id === 'ride' ? 'ride-hero' : active.id === 'water' ? 'sea-hero' : ''}`}>{['stay', 'eat', 'ride', 'water'].includes(active.id) && <img className="stay-hero-photo" src={active.id === 'water' ? seaBanner : active.id === 'ride' ? rideBanner : active.id === 'eat' ? foodBanner : stayBanner} alt="" />}<div className="service-breadcrumb">ISLAND SERVICES / {serviceNames[active.id].toUpperCase()}</div><div className="service-page-title"><div><p>{active.eyebrow}</p><h1>{serviceNames[active.id]}</h1><span>{active.description}</span></div>{active.id === 'stay' ? <StayArt /> : active.id === 'eat' ? <FoodArt /> : active.id === 'ride' ? <RideArt /> : active.id === 'water' ? <SeaArt /> : <div className="service-page-art"><Icon name={active.icon} size={112} /></div>}</div></div>
+    <div className={`service-page-hero ${['stay', 'eat', 'ride', 'water', 'transfer'].includes(active.id) ? 'stay-hero' : ''} ${active.id === 'eat' ? 'food-hero' : active.id === 'ride' ? 'ride-hero' : active.id === 'water' ? 'sea-hero' : active.id === 'transfer' ? 'searoute-hero' : ''}`}>{['stay', 'eat', 'ride', 'water', 'transfer'].includes(active.id) && <img className="stay-hero-photo" src={active.id === 'transfer' ? seaRouteBanner : active.id === 'water' ? seaBanner : active.id === 'ride' ? rideBanner : active.id === 'eat' ? foodBanner : stayBanner} alt="" />}<div className="service-breadcrumb">ISLAND SERVICES / {serviceNames[active.id].toUpperCase()}</div><div className="service-page-title"><div><p>{active.eyebrow}</p><h1>{serviceNames[active.id]}</h1><span>{active.description}</span></div>{active.id === 'stay' ? <StayArt /> : active.id === 'eat' ? <FoodArt /> : active.id === 'ride' ? <RideArt /> : active.id === 'water' ? <SeaArt /> : active.id === 'transfer' ? <SeaRouteArt /> : <div className="service-page-art"><Icon name={active.icon} size={112} /></div>}</div></div>
     <nav className="service-page-tabs" aria-label="Service pages">{primaryServiceIds.map((id) => { const category = categories.find((item) => item.id === id); return <button type="button" className={id === active.id ? 'active' : ''} key={id} onClick={() => onCategory(id)}><Icon name={category.icon} size={18} /><span>{serviceNames[id]}</span></button> })}</nav>
-    {active.id === 'stay' ? <StayContent /> : active.id === 'eat' ? <FoodContent /> : active.id === 'ride' ? <RideContent /> : active.id === 'water' ? <SeaContent /> : <>
+    {active.id === 'stay' ? <StayContent /> : active.id === 'eat' ? <FoodContent /> : active.id === 'ride' ? <RideContent /> : active.id === 'water' ? <SeaContent /> : active.id === 'transfer' ? <SeaRouteContent /> : <>
     <main className="service-options"><div className="service-options-heading"><div><p className="dash-kicker">AVAILABLE OPTIONS</p><h2>Choose what fits<br /><em>your island plan.</em></h2></div><p>These are presentation-stage service options. Live prices, owner availability and requests will be connected in the next functional phase.</p></div><div className="option-grid">{active.items.map((item, index) => <article className={`option-card ${item.image ? 'has-image' : ''}`} key={item.title}>{item.image && <img className="option-card-image" src={item.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(event) => event.currentTarget.classList.add('load-failed')} />}<div className="option-icon"><Icon name={item.icon} size={29} /></div><div className="option-index">{String(index + 1).padStart(2, '0')}</div><h4>{item.title}</h4><p>{item.subtitle}</p><div className="option-foot"><span>{item.meta}</span><small>{item.status}</small></div><button type="button"><span>View service details</span> ↗</button></article>)}</div></main>
     <ProviderDirectory categoryId={active.id} />
     <section className="service-handoff"><div><p className="dash-kicker">HOW THIS SERVICE WORKS</p><h2>Simple for visitors.<br />Focused for owners.</h2></div><ol><li><b>01</b><span><strong>Browse</strong><small>Compare the right options</small></span></li><li><b>02</b><span><strong>Request</strong><small>Share dates and needs</small></span></li><li><b>03</b><span><strong>Review</strong><small>Owner checks availability</small></span></li><li><b>04</b><span><strong>Confirm</strong><small>Receive the final details</small></span></li></ol></section>

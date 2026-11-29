@@ -1,3 +1,4 @@
+import { seaRouteCategories } from '../shared/searoute-categories.js'
 import { seaCategories } from '../shared/sea-categories.js'
 import { rideCategories } from '../shared/ride-categories.js'
 import { validMapLocation } from '../shared/map-location.js'
@@ -31,11 +32,12 @@ export function application(input) {
   if (!['hotel', 'restaurant', 'other'].includes(input.category)) throw new HttpError(400, 'Choose a business category.')
   if (input.category === 'hotel' && !stayCategories.some(category => category.id === input.stayCategory)) throw new HttpError(400, 'Choose a stay category.')
   if (input.category === 'restaurant' && !foodCategories.some(category => category.id === input.foodCategory)) throw new HttpError(400, 'Choose a food category.')
-  if (input.serviceType !== undefined && !['ride', 'sea', 'other'].includes(input.serviceType)) throw new HttpError(400, 'Choose a service type.')
+  if (input.serviceType !== undefined && !['ride', 'sea', 'searoute', 'other'].includes(input.serviceType)) throw new HttpError(400, 'Choose a service type.')
   if (input.category === 'other' && input.serviceType === 'ride' && !rideCategories.some(type => type.id === input.rideCategory)) throw new HttpError(400, 'Choose a ride category.')
   if (input.category === 'other' && input.serviceType === 'sea' && !seaCategories.some(type => type.id === input.seaCategory)) throw new HttpError(400, 'Choose a sea experience category.')
+  if (input.category === 'other' && input.serviceType === 'searoute' && !seaRouteCategories.some(type => type.id === input.seaRouteCategory)) throw new HttpError(400, 'Choose a SeaRoute category.')
   return {
-    ...(input.category === 'other' ? { serviceType: input.serviceType || 'other', rideCategory: input.serviceType === 'ride' ? input.rideCategory : null, seaCategory: input.serviceType === 'sea' ? input.seaCategory : null } : {}),
+    ...(input.category === 'other' ? { serviceType: input.serviceType || 'other', rideCategory: input.serviceType === 'ride' ? input.rideCategory : null, seaCategory: input.serviceType === 'sea' ? input.seaCategory : null, seaRouteCategory: input.serviceType === 'searoute' ? input.seaRouteCategory : null } : {}),
     ...mapLocationFields(input),
     ...(input.category === 'restaurant' ? { foodCategory: input.foodCategory } : {}),
     ...(input.category === 'hotel' ? { stayCategory: input.stayCategory } : {}),

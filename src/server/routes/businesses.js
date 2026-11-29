@@ -1,3 +1,4 @@
+import { seaRouteCategories } from '../../shared/searoute-categories.js'
 import { seaCategories } from '../../shared/sea-categories.js'
 import { rideCategories } from '../../shared/ride-categories.js'
 import { foodCategories } from '../../shared/food-categories.js'
@@ -9,19 +10,23 @@ import { transaction } from '../database.js'
 import { endpoint, HttpError } from '../http.js'
 import { application, businesses, id, ownedBusiness, inventory, bookings } from '../platform.js'
 
+const publicCatalogs = {
+  stays: { category: 'hotel', field: 'stayCategory', types: stayCategories },
+  food: { category: 'restaurant', field: 'foodCategory', types: foodCategories, kind: 'menu', itemsKey: 'menu' },
+  rides: { category: 'other', serviceType: 'ride', field: 'rideCategory', types: rideCategories, kind: 'service', itemsKey: 'services' },
+  sea: { category: 'other', serviceType: 'sea', field: 'seaCategory', types: seaCategories, kind: 'service', itemsKey: 'services' },
+  searoute: { category: 'other', serviceType: 'searoute', field: 'seaRouteCategory', types: seaRouteCategories, kind: 'service', itemsKey: 'services' },
+}
+
 export default endpoint(['GET', 'POST'], async (req, res) => {
-  if (req.method === 'GET' && ['stays', 'food', 'rides', 'sea'].includes(req.query.view)) {
-    const food = req.query.view === 'food'
-    const ride = req.query.view === 'rides'
-    const sea = req.query.view === 'sea'
-    const categoryField = sea ? 'seaCategory' : ride ? 'rideCategory' : food ? 'foodCategory' : 'stayCategory'
-    const types = sea ? seaCategories : ride ? rideCategories : food ? foodCategories : stayCategories
-    const rows = await (await businesses()).find({ category: (ride || sea) ? 'other' : food ? 'restaurant' : 'hotel', ...((ride || sea) ? { serviceType: sea ? 'sea' : 'ride' } : {}), status: 'approved', [categoryField]: { $in: types.map(type => type.id) } },
-      { projection: { name: 1, description: 1, location: 1, mapLocation: 1, [categoryField]: 1, photo: 1, photos: 1 } }).sort({ name: 1 }).toArray()
-    if ((food || ride || sea) && rows.length) {
-      const menu = await (await inventory()).find({ businessId: { $in: rows.map(row => row._id) }, kind: (ride || sea) ? 'service' : 'menu', available: true, deleted: { $ne: true } },
+  const catalog = typeof req.query.view === 'string' && Object.hasOwn(publicCatalogs, req.query.view) ? publicCatalogs[req.query.view] : null
+  if (req.method === 'GET' && catalog) {
+    const rows = await (await businesses()).find({ category: catalog.category, ...(catalog.serviceType ? { serviceType: catalog.serviceType } : {}), status: 'approved', [catalog.field]: { $in: catalog.types.map(type => type.id) } },
+      { projection: { name: 1, description: 1, location: 1, mapLocation: 1, [catalog.field]: 1, photo: 1, photos: 1 } }).sort({ name: 1 }).toArray()
+    if (catalog.kind && rows.length) {
+      const items = await (await inventory()).find({ businessId: { $in: rows.map(row => row._id) }, kind: catalog.kind, available: true, deleted: { $ne: true } },
         { projection: { businessId: 1, name: 1, price: 1 } }).sort({ name: 1 }).toArray()
-      for (const row of rows) row[(ride || sea) ? 'services' : 'menu'] = menu.filter(item => item.businessId.equals(row._id)).map(({ _id, name, price }) => ({ _id, name, price }))
+      for (const row of rows) row[catalog.itemsKey] = items.filter(item => item.businessId.equals(row._id)).map(({ _id, name, price }) => ({ _id, name, price }))
     }
     return res.status(200).json({ businesses: rows })
   }
