@@ -40,9 +40,9 @@ test('two dashboards share review, operations, permissions and reservation histo
     return login(email)
   }
   const owner = await account('owner', 'super_admin'), host = await account('host', 'vendor'), other = await account('other', 'vendor')
-  const form = { name: 'Island Inn', description: 'Rooms', category: 'hotel', location: 'Jetty', contact: 'Hotel phone' }
+  const form = { name: 'Island Inn', description: 'Rooms', category: 'hotel', stayCategory: 'hotel-resort', location: 'Jetty', contact: 'Hotel phone' }
   const hotel = (await post(applications, form, host)).body.business._id
-  const cafe = (await post(applications, { ...form, category: 'restaurant', name: 'Coral Café' }, host)).body.business._id
+  const cafe = (await post(applications, { ...form, category: 'restaurant', foodCategory: 'restaurant', name: 'Coral Café' }, host)).body.business._id
   const details = (businessId, cookie = host) => call(vendor, { cookie, query: { businessId } })
   const edit = (action, body, businessId = hotel, cookie = host) => post(vendor, { businessId, action, ...body }, cookie)
   const review = async (businessId, action, cookie = owner) => {
@@ -64,8 +64,16 @@ test('two dashboards share review, operations, permissions and reservation histo
     assert.ok(provider.services.every(service => service.ownerId === provider._id))
     assert.equal((await call(admin, { cookie: host, query: { view: 'providers' } })).code, 403)
   })
+  await t.test('public stays exclude unapproved properties', async () => {
+    const result = await call(applications, { query: { view: 'stays' } })
+    assert.equal(result.code, 200)
+    assert.deepEqual(result.body.businesses, [])
+    const food = await call(applications, { query: { view: 'food' } })
+    assert.equal(food.code, 200)
+    assert.deepEqual(food.body.businesses, [])
+  })
   await t.test('minimal applications stay pending and cannot add menu items', async () => {
-    const response = await post(applications, { name: 'Small Cafe', category: 'restaurant', description: 'Fresh island breakfasts.' }, host)
+    const response = await post(applications, { name: 'Small Cafe', category: 'restaurant', foodCategory: 'restaurant', description: 'Fresh island breakfasts.' }, host)
     assert.equal(response.code, 201)
     assert.equal(response.body.business.status, 'pending')
     const businessId = response.body.business._id
@@ -86,6 +94,15 @@ test('two dashboards share review, operations, permissions and reservation histo
     room = (await details(hotel)).body.items[0]._id
     assert.equal((await edit('date', { itemId: room, date: secondNight, price: 1700, capacity: 1, available: true })).code, 200)
     assert.equal((await edit('photo', { data: 'invalid' })).code, 400)
+  })
+  await t.test('public stays include approved properties without private owner fields', async () => {
+    const result = await call(applications, { query: { view: 'stays' } })
+    assert.equal(result.code, 200)
+    assert.equal(result.body.businesses.length, 1)
+    const property = result.body.businesses[0]
+    assert.equal(property._id, hotel)
+    assert.equal(property.stayCategory, 'hotel-resort')
+    for (const key of Object.keys(property)) assert.ok(['_id', 'name', 'description', 'location', 'stayCategory', 'photo', 'photos'].includes(key))
   })
   await t.test('last room, replayed request, cancellation and suspension', async () => {
     const visit = { itemId: room, date:arrival, end:departure, quantity:1, guest:'Guest', contact:'Phone' }
@@ -117,6 +134,25 @@ test('two dashboards share review, operations, permissions and reservation histo
     assert.equal(directory.code, 200)
     assert.equal(directory.body.records.length, 2)
     assert.ok(directory.body.records.every(row => row.businessName === 'Coral Café' && row.guest === 'Group' && row.kind === 'seating'))
+  })
+  await t.test('public food listings expose only approved vendors and available menu details', async () => {
+    const visible = await edit('item', { kind: 'menu', name: 'Fish plate', price: 350, available: true }, cafe)
+    const hidden = await edit('item', { kind: 'menu', name: 'Unavailable dish', price: 250, available: false }, cafe)
+    assert.equal(visible.code, 200)
+    assert.equal(hidden.code, 200)
+    const result = await call(applications, { query: { view: 'food' } })
+    assert.equal(result.code, 200)
+    assert.equal(result.body.businesses.length, 1)
+    const listing = result.body.businesses[0]
+    assert.equal(listing._id, cafe)
+    assert.equal(listing.foodCategory, 'restaurant')
+    for (const key of Object.keys(listing)) assert.ok(['_id', 'name', 'description', 'location', 'foodCategory', 'photo', 'photos', 'menu'].includes(key))
+    assert.deepEqual(listing.menu, [{ _id: visible.body.itemId, name: 'Fish plate', price: 350 }])
+    await edit('deleteItem', { itemId: visible.body.itemId }, cafe)
+    await edit('deleteItem', { itemId: hidden.body.itemId }, cafe)
+    assert.equal((await review(cafe, 'suspend')).code, 200)
+    assert.deepEqual((await call(applications, { query: { view: 'food' } })).body.businesses, [])
+    assert.equal((await review(cafe, 'reactivate')).code, 200)
   })
   await t.test('business and catalog photos are attached to their owner after upload', async t => {
     Object.assign(process.env, { CLOUDINARY_CLOUD_NAME: 'test', CLOUDINARY_API_KEY: 'test', CLOUDINARY_API_SECRET: 'test' })
@@ -165,7 +201,7 @@ test('two dashboards share review, operations, permissions and reservation histo
     assert.equal((await change('edit', { description: 'Updated bio' })).code, 200)
     assert.equal((await current()).status, 'approved')
     assert.equal((await post(applications, { ...snapshot, id: businessId, revision: snapshot.revision, action: 'delete' }, host)).code, 409)
-    assert.equal((await change('edit', { category: 'hotel' })).code, 409)
+    assert.equal((await change('edit', { category: 'hotel', stayCategory: 'hotel-resort' })).code, 409)
     assert.equal((await edit('deleteItem', { itemId }, businessId, other)).code, 409)
     assert.equal((await review(businessId, 'correct')).code, 200)
     assert.equal((await edit('item', { ...fields, itemId, price: 250 }, businessId)).code, 200)
@@ -230,6 +266,69 @@ test('two dashboards share review, operations, permissions and reservation histo
     const draft = await post(vendor, { action: 'profilePhoto', data }, other)
     assert.equal(draft.code, 200)
     assert.notEqual(draft.body.profile.photo.cloudinaryPublicId, photo.cloudinaryPublicId)
+  })
+  await t.test('public rides expose approved ride providers and their pickup pins only', async () => {
+    const created = await post(applications, { name: 'Island Cycles', category: 'other', serviceType: 'ride', rideCategory: 'cycle', description: 'Cycle rentals', mapLatitude: '20.6275', mapLongitude: '92.3226' }, host)
+    assert.equal(created.code, 201)
+    const businessId = created.body.business._id
+    const publicRides = () => call(applications, { query: { view: 'rides' } })
+    assert.deepEqual((await publicRides()).body.businesses, [])
+    assert.equal((await review(businessId, 'approve')).code, 200)
+    const service = await edit('item', { kind: 'service', name: 'Daily cycle hire', price: 300, capacity: 2, available: true }, businessId)
+    assert.equal(service.code, 200)
+    const result = await publicRides()
+    assert.equal(result.code, 200)
+    assert.equal(result.body.businesses.length, 1)
+    const listing = result.body.businesses[0]
+    assert.equal(listing._id, businessId)
+    assert.equal(listing.rideCategory, 'cycle')
+    assert.deepEqual(listing.mapLocation, { latitude: 20.6275, longitude: 92.3226 })
+    assert.deepEqual(listing.services, [{ _id: service.body.itemId, name: 'Daily cycle hire', price: 300 }])
+    for (const key of Object.keys(listing)) assert.ok(['_id', 'name', 'description', 'location', 'mapLocation', 'rideCategory', 'photo', 'photos', 'services'].includes(key))
+    assert.equal((await review(businessId, 'suspend')).code, 200)
+    assert.deepEqual((await publicRides()).body.businesses, [])
+  })
+  await t.test('public sea experiences expose approved operators and meeting pins only', async () => {
+    const created = await post(applications, { name: 'Island Divers', category: 'other', serviceType: 'sea', seaCategory: 'snorkeling', description: 'Guided snorkeling', mapLatitude: '20.6275', mapLongitude: '92.3226' }, host)
+    assert.equal(created.code, 201)
+    const businessId = created.body.business._id
+    const publicSea = () => call(applications, { query: { view: 'sea' } })
+    assert.deepEqual((await publicSea()).body.businesses, [])
+    assert.equal((await review(businessId, 'approve')).code, 200)
+    const service = await edit('item', { kind: 'service', name: 'Guided snorkeling session', price: 300, capacity: 2, available: true }, businessId)
+    assert.equal(service.code, 200)
+    const result = await publicSea()
+    assert.equal(result.code, 200)
+    assert.equal(result.body.businesses.length, 1)
+    const listing = result.body.businesses[0]
+    assert.equal(listing._id, businessId)
+    assert.equal(listing.seaCategory, 'snorkeling')
+    assert.deepEqual(listing.mapLocation, { latitude: 20.6275, longitude: 92.3226 })
+    assert.deepEqual(listing.services, [{ _id: service.body.itemId, name: 'Guided snorkeling session', price: 300 }])
+    for (const key of Object.keys(listing)) assert.ok(['_id', 'name', 'description', 'location', 'mapLocation', 'seaCategory', 'photo', 'photos', 'services'].includes(key))
+    assert.equal((await review(businessId, 'suspend')).code, 200)
+    assert.deepEqual((await publicSea()).body.businesses, [])
+  })
+  await t.test('public SeaRoute exposes approved travel providers and excludes unrelated services', async () => {
+    const created = await post(applications, { name: 'Island Travel', category: 'other', serviceType: 'searoute', seaRouteCategory: 'passenger-ship', description: 'Passenger travel', mapLatitude: '20.6275', mapLongitude: '92.3226' }, host)
+    assert.equal(created.code, 201)
+    const businessId = created.body.business._id
+    const publicSeaRoute = () => call(applications, { query: { view: 'searoute' } })
+    assert.deepEqual((await publicSeaRoute()).body.businesses, [])
+    assert.equal((await review(businessId, 'approve')).code, 200)
+    const service = await edit('item', { kind: 'service', name: 'Passenger crossing', price: 300, capacity: 2, available: true }, businessId)
+    assert.equal(service.code, 200)
+    const result = await publicSeaRoute()
+    assert.equal(result.code, 200)
+    assert.equal(result.body.businesses.length, 1)
+    const listing = result.body.businesses[0]
+    assert.equal(listing._id, businessId)
+    assert.equal(listing.seaRouteCategory, 'passenger-ship')
+    assert.deepEqual(listing.mapLocation, { latitude: 20.6275, longitude: 92.3226 })
+    assert.deepEqual(listing.services, [{ _id: service.body.itemId, name: 'Passenger crossing', price: 300 }])
+    for (const key of Object.keys(listing)) assert.ok(['_id', 'name', 'description', 'location', 'mapLocation', 'seaRouteCategory', 'photo', 'photos', 'services'].includes(key))
+    assert.equal((await review(businessId, 'suspend')).code, 200)
+    assert.deepEqual((await publicSeaRoute()).body.businesses, [])
   })
   await t.test('administrative permissions, search and durable audit', async () => {
     assert.equal((await post(admin, { action:'teammate', access:'support', name:'Support', email:'support@example.org', password }, owner)).code,200)

@@ -17,8 +17,9 @@ export const profileComplete = profile => !!profile && ['hotel', 'restaurant', '
 export const businessTypes = {
   stay: { label: 'Stay', category: 'hotel', line: 'A little comfort, a little closer to the sea.', icons: ['hotel', 'cottage', 'sunset'] },
   restaurant: { label: 'Restaurant', category: 'restaurant', line: 'Fresh island flavours, served with care.', icons: ['restaurant', 'fish', 'cafe'] },
-  riding: { label: 'Bike & scooty rental', category: 'other', line: 'Rent a ride. Explore the island your way.', icons: ['cycle', 'bike', 'scooty'] },
+  riding: { label: 'Rides & rentals', category: 'other', line: 'Rent a ride. Explore the island your way.', icons: ['cycle', 'bike', 'scooty'] },
   sea: { label: 'Sea experience', category: 'other', line: 'Where the shore ends, adventure begins.', icons: ['boat', 'scuba', 'water'] },
+  searoute: { label: 'SeaRoute', category: 'other', line: 'Connect the mainland and the island.', icons: ['ship', 'ticket', 'luggage'] },
   other: { label: 'Other services', category: 'other', line: 'Making every island moment count.', icons: ['island', 'guide', 'camera'] },
 }
 export const profileBusinessType = profile => Object.hasOwn(businessTypes, profile?.businessType || '') ? profile.businessType :

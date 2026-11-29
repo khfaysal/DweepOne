@@ -1,3 +1,9 @@
+import { seaRouteCategories } from '../shared/searoute-categories.js'
+import { seaCategories } from '../shared/sea-categories.js'
+import { rideCategories } from '../shared/ride-categories.js'
+import { validMapLocation } from '../shared/map-location.js'
+import { foodCategories } from '../shared/food-categories.js'
+import { stayCategories } from '../shared/stay-categories.js'
 import { ObjectId } from 'mongodb'
 import { collection, transaction } from './database.js'
 import { HttpError, textField } from './http.js'
@@ -11,9 +17,30 @@ export function id(value) {
   if (typeof value !== 'string' || !/^[0-9a-f]{24}$/i.test(value)) throw new HttpError(400, 'Invalid record ID.')
   return new ObjectId(value)
 }
+export function mapLocationFields(input) {
+  if (input.mapLatitude === undefined && input.mapLongitude === undefined) return {}
+  const values = [input.mapLatitude, input.mapLongitude]
+  const blank = value => value === undefined || value === null || (typeof value === 'string' && value.trim() === '')
+  if (values.every(blank)) return { mapLocation: null }
+  if (values.some(value => blank(value) || !['string', 'number'].includes(typeof value))) throw new HttpError(400, 'Enter both map latitude and longitude.')
+  const mapLocation = { latitude: Number(input.mapLatitude), longitude: Number(input.mapLongitude) }
+  if (!validMapLocation(mapLocation)) throw new HttpError(400, 'Enter valid map coordinates: latitude -90 to 90 and longitude -180 to 180.')
+  return { mapLocation }
+}
+
 export function application(input) {
   if (!['hotel', 'restaurant', 'other'].includes(input.category)) throw new HttpError(400, 'Choose a business category.')
+  if (input.category === 'hotel' && !stayCategories.some(category => category.id === input.stayCategory)) throw new HttpError(400, 'Choose a stay category.')
+  if (input.category === 'restaurant' && !foodCategories.some(category => category.id === input.foodCategory)) throw new HttpError(400, 'Choose a food category.')
+  if (input.serviceType !== undefined && !['ride', 'sea', 'searoute', 'other'].includes(input.serviceType)) throw new HttpError(400, 'Choose a service type.')
+  if (input.category === 'other' && input.serviceType === 'ride' && !rideCategories.some(type => type.id === input.rideCategory)) throw new HttpError(400, 'Choose a ride category.')
+  if (input.category === 'other' && input.serviceType === 'sea' && !seaCategories.some(type => type.id === input.seaCategory)) throw new HttpError(400, 'Choose a sea experience category.')
+  if (input.category === 'other' && input.serviceType === 'searoute' && !seaRouteCategories.some(type => type.id === input.seaRouteCategory)) throw new HttpError(400, 'Choose a SeaRoute category.')
   return {
+    ...(input.category === 'other' ? { serviceType: input.serviceType || 'other', rideCategory: input.serviceType === 'ride' ? input.rideCategory : null, seaCategory: input.serviceType === 'sea' ? input.seaCategory : null, seaRouteCategory: input.serviceType === 'searoute' ? input.seaRouteCategory : null } : {}),
+    ...mapLocationFields(input),
+    ...(input.category === 'restaurant' ? { foodCategory: input.foodCategory } : {}),
+    ...(input.category === 'hotel' ? { stayCategory: input.stayCategory } : {}),
     category: input.category, name: textField(input.name, 'business name', 120),
     location: input.location ? textField(input.location, 'location', 200) : '',
     contact: input.contact ? textField(input.contact, 'contact', 150) : '',

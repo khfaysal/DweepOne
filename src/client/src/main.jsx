@@ -1,3 +1,18 @@
+import { SeaRouteContent, SeaRouteArt } from './SeaRoutePage'
+import { seaRouteCategories } from '../../shared/searoute-categories'
+import seaRouteBanner from './assets/searoute-banner.jpg'
+import { SeaContent, SeaArt } from './SeaPage'
+import { seaCategories } from '../../shared/sea-categories'
+import seaBanner from './assets/sea-banner.jpg'
+import { RideContent, RideArt } from './RidePage'
+import { rideCategories } from '../../shared/ride-categories'
+import rideBanner from './assets/ride-banner.jpg'
+import { FoodContent, FoodArt } from './FoodPage'
+import { foodCategories } from '../../shared/food-categories'
+import foodBanner from './assets/food-banner.webp'
+import stayBanner from './assets/stay-banner.jpeg'
+import { StayContent, StayArt } from './StayPage'
+import { stayCategories } from '../../shared/stay-categories'
 import { accountLink } from '../../shared/links'
 import { Icon, Mark } from '../../shared/Brand'
 import { lazy, StrictMode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
@@ -28,48 +43,25 @@ const categories = [
     id: 'ride', number: '01', eyebrow: 'GET AROUND', title: 'Island rides', icon: 'ride',
     description: 'Choose a simple way to move around the island. Availability and road suitability are confirmed by the owner.',
     accent: '#e8a84a',
-    items: [
-      { title: 'Cycle rental', subtitle: 'Quiet, flexible island travel', meta: 'Hourly · half-day · full-day', status: 'Common service', icon: 'cycle' },
-      { title: 'Motorbike ride', subtitle: 'Owner-operated or rental request', meta: 'Licence and operator check required', status: 'Verify locally', icon: 'bike' },
-      { title: 'Scooty ride', subtitle: 'Easy short-distance travel', meta: 'Availability varies by operator', status: 'Verify locally', icon: 'scooty' },
-      { title: 'Rickshaw van', subtitle: 'The familiar local island ride', meta: 'Passenger and luggage trips', status: 'Common service', icon: 'van' },
-      { title: 'Easy-bike', subtitle: 'Battery-assisted local transport', meta: 'Route and access may be limited', status: 'Ask operator', icon: 'easy' },
-    ],
+    items: rideCategories,
   },
   {
     id: 'stay', number: '02', eyebrow: 'REST BY THE SEA', title: 'Stay', icon: 'stay',
-    description: 'Bring hotels, resorts and small local stays into one availability catalogue with clear policies and verified ownership.',
+    description: 'Find your place by the sea. Explore island stays, discover their views, and plan your visit with the people who host you.',
     accent: '#60a98f',
-    items: [
-      { title: 'Hotels & resorts', subtitle: 'Rooms with property facilities', meta: 'Standard · deluxe · family rooms', status: 'Seasonal stay', icon: 'hotel', image: 'https://api.resortian.com/images/blogs/1779609864112-c8c94772b0eec70b.webp' },
-      { title: 'Motels & guesthouses', subtitle: 'Practical value accommodation', meta: 'Private and shared facilities', status: 'Seasonal stay', icon: 'guest', image: 'https://www.tripsilo.com/uploads/images/hotels/slider/497765_2020-12-03.jpg' },
-      { title: 'Eco-cottages', subtitle: 'Small-scale island stays', meta: 'South beach and village areas', status: 'Verify owner', icon: 'cottage', image: 'https://www.bdbooking.com/upload/property/hotel/02272021235345395603b3df9508a2.jpg' },
-      { title: 'Group stays', subtitle: 'Rooms for families and tour groups', meta: 'Capacity checked per property', status: 'On request', icon: 'group', image: 'https://www.snstwinbeach.com/admin/public/settingImage/67111f143f89b.jpeg' },
-    ],
+    items: stayCategories,
   },
   {
-    id: 'eat', number: '03', eyebrow: 'TASTE THE ISLAND', title: 'Food & dining', icon: 'food',
-    description: 'Discover open kitchens, compare menus and request meals without losing the character of local island businesses.',
+    id: 'eat', number: '03', eyebrow: 'TASTE THE ISLAND', title: 'Food & Drinks', icon: 'food',
+    description: 'Explore island flavours, discover local food spots, and see what vendors are serving before you visit.',
     accent: '#dc7358',
-    items: [
-      { title: 'Restaurants', subtitle: 'Local meals and familiar favourites', meta: 'Breakfast · lunch · dinner', status: 'Open hours vary', icon: 'restaurant' },
-      { title: 'Fresh seafood', subtitle: 'Market catch prepared locally', meta: 'Price and catch confirmed daily', status: 'Daily catch', icon: 'fish' },
-      { title: 'Cafés & tea', subtitle: 'Tea, snacks and relaxed stops', meta: 'Near jetty and village areas', status: 'Walk-in', icon: 'cafe' },
-      { title: 'Coconut & fruit', subtitle: 'Simple island refreshments', meta: 'Local stalls and small vendors', status: 'Walk-in', icon: 'coconut' },
-      { title: 'Meal plans', subtitle: 'Pre-arranged meals for a stay', meta: 'Hotel and group packages', status: 'Pre-order', icon: 'meal' },
-    ],
+    items: foodCategories,
   },
   {
     id: 'water', number: '04', eyebrow: 'INTO THE BLUE', title: 'Sea experiences', icon: 'water',
-    description: 'Water activities are routed only to verified operators and remain subject to weather, equipment and on-site safety review.',
+    description: 'Discover snorkeling, diving and boat experiences shared by island operators. Availability is confirmed by the operator and depends on weather and sea conditions.',
     accent: '#4aaab3',
-    items: [
-      { title: 'Guided snorkeling', subtitle: 'Shore or boat-based reef viewing', meta: 'Briefing and guide included', status: 'Verified operator', icon: 'snorkel' },
-      { title: 'Discover scuba', subtitle: 'A supervised first dive experience', meta: 'Not a diving certification', status: 'Review required', icon: 'scuba' },
-      { title: 'Certified scuba', subtitle: 'Dives for eligible certified guests', meta: 'Certification and conditions checked', status: 'Review required', icon: 'dive' },
-      { title: 'Island hopping', subtitle: 'Guided trips to nearby shores', meta: 'Boat, guide and route confirmation', status: 'Weather dependent', icon: 'island' },
-      { title: 'Chera Dwip boat', subtitle: 'Local boat or speedboat excursion', meta: 'Tide and access restrictions apply', status: 'Seasonal route', icon: 'boat' },
-    ],
+    items: seaCategories,
   },
   {
     id: 'explore', number: '05', eyebrow: 'MAKE A MEMORY', title: 'Explore & enjoy', icon: 'explore',
@@ -84,15 +76,10 @@ const categories = [
     ],
   },
   {
-    id: 'transfer', number: '06', eyebrow: 'ARRIVE INFORMED', title: 'Travel & transfer', icon: 'transfer',
-    description: 'A clear route from the mainland to the island, with freshness labels for schedules and authorization notices.',
+    id: 'transfer', number: '06', eyebrow: 'ARRIVE INFORMED', title: 'SeaRoute', icon: 'transfer',
+    description: 'Discover passenger ships, ticket assistance and jetty transfers. Confirm sailing schedules and availability directly with your provider.',
     accent: '#758dc0',
-    items: [
-      { title: 'Authorized ship', subtitle: 'Mainland-to-island passenger travel', meta: 'Government clearance required', status: 'Seasonal service', icon: 'ship' },
-      { title: 'Ticket assistance', subtitle: 'Compare approved operator options', meta: 'Identity and date required', status: 'Source checked', icon: 'ticket' },
-      { title: 'Jetty transfer', subtitle: 'Arrival pickup and luggage support', meta: 'Property or local operator', status: 'Pre-arrange', icon: 'luggage' },
-      { title: 'Travel notices', subtitle: 'Sailing, weather and access updates', meta: 'Source and timestamp always shown', status: 'Freshness checked', icon: 'notice' },
-    ],
+    items: seaRouteCategories,
   },
   {
     id: 'essential', number: '07', eyebrow: 'HERE WHEN NEEDED', title: 'Island essentials', icon: 'essential',
@@ -147,6 +134,9 @@ function PassengerShip() {
 
 function WelcomeVoyage({ stage, onArrived, onEnter }) {
   const vesselRef = useRef(null)
+  const departingRef = useRef(false)
+  const touchStartRef = useRef(null)
+  const wheelRef = useRef({ distance: 0, time: 0 })
 
   useEffect(() => {
     if (stage !== 'departing' || !vesselRef.current) return undefined
@@ -164,6 +154,8 @@ function WelcomeVoyage({ stage, onArrived, onEnter }) {
   }, [stage])
 
   const departWithoutReversing = () => {
+    if (departingRef.current || stage === 'departing') return
+    departingRef.current = true
     const vessel = vesselRef.current
     if (vessel) {
       const currentTransform = window.getComputedStyle(vessel).transform
@@ -174,13 +166,38 @@ function WelcomeVoyage({ stage, onArrived, onEnter }) {
     onEnter()
   }
 
-  return <section className={`welcome-voyage ${stage}`} aria-label="Welcome voyage">
+  const handleWheel = (event) => {
+    if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+    const now = performance.now()
+    const previous = wheelRef.current
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1)
+    const distance = Math.max(0, (now - previous.time < 250 ? previous.distance : 0) + delta)
+    wheelRef.current = { distance, time: now }
+    if (distance >= 24) departWithoutReversing()
+  }
+  const handleTouchMove = (event) => {
+    const start = touchStartRef.current
+    if (!start || event.touches.length !== 1) {
+      touchStartRef.current = null
+      return
+    }
+    const touch = event.touches[0]
+    const distance = start.y - touch.clientY
+    if (distance >= 40 && distance > Math.abs(start.x - touch.clientX)) departWithoutReversing()
+  }
+
+  return <section className={`welcome-voyage ${stage}`} aria-label="Welcome voyage"
+    onWheel={handleWheel}
+    onTouchStart={event => { touchStartRef.current = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null }}
+    onTouchMove={handleTouchMove}
+    onTouchEnd={() => { touchStartRef.current = null }}
+    onTouchCancel={() => { touchStartRef.current = null }}>
     <div className="welcome-sky"><div className="welcome-sun" /><div className="cloud cloud-one" /><div className="cloud cloud-two" /></div>
     <div className="welcome-name" aria-hidden="true"><span>WELCOME TO</span><strong>DWEEP ONE</strong></div>
     <div className="distant-island" aria-hidden="true"><i /><i /><i /><span /></div>
     <div ref={vesselRef} className="arrival-vessel" onAnimationEnd={(event) => { if (stage === 'arriving' && ['ship-arrival', 'real-ship-arrival', 'direct-ship-arrival'].includes(event.animationName)) onArrived() }}><div className="ship-bob"><PassengerShip /><span className="ship-wake wake-one" /><span className="ship-wake wake-two" /></div></div>
     <div className="welcome-water" aria-hidden="true"><i /><i /><i /><i /></div>
-    <div className="welcome-copy"><p><span /> YOUR JOURNEY STARTS HERE</p><h1>Everything you need,<br /><em>waiting on the island.</em></h1><button className={stage === 'arriving' ? 'discover-waiting' : ''} type="button" onClick={departWithoutReversing}><span>DISCOVER</span><i>→</i></button><small>{stage === 'arriving' ? 'Discover now or watch your ship arrive' : 'Welcome ashore · Saint Martin’s Island'}</small></div>
+    <div className="welcome-copy"><p><span /> YOUR JOURNEY STARTS HERE</p><h1>Everything you need,<br /><em>waiting on the island.</em></h1><button className={stage === 'arriving' ? 'discover-waiting' : ''} type="button" onClick={departWithoutReversing}><span>DISCOVER</span><i>→</i></button><small>Scroll down or tap Discover to explore the island</small></div>
     <div className="welcome-corner"><span>20.6275° N · 92.3226° E</span><b>Bay of Bengal</b></div>
   </section>
 }
@@ -284,11 +301,13 @@ function ServicePage({ categoryId, onBack, onCategory }) {
   const active = categories.find((category) => category.id === categoryId) || categories[0]
   return <section className="service-page" style={{ '--category-accent': active.accent }}>
     <header className="service-page-header"><Mark /><button type="button" onClick={onBack}>← Back to island</button><span>DWEEP ONE · SERVICES</span></header>
-    <div className="service-page-hero"><div className="service-breadcrumb">ISLAND SERVICES / {serviceNames[active.id].toUpperCase()}</div><div className="service-page-title"><div><p>{active.eyebrow}</p><h1>{serviceNames[active.id]}</h1><span>{active.description}</span></div><div className="service-page-art"><Icon name={active.icon} size={112} /></div></div></div>
+    <div className={`service-page-hero ${['stay', 'eat', 'ride', 'water', 'transfer'].includes(active.id) ? 'stay-hero' : ''} ${active.id === 'eat' ? 'food-hero' : active.id === 'ride' ? 'ride-hero' : active.id === 'water' ? 'sea-hero' : active.id === 'transfer' ? 'searoute-hero' : ''}`}>{['stay', 'eat', 'ride', 'water', 'transfer'].includes(active.id) && <img className="stay-hero-photo" src={active.id === 'transfer' ? seaRouteBanner : active.id === 'water' ? seaBanner : active.id === 'ride' ? rideBanner : active.id === 'eat' ? foodBanner : stayBanner} alt="" />}<div className="service-breadcrumb">ISLAND SERVICES / {serviceNames[active.id].toUpperCase()}</div><div className="service-page-title"><div><p>{active.eyebrow}</p><h1>{serviceNames[active.id]}</h1><span>{active.description}</span></div>{active.id === 'stay' ? <StayArt /> : active.id === 'eat' ? <FoodArt /> : active.id === 'ride' ? <RideArt /> : active.id === 'water' ? <SeaArt /> : active.id === 'transfer' ? <SeaRouteArt /> : <div className="service-page-art"><Icon name={active.icon} size={112} /></div>}</div></div>
     <nav className="service-page-tabs" aria-label="Service pages">{primaryServiceIds.map((id) => { const category = categories.find((item) => item.id === id); return <button type="button" className={id === active.id ? 'active' : ''} key={id} onClick={() => onCategory(id)}><Icon name={category.icon} size={18} /><span>{serviceNames[id]}</span></button> })}</nav>
+    {active.id === 'stay' ? <StayContent /> : active.id === 'eat' ? <FoodContent /> : active.id === 'ride' ? <RideContent /> : active.id === 'water' ? <SeaContent /> : active.id === 'transfer' ? <SeaRouteContent /> : <>
     <main className="service-options"><div className="service-options-heading"><div><p className="dash-kicker">AVAILABLE OPTIONS</p><h2>Choose what fits<br /><em>your island plan.</em></h2></div><p>These are presentation-stage service options. Live prices, owner availability and requests will be connected in the next functional phase.</p></div><div className="option-grid">{active.items.map((item, index) => <article className={`option-card ${item.image ? 'has-image' : ''}`} key={item.title}>{item.image && <img className="option-card-image" src={item.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(event) => event.currentTarget.classList.add('load-failed')} />}<div className="option-icon"><Icon name={item.icon} size={29} /></div><div className="option-index">{String(index + 1).padStart(2, '0')}</div><h4>{item.title}</h4><p>{item.subtitle}</p><div className="option-foot"><span>{item.meta}</span><small>{item.status}</small></div><button type="button"><span>View service details</span> ↗</button></article>)}</div></main>
     <ProviderDirectory categoryId={active.id} />
     <section className="service-handoff"><div><p className="dash-kicker">HOW THIS SERVICE WORKS</p><h2>Simple for visitors.<br />Focused for owners.</h2></div><ol><li><b>01</b><span><strong>Browse</strong><small>Compare the right options</small></span></li><li><b>02</b><span><strong>Request</strong><small>Share dates and needs</small></span></li><li><b>03</b><span><strong>Review</strong><small>Owner checks availability</small></span></li><li><b>04</b><span><strong>Confirm</strong><small>Receive the final details</small></span></li></ol></section>
+    </>}
     <footer className="service-page-footer"><Mark /><button type="button" onClick={onBack}>Return to island banner ↑</button></footer>
   </section>
 }
