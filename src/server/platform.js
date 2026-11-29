@@ -1,3 +1,4 @@
+import { stayCategories } from '../shared/stay-categories.js'
 import { ObjectId } from 'mongodb'
 import { collection, transaction } from './database.js'
 import { HttpError, textField } from './http.js'
@@ -13,7 +14,9 @@ export function id(value) {
 }
 export function application(input) {
   if (!['hotel', 'restaurant', 'other'].includes(input.category)) throw new HttpError(400, 'Choose a business category.')
+  if (input.category === 'hotel' && !stayCategories.some(category => category.id === input.stayCategory)) throw new HttpError(400, 'Choose a stay category.')
   return {
+    ...(input.category === 'hotel' ? { stayCategory: input.stayCategory } : {}),
     category: input.category, name: textField(input.name, 'business name', 120),
     location: input.location ? textField(input.location, 'location', 200) : '',
     contact: input.contact ? textField(input.contact, 'contact', 150) : '',

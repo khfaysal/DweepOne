@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { profileInput, profileApplication } from '../src/server/vendor-profile.js'
 import { profileComplete } from '../src/shared/vendor-profile.js'
 
-const complete = { name: 'Island Inn', ownerName: 'Owner', category: 'hotel', contact: '01700000000', email: 'inn@example.org', location: 'Jetty Road', description: 'Rooms and boat tours' }
+const complete = { name: 'Island Inn', ownerName: 'Owner', category: 'hotel', stayCategory: 'hotel-resort', contact: '01700000000', email: 'inn@example.org', location: 'Jetty Road', description: 'Rooms and boat tours' }
 
 test('profiles support drafts, validate details and discard privileged fields', () => {
   assert.equal(profileComplete(profileInput({})), false)

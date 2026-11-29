@@ -88,7 +88,7 @@ test('accounts, roles, independent applications, session revocation and expiry a
   assert.equal((await call(auth, { cookie: vendor })).body.user.role, 'vendor')
   const token = vendor.split('=')[1]
   assert.equal(await db.collection('sessions').countDocuments({ _id: token }), 0)
-  const business = { name: 'Island Inn', location: 'Jetty', category: 'hotel', contact: 'inn@example.org',
+  const business = { name: 'Island Inn', location: 'Jetty', category: 'hotel', stayCategory: 'hotel-resort', contact: 'inn@example.org',
     description: 'Guest rooms', ownerId: 'client-selected-owner', status: 'approved' }
   const first = await post(businesses, business, vendor)
   assert.equal(first.code, 201)

@@ -5,8 +5,8 @@ import { application, inventoryFields, ruleFor, reservationFields } from '../src
 const room = { kind: 'room', name: 'Sea view', price: 1000, weekendPrice: 1500, capacity: 3, available: true }
 
 test('applications need only category, name and bio; inventory cannot enter the application', () => {
-  const result = application({ category: 'hotel', name: 'Island Inn', description: 'A quiet stay.', price: 100, status: 'approved' })
-  assert.deepEqual(result, { category: 'hotel', name: 'Island Inn', description: 'A quiet stay.', location: '', contact: '' })
+  const result = application({ category: 'hotel', stayCategory: 'hotel-resort', name: 'Island Inn', description: 'A quiet stay.', price: 100, status: 'approved' })
+  assert.deepEqual(result, { category: 'hotel', stayCategory: 'hotel-resort', name: 'Island Inn', description: 'A quiet stay.', location: '', contact: '' })
   assert.throws(() => application({ category: 'restaurant', name: 'Cafe' }), /bio/)
 })
 
@@ -39,4 +39,11 @@ test('menu items validate meal periods, prices and category', () => {
   assert.throws(() => inventoryFields({ ...menu, price: -1 }, 'restaurant'), /price/)
   assert.throws(() => inventoryFields(menu, 'hotel'), /inventory type/)
   assert.equal(inventoryFields({ ...menu, mealPeriods: undefined }, 'restaurant').mealPeriods.length, 4)
+})
+
+ test('stay applications require a supported category and other services do not inherit one', () => {
+  const input = { category: 'hotel', name: 'Island Inn', description: 'Rooms by the sea' }
+  for (const stayCategory of [undefined, '', 'group-stay']) assert.throws(() => application({ ...input, stayCategory }), /stay category/)
+  for (const stayCategory of ['hotel-resort', 'motel-guesthouse', 'eco-cottage']) assert.equal(application({ ...input, stayCategory }).stayCategory, stayCategory)
+  assert.equal(application({ ...input, category: 'restaurant', stayCategory: 'eco-cottage' }).stayCategory, undefined)
 })

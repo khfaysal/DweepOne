@@ -124,3 +124,101 @@ body:not(.welcome-locked) .emergency-trigger {
 .globe-entry{text-decoration:none}
 @media(max-width:720px){.globe-entry{top:88px;right:1rem;width:68px}.globe-visual{width:68px;height:68px}.globe-core{width:56px;height:56px}.globe-orbit{inset:5px}.globe-marker{width:5px;height:5px}.globe-entry-copy{display:none}}
 @media(prefers-reduced-motion:reduce){.globe-orbit,.globe-grid,.globe-marker{animation:none}.globe-visual{transition:none}}
+
+/* Stay: vendor-owned accommodation collection. */
+.stay-hero{position:relative;isolation:isolate}.stay-hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 72%;opacity:.23;z-index:-2}.stay-hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,46,47,.85),rgba(8,46,47,.18));z-index:-1}.stay-hero .service-breadcrumb{color:#c7dad5}.stay-hero .service-page-title>div:first-child>span{font-size:1rem;color:#e1ece8;max-width:610px}.stay-hero .service-page-title p{color:#b9dfc9;font-size:.875rem}.stay-art{position:relative;flex:0 0 260px;height:220px;color:#d4eadb}.stay-art>span{position:absolute;display:grid;place-items:center}.stay-art-main{left:62px;top:47px;width:132px;height:132px;border:1px solid #b9dfc966;border-radius:50%;background:#103f3f55}.stay-art-sun{top:0;right:5px}.stay-art-cottage{bottom:2px;right:0}.stay-art-palm{left:0;top:20px}.stay-art-waves{left:24px;bottom:0}.stay-content{max-width:1270px;margin:auto;padding:64px 24px 80px}.stay-intro{margin-bottom:48px}.stay-intro h2,.stay-collection h2,.stay-guide>h2{font:400 clamp(2rem,3.4vw,3.2rem)/1.1 Georgia,serif;letter-spacing:-.025em;margin:12px 0}.stay-content p{font-size:1rem;line-height:1.7;color:#5c7470}.stay-content .dash-kicker{font-size:.875rem;color:#427267;letter-spacing:.12em}.stay-category{padding:0 0 40px;margin-bottom:36px;border-bottom:1px solid #153c3b20}.stay-category>header{display:flex;align-items:center;gap:18px;margin-bottom:22px}.stay-category-icon{display:grid;place-items:center;width:60px;height:60px;border-radius:18px;background:#e0eae0;color:#386957;flex-shrink:0}.stay-category h2{font:400 clamp(1.6rem,2.5vw,2.2rem) Georgia,serif;margin:0}.stay-category header p{margin:6px 0 0}.stay-count{margin-left:auto;white-space:nowrap;font-size:.875rem;color:#637770}.stay-empty{display:flex;align-items:center;gap:22px;min-height:155px;padding:28px 32px;border:1px dashed #b9ccc3;border-radius:16px;background:#fcfcf8}.stay-empty>svg{color:#6d9383;flex-shrink:0}.stay-empty h3{font-size:1.05rem;font-weight:500;margin:0 0 6px}.stay-empty p{margin:0;max-width:680px}.stay-collection{padding:36px;background:#e5ede6;border-radius:24px;margin:8px 0 60px}.stay-collection-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:26px}.stay-collection-heading p{max-width:720px}.stay-collection-heading>svg{flex-shrink:0;color:#628677}.stay-guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:32px}.stay-guide-grid article{border-top:1px solid #a9beb1;padding-top:24px}.stay-guide-grid svg{color:#54816d}.stay-guide h3{font-size:1.1rem;margin:18px 0 8px}.stay-guide p{margin-top:0}.stay-property-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.stay-property{background:#fff;border:1px solid #dbe5dd;border-radius:16px;overflow:hidden}.stay-cover{width:100%;height:220px;object-fit:cover}.stay-no-photo{display:grid;place-content:center;justify-items:center;gap:12px;background:#dce8df;color:#547363}.stay-property-body{padding:22px}.stay-property h3{font:400 1.5rem Georgia,serif;margin:12px 0}.stay-property summary{cursor:pointer;font-size:1rem;color:#236651;padding:12px 0}.stay-property-note{font-size:.875rem!important}.stay-photo-gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stay-photo-gallery img{width:100%;height:110px;object-fit:cover;border-radius:6px}.stay-load-error{margin-bottom:24px;padding:16px;border:1px solid #b8c9bf;border-radius:8px}.stay-load-error button{padding:8px 16px;cursor:pointer;color:#fff;background:#245c4d;border:0;border-radius:6px;font:inherit}.stay-content button:focus-visible,.stay-content summary:focus-visible,.stay-content a:focus-visible{outline:3px solid #438d70;outline-offset:4px}
+@media(max-width:900px){.stay-property-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stay-art{flex-basis:200px;transform:scale(.85)}.stay-guide-grid{gap:20px}}
+@media(max-width:620px){.stay-hero .service-page-title{gap:16px;align-items:center}.stay-art{flex-basis:88px;height:180px;transform:none;opacity:.7}.stay-art-main{left:0;top:45px;width:80px;height:80px}.stay-art-main svg{width:54px}.stay-art-sun{right:0}.stay-art-palm{left:-12px;top:135px}.stay-art-cottage,.stay-art-waves{display:none}.stay-content{padding:40px 20px}.stay-category>header{gap:12px;flex-wrap:wrap}.stay-category-icon{width:46px;height:46px;border-radius:12px}.stay-category header>div{flex:1}.stay-count{margin-left:58px}.stay-empty{padding:24px 20px;align-items:flex-start;gap:14px}.stay-collection{padding:24px 18px}.stay-collection-heading>svg{display:none}.stay-guide-grid,.stay-property-grid{grid-template-columns:1fr}}
+
+/* A translucent, symbolic path from discovery to check-in. */
+.stay-guide {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(18px, 2vw, 26px);
+  border: 1px solid #ffffffb3;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 8% 90%, #86c9bb99, transparent 52%), radial-gradient(ellipse at 88% 15%, #f3dda8aa, transparent 46%), linear-gradient(135deg, #dceee7, #c7e1df 55%, #e3ece0);
+  box-shadow: inset 0 1px 0 #fff, 0 18px 48px #174b3c0c;
+}
+.stay-guide > h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); margin: 6px 0; }
+.stay-guide > .dash-kicker { margin-bottom: 6px; }
+.stay-guide::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 650px;
+  height: 300px;
+  left: 16%;
+  top: 40%;
+  border: 30px solid #ffffff45;
+  border-radius: 50%;
+  transform: rotate(-24deg);
+  filter: blur(6px);
+  pointer-events: none;
+}
+.stay-guide-grid { list-style: none; padding: 0; margin: 16px 0 12px; gap: 16px; }
+.stay-guide-card {
+  position: relative;
+  text-align: center;
+  padding: 16px;
+  border: 1px solid #ffffffc9;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #ffffffad, #ffffff42 48%, #ffffff70);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 2px 1px #ffffffe6, inset 0 -1px 1px #ffffff80, 0 12px 28px #235a4a12;
+}
+.stay-guide-card:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  top: 44px;
+  right: -17px;
+  border-top: 2px dotted #52887980;
+}
+.stay-guide-symbol {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border: 1px solid #ffffffeb;
+  border-radius: 36% 44% 38% 46%;
+  background: linear-gradient(145deg, #ffffffdd, #ffffff25 55%, #97cabb66);
+  box-shadow: inset 2px 3px 5px #fff, inset -2px -3px 8px #4177691a, 0 12px 22px #386b5a16;
+}
+.stay-guide-symbol > svg { color: #276557; width: 32px; height: 32px; }
+.stay-guide-symbol > span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: -6px;
+  bottom: -3px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #eef8f0e6;
+  box-shadow: 0 4px 12px #245b4a1a;
+}
+.stay-guide-symbol > span svg { color: #326d5b; width: 16px; height: 16px; }
+.stay-guide-card h3 { font: 400 1.25rem Georgia, serif; margin: 0 0 6px; }
+.stay-guide-card p { color: #385e55; margin: 0; line-height: 1.45; }
+.stay-guide .stay-guide-note { display: flex; align-items: flex-start; gap: 10px; color: #365d53; font-size: .875rem; margin: 0; }
+.stay-guide-note svg { flex-shrink: 0; margin-top: 3px; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .stay-guide-card { background: #edf5ef; }
+}
+@media (max-width: 900px) and (min-width: 621px) {
+  .stay-guide { padding: 18px; }
+  .stay-guide-grid { gap: 16px; }
+  .stay-guide-card { padding: 16px 12px; }
+  .stay-guide-card:not(:last-child)::after { width: 16px; right: -17px; }
+}
+@media (max-width: 620px) {
+  .stay-guide { padding: 18px; border-radius: 20px; }
+  .stay-guide-grid { gap: 12px; }
+  .stay-guide-card:not(:last-child)::after { width: 0; height: 12px; top: auto; bottom: -13px; right: 50%; border-top: 0; border-left: 2px dotted #52887980; }
+}

@@ -1,3 +1,4 @@
+import { stayCategories } from '../shared/stay-categories'
 import { selectedPhotos, uploadPhotos } from './service-photos'
 import { Profile } from './Profile'
 import { profileComplete } from '../shared/vendor-profile'
@@ -19,6 +20,7 @@ export function VendorPanel({ route }) {
 function Application({ business, profile, done }) {
   const created = useRef(null)
   const defaults = business || profile || {}
+  const [category, setCategory] = useState(defaults.category || 'hotel')
   const resubmit = business && ['changes_requested', 'rejected'].includes(business.status)
   return <ActionForm label={business ? (resubmit ? 'Submit changes for review' : 'Save business changes') : 'Submit application'} reset={!business} submit={async (values, form) => {
     const files = !business ? selectedPhotos(form) : []
@@ -32,8 +34,11 @@ function Application({ business, profile, done }) {
   }}>
     {!business && <Field label="Service photos (1–10, up to 3 MiB each)" type="file" name="photos" multiple accept="image/png,image/jpeg,image/webp"/>}
     <Field label="Business name" name="name" defaultValue={defaults.name} maxLength="120" />
-    <Field label="Category"><select name="category" defaultValue={defaults.category || 'hotel'}>
-      <option value="hotel">Hotel</option><option value="restaurant">Restaurant</option><option value="other">Other tourism service</option></select></Field>
+    <Field label="Category"><select name="category" value={category} onChange={event => setCategory(event.target.value)}>
+      <option value="hotel">Stay / accommodation</option><option value="restaurant">Restaurant</option><option value="other">Other tourism service</option></select></Field>
+    {category === 'hotel' && <Field label="Stay category"><select name="stayCategory" required defaultValue={defaults.stayCategory || ''}>
+      <option value="" disabled>Choose the type of property</option>{stayCategories.map(type => <option key={type.id} value={type.id}>{type.title}</option>)}
+    </select></Field>}
     <>
       <Field label="Location (optional)" name="location" required={false} defaultValue={defaults.location} maxLength="200" />
       <Field label="Business contact (optional)" name="contact" required={false} defaultValue={defaults.contact} maxLength="150" />

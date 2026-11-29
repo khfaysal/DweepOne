@@ -1,3 +1,4 @@
+import { stayCategories } from '../../shared/stay-categories.js'
 import { vendorProfile, profileApplication } from '../vendor-profile.js'
 import { ObjectId } from 'mongodb'
 import { requireRole } from '../auth.js'
@@ -6,6 +7,11 @@ import { endpoint, HttpError } from '../http.js'
 import { application, businesses, id, ownedBusiness, inventory, bookings } from '../platform.js'
 
 export default endpoint(['GET', 'POST'], async (req, res) => {
+  if (req.method === 'GET' && req.query.view === 'stays') {
+    const rows = await (await businesses()).find({ category: 'hotel', status: 'approved', stayCategory: { $in: stayCategories.map(type => type.id) } },
+      { projection: { name: 1, description: 1, location: 1, stayCategory: 1, photo: 1, photos: 1 } }).sort({ name: 1 }).toArray()
+    return res.status(200).json({ businesses: rows })
+  }
   const user = await requireRole(req, 'vendor')
   const ownerId = new ObjectId(user.id)
   const table = await businesses()

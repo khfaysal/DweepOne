@@ -40,7 +40,7 @@ test('two dashboards share review, operations, permissions and reservation histo
     return login(email)
   }
   const owner = await account('owner', 'super_admin'), host = await account('host', 'vendor'), other = await account('other', 'vendor')
-  const form = { name: 'Island Inn', description: 'Rooms', category: 'hotel', location: 'Jetty', contact: 'Hotel phone' }
+  const form = { name: 'Island Inn', description: 'Rooms', category: 'hotel', stayCategory: 'hotel-resort', location: 'Jetty', contact: 'Hotel phone' }
   const hotel = (await post(applications, form, host)).body.business._id
   const cafe = (await post(applications, { ...form, category: 'restaurant', name: 'Coral Café' }, host)).body.business._id
   const details = (businessId, cookie = host) => call(vendor, { cookie, query: { businessId } })
@@ -64,6 +64,11 @@ test('two dashboards share review, operations, permissions and reservation histo
     assert.ok(provider.services.every(service => service.ownerId === provider._id))
     assert.equal((await call(admin, { cookie: host, query: { view: 'providers' } })).code, 403)
   })
+  await t.test('public stays exclude unapproved properties', async () => {
+    const result = await call(applications, { query: { view: 'stays' } })
+    assert.equal(result.code, 200)
+    assert.deepEqual(result.body.businesses, [])
+  })
   await t.test('minimal applications stay pending and cannot add menu items', async () => {
     const response = await post(applications, { name: 'Small Cafe', category: 'restaurant', description: 'Fresh island breakfasts.' }, host)
     assert.equal(response.code, 201)
@@ -86,6 +91,15 @@ test('two dashboards share review, operations, permissions and reservation histo
     room = (await details(hotel)).body.items[0]._id
     assert.equal((await edit('date', { itemId: room, date: secondNight, price: 1700, capacity: 1, available: true })).code, 200)
     assert.equal((await edit('photo', { data: 'invalid' })).code, 400)
+  })
+  await t.test('public stays include approved properties without private owner fields', async () => {
+    const result = await call(applications, { query: { view: 'stays' } })
+    assert.equal(result.code, 200)
+    assert.equal(result.body.businesses.length, 1)
+    const property = result.body.businesses[0]
+    assert.equal(property._id, hotel)
+    assert.equal(property.stayCategory, 'hotel-resort')
+    for (const key of Object.keys(property)) assert.ok(['_id', 'name', 'description', 'location', 'stayCategory', 'photo', 'photos'].includes(key))
   })
   await t.test('last room, replayed request, cancellation and suspension', async () => {
     const visit = { itemId: room, date:arrival, end:departure, quantity:1, guest:'Guest', contact:'Phone' }
@@ -165,7 +179,7 @@ test('two dashboards share review, operations, permissions and reservation histo
     assert.equal((await change('edit', { description: 'Updated bio' })).code, 200)
     assert.equal((await current()).status, 'approved')
     assert.equal((await post(applications, { ...snapshot, id: businessId, revision: snapshot.revision, action: 'delete' }, host)).code, 409)
-    assert.equal((await change('edit', { category: 'hotel' })).code, 409)
+    assert.equal((await change('edit', { category: 'hotel', stayCategory: 'hotel-resort' })).code, 409)
     assert.equal((await edit('deleteItem', { itemId }, businessId, other)).code, 409)
     assert.equal((await review(businessId, 'correct')).code, 200)
     assert.equal((await edit('item', { ...fields, itemId, price: 250 }, businessId)).code, 200)
