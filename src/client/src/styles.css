@@ -222,3 +222,23 @@ body:not(.welcome-locked) .emergency-trigger {
   .stay-guide-grid { gap: 12px; }
   .stay-guide-card:not(:last-child)::after { width: 0; height: 12px; top: auto; bottom: -13px; right: 50%; border-top: 0; border-left: 2px dotted #52887980; }
 }
+
+/* Food uses the same collection layout and compact glass guide as Stay. */
+.food-hero .stay-hero-photo { object-position: center 55%; opacity: .25; }
+.food-hero .service-page-title h1 { font-size: clamp(3rem, 6vw, 6rem); line-height: 1; }
+.food-hero .stay-art { color: #f5d5ac; }
+.food-hero .service-page-title p { color: #f5d5ac; }
+.food-content .stay-category-icon { background: #f0e3d5; color: #9a563c; }
+.food-content .stay-collection { background: #ece5d9; }
+.food-menu { margin: 20px 0; }
+.food-menu h4 { font-size: 1rem; margin-bottom: 12px; }
+.food-menu ul { list-style: none; padding: 0; }
+.food-menu li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid #dbe5dd; font-size: 1rem; }
+.food-menu strong { flex-shrink: 0; font-weight: 500; }
+
+.listing-location { padding: 16px; margin: 20px 0; background: #edf3ed; border: 1px solid #d1e1d5; border-radius: 12px; }
+.listing-location h4 { display: flex; align-items: center; gap: 8px; font-size: 1rem; margin: 0 0 12px; }
+.listing-location a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #245c4d; color: #fff; text-decoration: none; font-size: 1rem; }
+.listing-location a:hover { background: #174536; }
+.listing-location p { font-size: .875rem; margin: 12px 0 0; }
+.food-content .stay-collection { margin-bottom: 0; }

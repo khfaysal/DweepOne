@@ -1,3 +1,4 @@
+import { ListingLocation } from './ListingLocation'
 import { useEffect, useState } from 'react'
 import { Icon } from '../../shared/Brand'
 import { stayCategories } from '../../shared/stay-categories'
@@ -12,7 +13,7 @@ function PropertyCard({ property }) {
   return <article className="stay-property">
     {photos.length ? <img className="stay-cover" src={photos[0]} alt={`${property.name} — owner photo`} loading="lazy" /> : <div className="stay-cover stay-no-photo"><Icon name="hotel" size={36} /><span>Photos coming soon</span></div>}
     <div className="stay-property-body"><p className="dash-kicker">{stayCategories.find(type => type.id === property.stayCategory)?.title}</p><h3>{property.name}</h3>{property.location && <p>{property.location}</p>}
-      <details><summary>View property & services</summary><p>{property.description}</p>{photos.length > 0 && <div className="stay-photo-gallery">{photos.map((photo, index) => <a href={photo} key={photo} target="_blank" rel="noreferrer"><img src={photo} alt={`${property.name} — property view ${index + 1}`} loading="lazy" /></a>)}</div>}<p className="stay-property-note">Property details and photographs provided by the owner. Confirm dates, room availability and included services with the property before making plans.</p></details>
+      <details><summary>View property & services</summary><p>{property.description}</p><ListingLocation property={property} />{photos.length > 0 && <div className="stay-photo-gallery">{photos.map((photo, index) => <a href={photo} key={photo} target="_blank" rel="noreferrer"><img src={photo} alt={`${property.name} — property view ${index + 1}`} loading="lazy" /></a>)}</div>}<p className="stay-property-note">Property details and photographs provided by the owner. Confirm dates, room availability and included services with the property before making plans.</p></details>
     </div>
   </article>
 }

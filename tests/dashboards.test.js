@@ -42,7 +42,7 @@ test('two dashboards share review, operations, permissions and reservation histo
   const owner = await account('owner', 'super_admin'), host = await account('host', 'vendor'), other = await account('other', 'vendor')
   const form = { name: 'Island Inn', description: 'Rooms', category: 'hotel', stayCategory: 'hotel-resort', location: 'Jetty', contact: 'Hotel phone' }
   const hotel = (await post(applications, form, host)).body.business._id
-  const cafe = (await post(applications, { ...form, category: 'restaurant', name: 'Coral Café' }, host)).body.business._id
+  const cafe = (await post(applications, { ...form, category: 'restaurant', foodCategory: 'restaurant', name: 'Coral Café' }, host)).body.business._id
   const details = (businessId, cookie = host) => call(vendor, { cookie, query: { businessId } })
   const edit = (action, body, businessId = hotel, cookie = host) => post(vendor, { businessId, action, ...body }, cookie)
   const review = async (businessId, action, cookie = owner) => {
@@ -68,9 +68,12 @@ test('two dashboards share review, operations, permissions and reservation histo
     const result = await call(applications, { query: { view: 'stays' } })
     assert.equal(result.code, 200)
     assert.deepEqual(result.body.businesses, [])
+    const food = await call(applications, { query: { view: 'food' } })
+    assert.equal(food.code, 200)
+    assert.deepEqual(food.body.businesses, [])
   })
   await t.test('minimal applications stay pending and cannot add menu items', async () => {
-    const response = await post(applications, { name: 'Small Cafe', category: 'restaurant', description: 'Fresh island breakfasts.' }, host)
+    const response = await post(applications, { name: 'Small Cafe', category: 'restaurant', foodCategory: 'restaurant', description: 'Fresh island breakfasts.' }, host)
     assert.equal(response.code, 201)
     assert.equal(response.body.business.status, 'pending')
     const businessId = response.body.business._id
@@ -131,6 +134,25 @@ test('two dashboards share review, operations, permissions and reservation histo
     assert.equal(directory.code, 200)
     assert.equal(directory.body.records.length, 2)
     assert.ok(directory.body.records.every(row => row.businessName === 'Coral Café' && row.guest === 'Group' && row.kind === 'seating'))
+  })
+  await t.test('public food listings expose only approved vendors and available menu details', async () => {
+    const visible = await edit('item', { kind: 'menu', name: 'Fish plate', price: 350, available: true }, cafe)
+    const hidden = await edit('item', { kind: 'menu', name: 'Unavailable dish', price: 250, available: false }, cafe)
+    assert.equal(visible.code, 200)
+    assert.equal(hidden.code, 200)
+    const result = await call(applications, { query: { view: 'food' } })
+    assert.equal(result.code, 200)
+    assert.equal(result.body.businesses.length, 1)
+    const listing = result.body.businesses[0]
+    assert.equal(listing._id, cafe)
+    assert.equal(listing.foodCategory, 'restaurant')
+    for (const key of Object.keys(listing)) assert.ok(['_id', 'name', 'description', 'location', 'foodCategory', 'photo', 'photos', 'menu'].includes(key))
+    assert.deepEqual(listing.menu, [{ _id: visible.body.itemId, name: 'Fish plate', price: 350 }])
+    await edit('deleteItem', { itemId: visible.body.itemId }, cafe)
+    await edit('deleteItem', { itemId: hidden.body.itemId }, cafe)
+    assert.equal((await review(cafe, 'suspend')).code, 200)
+    assert.deepEqual((await call(applications, { query: { view: 'food' } })).body.businesses, [])
+    assert.equal((await review(cafe, 'reactivate')).code, 200)
   })
   await t.test('business and catalog photos are attached to their owner after upload', async t => {
     Object.assign(process.env, { CLOUDINARY_CLOUD_NAME: 'test', CLOUDINARY_API_KEY: 'test', CLOUDINARY_API_SECRET: 'test' })

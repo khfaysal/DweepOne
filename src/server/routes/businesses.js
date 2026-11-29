@@ -1,3 +1,4 @@
+import { foodCategories } from '../../shared/food-categories.js'
 import { stayCategories } from '../../shared/stay-categories.js'
 import { vendorProfile, profileApplication } from '../vendor-profile.js'
 import { ObjectId } from 'mongodb'
@@ -7,9 +8,17 @@ import { endpoint, HttpError } from '../http.js'
 import { application, businesses, id, ownedBusiness, inventory, bookings } from '../platform.js'
 
 export default endpoint(['GET', 'POST'], async (req, res) => {
-  if (req.method === 'GET' && req.query.view === 'stays') {
-    const rows = await (await businesses()).find({ category: 'hotel', status: 'approved', stayCategory: { $in: stayCategories.map(type => type.id) } },
-      { projection: { name: 1, description: 1, location: 1, stayCategory: 1, photo: 1, photos: 1 } }).sort({ name: 1 }).toArray()
+  if (req.method === 'GET' && ['stays', 'food'].includes(req.query.view)) {
+    const food = req.query.view === 'food'
+    const categoryField = food ? 'foodCategory' : 'stayCategory'
+    const types = food ? foodCategories : stayCategories
+    const rows = await (await businesses()).find({ category: food ? 'restaurant' : 'hotel', status: 'approved', [categoryField]: { $in: types.map(type => type.id) } },
+      { projection: { name: 1, description: 1, location: 1, mapLocation: 1, [categoryField]: 1, photo: 1, photos: 1 } }).sort({ name: 1 }).toArray()
+    if (food && rows.length) {
+      const menu = await (await inventory()).find({ businessId: { $in: rows.map(row => row._id) }, kind: 'menu', available: true, deleted: { $ne: true } },
+        { projection: { businessId: 1, name: 1, price: 1 } }).sort({ name: 1 }).toArray()
+      for (const row of rows) row.menu = menu.filter(item => item.businessId.equals(row._id)).map(({ _id, name, price }) => ({ _id, name, price }))
+    }
     return res.status(200).json({ businesses: rows })
   }
   const user = await requireRole(req, 'vendor')

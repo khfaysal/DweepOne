@@ -1,3 +1,6 @@
+import { FoodContent, FoodArt } from './FoodPage'
+import { foodCategories } from '../../shared/food-categories'
+import foodBanner from './assets/food-banner.webp'
 import stayBanner from './assets/stay-banner.jpeg'
 import { StayContent, StayArt } from './StayPage'
 import { stayCategories } from '../../shared/stay-categories'
@@ -46,16 +49,10 @@ const categories = [
     items: stayCategories,
   },
   {
-    id: 'eat', number: '03', eyebrow: 'TASTE THE ISLAND', title: 'Food & dining', icon: 'food',
-    description: 'Discover open kitchens, compare menus and request meals without losing the character of local island businesses.',
+    id: 'eat', number: '03', eyebrow: 'TASTE THE ISLAND', title: 'Food & Drinks', icon: 'food',
+    description: 'Explore island flavours, discover local food spots, and see what vendors are serving before you visit.',
     accent: '#dc7358',
-    items: [
-      { title: 'Restaurants', subtitle: 'Local meals and familiar favourites', meta: 'Breakfast · lunch · dinner', status: 'Open hours vary', icon: 'restaurant' },
-      { title: 'Fresh seafood', subtitle: 'Market catch prepared locally', meta: 'Price and catch confirmed daily', status: 'Daily catch', icon: 'fish' },
-      { title: 'Cafés & tea', subtitle: 'Tea, snacks and relaxed stops', meta: 'Near jetty and village areas', status: 'Walk-in', icon: 'cafe' },
-      { title: 'Coconut & fruit', subtitle: 'Simple island refreshments', meta: 'Local stalls and small vendors', status: 'Walk-in', icon: 'coconut' },
-      { title: 'Meal plans', subtitle: 'Pre-arranged meals for a stay', meta: 'Hotel and group packages', status: 'Pre-order', icon: 'meal' },
-    ],
+    items: foodCategories,
   },
   {
     id: 'water', number: '04', eyebrow: 'INTO THE BLUE', title: 'Sea experiences', icon: 'water',
@@ -312,9 +309,9 @@ function ServicePage({ categoryId, onBack, onCategory }) {
   const active = categories.find((category) => category.id === categoryId) || categories[0]
   return <section className="service-page" style={{ '--category-accent': active.accent }}>
     <header className="service-page-header"><Mark /><button type="button" onClick={onBack}>← Back to island</button><span>DWEEP ONE · SERVICES</span></header>
-    <div className={`service-page-hero ${active.id === 'stay' ? 'stay-hero' : ''}`}>{active.id === 'stay' && <img className="stay-hero-photo" src={stayBanner} alt="" />}<div className="service-breadcrumb">ISLAND SERVICES / {serviceNames[active.id].toUpperCase()}</div><div className="service-page-title"><div><p>{active.eyebrow}</p><h1>{serviceNames[active.id]}</h1><span>{active.description}</span></div>{active.id === 'stay' ? <StayArt /> : <div className="service-page-art"><Icon name={active.icon} size={112} /></div>}</div></div>
+    <div className={`service-page-hero ${active.id === 'stay' || active.id === 'eat' ? 'stay-hero' : ''} ${active.id === 'eat' ? 'food-hero' : ''}`}>{['stay', 'eat'].includes(active.id) && <img className="stay-hero-photo" src={active.id === 'eat' ? foodBanner : stayBanner} alt="" />}<div className="service-breadcrumb">ISLAND SERVICES / {serviceNames[active.id].toUpperCase()}</div><div className="service-page-title"><div><p>{active.eyebrow}</p><h1>{serviceNames[active.id]}</h1><span>{active.description}</span></div>{active.id === 'stay' ? <StayArt /> : active.id === 'eat' ? <FoodArt /> : <div className="service-page-art"><Icon name={active.icon} size={112} /></div>}</div></div>
     <nav className="service-page-tabs" aria-label="Service pages">{primaryServiceIds.map((id) => { const category = categories.find((item) => item.id === id); return <button type="button" className={id === active.id ? 'active' : ''} key={id} onClick={() => onCategory(id)}><Icon name={category.icon} size={18} /><span>{serviceNames[id]}</span></button> })}</nav>
-    {active.id === 'stay' ? <StayContent /> : <>
+    {active.id === 'stay' ? <StayContent /> : active.id === 'eat' ? <FoodContent /> : <>
     <main className="service-options"><div className="service-options-heading"><div><p className="dash-kicker">AVAILABLE OPTIONS</p><h2>Choose what fits<br /><em>your island plan.</em></h2></div><p>These are presentation-stage service options. Live prices, owner availability and requests will be connected in the next functional phase.</p></div><div className="option-grid">{active.items.map((item, index) => <article className={`option-card ${item.image ? 'has-image' : ''}`} key={item.title}>{item.image && <img className="option-card-image" src={item.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(event) => event.currentTarget.classList.add('load-failed')} />}<div className="option-icon"><Icon name={item.icon} size={29} /></div><div className="option-index">{String(index + 1).padStart(2, '0')}</div><h4>{item.title}</h4><p>{item.subtitle}</p><div className="option-foot"><span>{item.meta}</span><small>{item.status}</small></div><button type="button"><span>View service details</span> ↗</button></article>)}</div></main>
     <ProviderDirectory categoryId={active.id} />
     <section className="service-handoff"><div><p className="dash-kicker">HOW THIS SERVICE WORKS</p><h2>Simple for visitors.<br />Focused for owners.</h2></div><ol><li><b>01</b><span><strong>Browse</strong><small>Compare the right options</small></span></li><li><b>02</b><span><strong>Request</strong><small>Share dates and needs</small></span></li><li><b>03</b><span><strong>Review</strong><small>Owner checks availability</small></span></li><li><b>04</b><span><strong>Confirm</strong><small>Receive the final details</small></span></li></ol></section>

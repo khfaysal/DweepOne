@@ -7,7 +7,7 @@ const room = { kind: 'room', name: 'Sea view', price: 1000, weekendPrice: 1500, 
 test('applications need only category, name and bio; inventory cannot enter the application', () => {
   const result = application({ category: 'hotel', stayCategory: 'hotel-resort', name: 'Island Inn', description: 'A quiet stay.', price: 100, status: 'approved' })
   assert.deepEqual(result, { category: 'hotel', stayCategory: 'hotel-resort', name: 'Island Inn', description: 'A quiet stay.', location: '', contact: '' })
-  assert.throws(() => application({ category: 'restaurant', name: 'Cafe' }), /bio/)
+  assert.throws(() => application({ category: 'restaurant', foodCategory: 'restaurant', name: 'Cafe' }), /bio/)
 })
 
 test('hotel pricing uses Thursday–Saturday weekends and date overrides take precedence', () => {
@@ -45,5 +45,12 @@ test('menu items validate meal periods, prices and category', () => {
   const input = { category: 'hotel', name: 'Island Inn', description: 'Rooms by the sea' }
   for (const stayCategory of [undefined, '', 'group-stay']) assert.throws(() => application({ ...input, stayCategory }), /stay category/)
   for (const stayCategory of ['hotel-resort', 'motel-guesthouse', 'eco-cottage']) assert.equal(application({ ...input, stayCategory }).stayCategory, stayCategory)
-  assert.equal(application({ ...input, category: 'restaurant', stayCategory: 'eco-cottage' }).stayCategory, undefined)
+  assert.equal(application({ ...input, category: 'restaurant', foodCategory: 'restaurant', stayCategory: 'eco-cottage' }).stayCategory, undefined)
+})
+
+ test('food applications require a supported category and stays discard food categories', () => {
+  const input = { category: 'restaurant', name: 'Island Kitchen', description: 'Island meals' }
+  for (const foodCategory of [undefined, '', 'invalid', {}, ['restaurant']]) assert.throws(() => application({ ...input, foodCategory }), /food category/)
+  for (const foodCategory of ['restaurant', 'seafood', 'cafe-tea', 'coconut-fruit', 'meal-plan']) assert.equal(application({ ...input, foodCategory }).foodCategory, foodCategory)
+  assert.equal(application({ ...input, category: 'hotel', stayCategory: 'eco-cottage', foodCategory: 'seafood' }).foodCategory, undefined)
 })

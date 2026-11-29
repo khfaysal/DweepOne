@@ -94,7 +94,7 @@ test('accounts, roles, independent applications, session revocation and expiry a
   assert.equal(first.code, 201)
   assert.equal(first.body.business.ownerId, stored._id.toString())
   assert.equal(first.body.business.status, 'pending')
-  const second = await post(businesses, { ...business, name: 'Jetty Kitchen', category: 'restaurant' }, vendor)
+  const second = await post(businesses, { ...business, name: 'Jetty Kitchen', category: 'restaurant', foodCategory: 'restaurant' }, vendor)
   assert.notEqual(first.body.business._id, second.body.business._id)
   assert.equal((await call(businesses, { cookie: vendor })).body.businesses.length, 2)
   const query = { id: first.body.business._id }

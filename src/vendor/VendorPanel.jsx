@@ -1,3 +1,4 @@
+import { foodCategories } from '../shared/food-categories'
 import { stayCategories } from '../shared/stay-categories'
 import { selectedPhotos, uploadPhotos } from './service-photos'
 import { Profile } from './Profile'
@@ -35,14 +36,24 @@ function Application({ business, profile, done }) {
     {!business && <Field label="Service photos (1–10, up to 3 MiB each)" type="file" name="photos" multiple accept="image/png,image/jpeg,image/webp"/>}
     <Field label="Business name" name="name" defaultValue={defaults.name} maxLength="120" />
     <Field label="Category"><select name="category" value={category} onChange={event => setCategory(event.target.value)}>
-      <option value="hotel">Stay / accommodation</option><option value="restaurant">Restaurant</option><option value="other">Other tourism service</option></select></Field>
+      <option value="hotel">Stay / accommodation</option><option value="restaurant">Food & Drinks</option><option value="other">Other tourism service</option></select></Field>
     {category === 'hotel' && <Field label="Stay category"><select name="stayCategory" required defaultValue={defaults.stayCategory || ''}>
       <option value="" disabled>Choose the type of property</option>{stayCategories.map(type => <option key={type.id} value={type.id}>{type.title}</option>)}
+    </select></Field>}
+    {category === 'restaurant' && <Field label="Food category"><select name="foodCategory" required defaultValue={defaults.foodCategory || ''}>
+      <option value="" disabled>Choose your main food category</option>{foodCategories.map(type => <option key={type.id} value={type.id}>{type.title}</option>)}
     </select></Field>}
     <>
       <Field label="Location (optional)" name="location" required={false} defaultValue={defaults.location} maxLength="200" />
       <Field label="Business contact (optional)" name="contact" required={false} defaultValue={defaults.contact} maxLength="150" />
     </>
+    <fieldset className="ws-wide ws-map-location"><legend>Exact location on Google Maps</legend>
+      <p>In Google Maps, drop a pin at your public entrance and copy its latitude and longitude. Visitors use this pin for directions and distance. Leave both fields blank if you haven’t confirmed the location.</p>
+      <div className="ws-map-fields">
+        <Field label="Latitude (optional)" name="mapLatitude" type="number" min="-90" max="90" step="any" required={false} defaultValue={defaults.mapLocation?.latitude ?? ''} />
+        <Field label="Longitude (optional)" name="mapLongitude" type="number" min="-180" max="180" step="any" required={false} defaultValue={defaults.mapLocation?.longitude ?? ''} />
+      </div>
+    </fieldset>
     <label className="ws-field ws-wide">Short bio or motto<textarea required name="description" rows="3" maxLength="1500" placeholder="Tell us what your business offers in a sentence or two." defaultValue={defaults.description}/></label>
   </ActionForm>
 }

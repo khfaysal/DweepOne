@@ -1,3 +1,5 @@
+import { validMapLocation } from '../shared/map-location.js'
+import { foodCategories } from '../shared/food-categories.js'
 import { stayCategories } from '../shared/stay-categories.js'
 import { ObjectId } from 'mongodb'
 import { collection, transaction } from './database.js'
@@ -12,10 +14,24 @@ export function id(value) {
   if (typeof value !== 'string' || !/^[0-9a-f]{24}$/i.test(value)) throw new HttpError(400, 'Invalid record ID.')
   return new ObjectId(value)
 }
+export function mapLocationFields(input) {
+  if (input.mapLatitude === undefined && input.mapLongitude === undefined) return {}
+  const values = [input.mapLatitude, input.mapLongitude]
+  const blank = value => value === undefined || value === null || (typeof value === 'string' && value.trim() === '')
+  if (values.every(blank)) return { mapLocation: null }
+  if (values.some(value => blank(value) || !['string', 'number'].includes(typeof value))) throw new HttpError(400, 'Enter both map latitude and longitude.')
+  const mapLocation = { latitude: Number(input.mapLatitude), longitude: Number(input.mapLongitude) }
+  if (!validMapLocation(mapLocation)) throw new HttpError(400, 'Enter valid map coordinates: latitude -90 to 90 and longitude -180 to 180.')
+  return { mapLocation }
+}
+
 export function application(input) {
   if (!['hotel', 'restaurant', 'other'].includes(input.category)) throw new HttpError(400, 'Choose a business category.')
   if (input.category === 'hotel' && !stayCategories.some(category => category.id === input.stayCategory)) throw new HttpError(400, 'Choose a stay category.')
+  if (input.category === 'restaurant' && !foodCategories.some(category => category.id === input.foodCategory)) throw new HttpError(400, 'Choose a food category.')
   return {
+    ...mapLocationFields(input),
+    ...(input.category === 'restaurant' ? { foodCategory: input.foodCategory } : {}),
     ...(input.category === 'hotel' ? { stayCategory: input.stayCategory } : {}),
     category: input.category, name: textField(input.name, 'business name', 120),
     location: input.location ? textField(input.location, 'location', 200) : '',
