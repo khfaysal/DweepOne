@@ -54,3 +54,32 @@ test('menu items validate meal periods, prices and category', () => {
   for (const foodCategory of ['restaurant', 'seafood', 'cafe-tea', 'coconut-fruit', 'meal-plan']) assert.equal(application({ ...input, foodCategory }).foodCategory, foodCategory)
   assert.equal(application({ ...input, category: 'hotel', stayCategory: 'eco-cottage', foodCategory: 'seafood' }).foodCategory, undefined)
 })
+
+test('ride applications require a supported ride type and isolate unrelated services', () => {
+  const input = { category: 'other', serviceType: 'ride', name: 'Island Rides', description: 'Local rentals' }
+  for (const rideCategory of [undefined, '', 'invalid', {}, ['cycle']]) assert.throws(() => application({ ...input, rideCategory }), /ride category/)
+  for (const rideCategory of ['cycle', 'motorbike', 'scooty', 'rickshaw-van', 'easy-bike']) {
+    const result = application({ ...input, rideCategory })
+    assert.equal(result.serviceType, 'ride')
+    assert.equal(result.rideCategory, rideCategory)
+  }
+  const other = application({ ...input, serviceType: 'other', rideCategory: 'cycle' })
+  assert.equal(other.serviceType, 'other')
+  assert.equal(other.rideCategory, null)
+  assert.throws(() => application({ ...input, serviceType: 'invalid' }), /service type/)
+  assert.equal(application({ ...input, category: 'hotel', stayCategory: 'eco-cottage', rideCategory: 'cycle' }).rideCategory, undefined)
+})
+
+test('sea experiences require a supported category and clear unrelated service categories', () => {
+  const input = { category: 'other', serviceType: 'sea', name: 'Island Experiences', description: 'Guided sea trips', rideCategory: 'cycle' }
+  for (const seaCategory of [undefined, '', 'invalid', {}, ['snorkeling']]) assert.throws(() => application({ ...input, seaCategory }), /sea experience category/)
+  for (const seaCategory of ['snorkeling', 'discover-scuba', 'certified-scuba', 'island-hopping', 'chera-dwip']) {
+    const result = application({ ...input, seaCategory })
+    assert.equal(result.serviceType, 'sea')
+    assert.equal(result.seaCategory, seaCategory)
+    assert.equal(result.rideCategory, null)
+  }
+  assert.equal(application({ ...input, serviceType: 'ride', seaCategory: 'snorkeling' }).seaCategory, null)
+  assert.equal(application({ ...input, serviceType: 'other', seaCategory: 'snorkeling' }).seaCategory, null)
+  assert.equal(application({ ...input, category: 'hotel', stayCategory: 'eco-cottage', seaCategory: 'snorkeling' }).seaCategory, undefined)
+})

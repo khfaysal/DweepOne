@@ -1,3 +1,9 @@
+import { SeaContent, SeaArt } from './SeaPage'
+import { seaCategories } from '../../shared/sea-categories'
+import seaBanner from './assets/sea-banner.jpg'
+import { RideContent, RideArt } from './RidePage'
+import { rideCategories } from '../../shared/ride-categories'
+import rideBanner from './assets/ride-banner.jpg'
 import { FoodContent, FoodArt } from './FoodPage'
 import { foodCategories } from '../../shared/food-categories'
 import foodBanner from './assets/food-banner.webp'
@@ -34,13 +40,7 @@ const categories = [
     id: 'ride', number: '01', eyebrow: 'GET AROUND', title: 'Island rides', icon: 'ride',
     description: 'Choose a simple way to move around the island. Availability and road suitability are confirmed by the owner.',
     accent: '#e8a84a',
-    items: [
-      { title: 'Cycle rental', subtitle: 'Quiet, flexible island travel', meta: 'Hourly · half-day · full-day', status: 'Common service', icon: 'cycle' },
-      { title: 'Motorbike ride', subtitle: 'Owner-operated or rental request', meta: 'Licence and operator check required', status: 'Verify locally', icon: 'bike' },
-      { title: 'Scooty ride', subtitle: 'Easy short-distance travel', meta: 'Availability varies by operator', status: 'Verify locally', icon: 'scooty' },
-      { title: 'Rickshaw van', subtitle: 'The familiar local island ride', meta: 'Passenger and luggage trips', status: 'Common service', icon: 'van' },
-      { title: 'Easy-bike', subtitle: 'Battery-assisted local transport', meta: 'Route and access may be limited', status: 'Ask operator', icon: 'easy' },
-    ],
+    items: rideCategories,
   },
   {
     id: 'stay', number: '02', eyebrow: 'REST BY THE SEA', title: 'Stay', icon: 'stay',
@@ -56,15 +56,9 @@ const categories = [
   },
   {
     id: 'water', number: '04', eyebrow: 'INTO THE BLUE', title: 'Sea experiences', icon: 'water',
-    description: 'Water activities are routed only to verified operators and remain subject to weather, equipment and on-site safety review.',
+    description: 'Discover snorkeling, diving and boat experiences shared by island operators. Availability is confirmed by the operator and depends on weather and sea conditions.',
     accent: '#4aaab3',
-    items: [
-      { title: 'Guided snorkeling', subtitle: 'Shore or boat-based reef viewing', meta: 'Briefing and guide included', status: 'Verified operator', icon: 'snorkel' },
-      { title: 'Discover scuba', subtitle: 'A supervised first dive experience', meta: 'Not a diving certification', status: 'Review required', icon: 'scuba' },
-      { title: 'Certified scuba', subtitle: 'Dives for eligible certified guests', meta: 'Certification and conditions checked', status: 'Review required', icon: 'dive' },
-      { title: 'Island hopping', subtitle: 'Guided trips to nearby shores', meta: 'Boat, guide and route confirmation', status: 'Weather dependent', icon: 'island' },
-      { title: 'Chera Dwip boat', subtitle: 'Local boat or speedboat excursion', meta: 'Tide and access restrictions apply', status: 'Seasonal route', icon: 'boat' },
-    ],
+    items: seaCategories,
   },
   {
     id: 'explore', number: '05', eyebrow: 'MAKE A MEMORY', title: 'Explore & enjoy', icon: 'explore',
@@ -309,9 +303,9 @@ function ServicePage({ categoryId, onBack, onCategory }) {
   const active = categories.find((category) => category.id === categoryId) || categories[0]
   return <section className="service-page" style={{ '--category-accent': active.accent }}>
     <header className="service-page-header"><Mark /><button type="button" onClick={onBack}>← Back to island</button><span>DWEEP ONE · SERVICES</span></header>
-    <div className={`service-page-hero ${active.id === 'stay' || active.id === 'eat' ? 'stay-hero' : ''} ${active.id === 'eat' ? 'food-hero' : ''}`}>{['stay', 'eat'].includes(active.id) && <img className="stay-hero-photo" src={active.id === 'eat' ? foodBanner : stayBanner} alt="" />}<div className="service-breadcrumb">ISLAND SERVICES / {serviceNames[active.id].toUpperCase()}</div><div className="service-page-title"><div><p>{active.eyebrow}</p><h1>{serviceNames[active.id]}</h1><span>{active.description}</span></div>{active.id === 'stay' ? <StayArt /> : active.id === 'eat' ? <FoodArt /> : <div className="service-page-art"><Icon name={active.icon} size={112} /></div>}</div></div>
+    <div className={`service-page-hero ${['stay', 'eat', 'ride', 'water'].includes(active.id) ? 'stay-hero' : ''} ${active.id === 'eat' ? 'food-hero' : active.id === 'ride' ? 'ride-hero' : active.id === 'water' ? 'sea-hero' : ''}`}>{['stay', 'eat', 'ride', 'water'].includes(active.id) && <img className="stay-hero-photo" src={active.id === 'water' ? seaBanner : active.id === 'ride' ? rideBanner : active.id === 'eat' ? foodBanner : stayBanner} alt="" />}<div className="service-breadcrumb">ISLAND SERVICES / {serviceNames[active.id].toUpperCase()}</div><div className="service-page-title"><div><p>{active.eyebrow}</p><h1>{serviceNames[active.id]}</h1><span>{active.description}</span></div>{active.id === 'stay' ? <StayArt /> : active.id === 'eat' ? <FoodArt /> : active.id === 'ride' ? <RideArt /> : active.id === 'water' ? <SeaArt /> : <div className="service-page-art"><Icon name={active.icon} size={112} /></div>}</div></div>
     <nav className="service-page-tabs" aria-label="Service pages">{primaryServiceIds.map((id) => { const category = categories.find((item) => item.id === id); return <button type="button" className={id === active.id ? 'active' : ''} key={id} onClick={() => onCategory(id)}><Icon name={category.icon} size={18} /><span>{serviceNames[id]}</span></button> })}</nav>
-    {active.id === 'stay' ? <StayContent /> : active.id === 'eat' ? <FoodContent /> : <>
+    {active.id === 'stay' ? <StayContent /> : active.id === 'eat' ? <FoodContent /> : active.id === 'ride' ? <RideContent /> : active.id === 'water' ? <SeaContent /> : <>
     <main className="service-options"><div className="service-options-heading"><div><p className="dash-kicker">AVAILABLE OPTIONS</p><h2>Choose what fits<br /><em>your island plan.</em></h2></div><p>These are presentation-stage service options. Live prices, owner availability and requests will be connected in the next functional phase.</p></div><div className="option-grid">{active.items.map((item, index) => <article className={`option-card ${item.image ? 'has-image' : ''}`} key={item.title}>{item.image && <img className="option-card-image" src={item.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(event) => event.currentTarget.classList.add('load-failed')} />}<div className="option-icon"><Icon name={item.icon} size={29} /></div><div className="option-index">{String(index + 1).padStart(2, '0')}</div><h4>{item.title}</h4><p>{item.subtitle}</p><div className="option-foot"><span>{item.meta}</span><small>{item.status}</small></div><button type="button"><span>View service details</span> ↗</button></article>)}</div></main>
     <ProviderDirectory categoryId={active.id} />
     <section className="service-handoff"><div><p className="dash-kicker">HOW THIS SERVICE WORKS</p><h2>Simple for visitors.<br />Focused for owners.</h2></div><ol><li><b>01</b><span><strong>Browse</strong><small>Compare the right options</small></span></li><li><b>02</b><span><strong>Request</strong><small>Share dates and needs</small></span></li><li><b>03</b><span><strong>Review</strong><small>Owner checks availability</small></span></li><li><b>04</b><span><strong>Confirm</strong><small>Receive the final details</small></span></li></ol></section>

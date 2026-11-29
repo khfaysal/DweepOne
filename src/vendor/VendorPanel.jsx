@@ -1,3 +1,5 @@
+import { seaCategories } from '../shared/sea-categories'
+import { rideCategories } from '../shared/ride-categories'
 import { foodCategories } from '../shared/food-categories'
 import { stayCategories } from '../shared/stay-categories'
 import { selectedPhotos, uploadPhotos } from './service-photos'
@@ -21,11 +23,11 @@ export function VendorPanel({ route }) {
 function Application({ business, profile, done }) {
   const created = useRef(null)
   const defaults = business || profile || {}
-  const [category, setCategory] = useState(defaults.category || 'hotel')
+  const [category, setCategory] = useState(defaults.serviceType === 'sea' || (!business && defaults.businessType === 'sea') ? 'sea' : defaults.serviceType === 'ride' || (!business && defaults.businessType === 'riding') ? 'ride' : defaults.category || 'hotel')
   const resubmit = business && ['changes_requested', 'rejected'].includes(business.status)
   return <ActionForm label={business ? (resubmit ? 'Submit changes for review' : 'Save business changes') : 'Submit application'} reset={!business} submit={async (values, form) => {
     const files = !business ? selectedPhotos(form) : []
-    const result = created.current || await request('businesses', { location: business?.location, contact: business?.contact, ...values, action: business ? (resubmit ? 'resubmit' : 'edit') : 'create', id: business?._id, revision: business?.revision || 0 })
+    const result = created.current || await request('businesses', { location: business?.location, contact: business?.contact, ...values, category: ['ride', 'sea'].includes(category) ? 'other' : category, serviceType: ['ride', 'sea'].includes(category) ? category : 'other', action: business ? (resubmit ? 'resubmit' : 'edit') : 'create', id: business?._id, revision: business?.revision || 0 })
     if (!business) {
       created.current = result
       await uploadPhotos(files, input => request('vendor', { ...input, businessId: result.business._id }))
@@ -36,19 +38,25 @@ function Application({ business, profile, done }) {
     {!business && <Field label="Service photos (1–10, up to 3 MiB each)" type="file" name="photos" multiple accept="image/png,image/jpeg,image/webp"/>}
     <Field label="Business name" name="name" defaultValue={defaults.name} maxLength="120" />
     <Field label="Category"><select name="category" value={category} onChange={event => setCategory(event.target.value)}>
-      <option value="hotel">Stay / accommodation</option><option value="restaurant">Food & Drinks</option><option value="other">Other tourism service</option></select></Field>
+      <option value="hotel">Stay / accommodation</option><option value="restaurant">Food & Drinks</option><option value="ride">Rides</option><option value="sea">Sea Experiences</option><option value="other">Other tourism service</option></select></Field>
     {category === 'hotel' && <Field label="Stay category"><select name="stayCategory" required defaultValue={defaults.stayCategory || ''}>
       <option value="" disabled>Choose the type of property</option>{stayCategories.map(type => <option key={type.id} value={type.id}>{type.title}</option>)}
     </select></Field>}
     {category === 'restaurant' && <Field label="Food category"><select name="foodCategory" required defaultValue={defaults.foodCategory || ''}>
       <option value="" disabled>Choose your main food category</option>{foodCategories.map(type => <option key={type.id} value={type.id}>{type.title}</option>)}
     </select></Field>}
+    {category === 'ride' && <Field label="Ride category"><select name="rideCategory" required defaultValue={defaults.rideCategory || ''}>
+      <option value="" disabled>Choose the type of ride</option>{rideCategories.map(type => <option key={type.id} value={type.id}>{type.title}</option>)}
+    </select></Field>}
+    {category === 'sea' && <Field label="Sea experience category"><select name="seaCategory" required defaultValue={defaults.seaCategory || ''}>
+      <option value="" disabled>Choose the type of experience</option>{seaCategories.map(type => <option key={type.id} value={type.id}>{type.title}</option>)}
+    </select></Field>}
     <>
       <Field label="Location (optional)" name="location" required={false} defaultValue={defaults.location} maxLength="200" />
       <Field label="Business contact (optional)" name="contact" required={false} defaultValue={defaults.contact} maxLength="150" />
     </>
     <fieldset className="ws-wide ws-map-location"><legend>Exact location on Google Maps</legend>
-      <p>In Google Maps, drop a pin at your public entrance and copy its latitude and longitude. Visitors use this pin for directions and distance. Leave both fields blank if you haven’t confirmed the location.</p>
+      <p>In Google Maps, drop a pin at your public entrance, pickup point or experience meeting point and copy its latitude and longitude. Visitors use this pin for directions and distance. Leave both fields blank if you haven’t confirmed the location.</p>
       <div className="ws-map-fields">
         <Field label="Latitude (optional)" name="mapLatitude" type="number" min="-90" max="90" step="any" required={false} defaultValue={defaults.mapLocation?.latitude ?? ''} />
         <Field label="Longitude (optional)" name="mapLongitude" type="number" min="-180" max="180" step="any" required={false} defaultValue={defaults.mapLocation?.longitude ?? ''} />

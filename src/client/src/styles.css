@@ -242,3 +242,16 @@ body:not(.welcome-locked) .emergency-trigger {
 .listing-location a:hover { background: #174536; }
 .listing-location p { font-size: .875rem; margin: 12px 0 0; }
 .food-content .stay-collection { margin-bottom: 0; }
+
+/* Ride providers share the vendor collection layout and exact pickup links. */
+.ride-hero .stay-hero-photo { object-position: center 60%; opacity: .25; }
+.ride-hero .stay-art, .ride-hero .service-page-title p { color: #f3d49c; }
+.ride-content .stay-category-icon { background: #efe5cd; color: #8b692a; }
+.ride-content .stay-collection { background: #ebe7da; margin-bottom: 0; }
+
+/* Sea experience collections and operator meeting points. */
+.sea-hero .stay-hero-photo { object-position: center 45%; opacity: .25; }
+.sea-hero .stay-art, .sea-hero .service-page-title p { color: #a9e6e6; }
+.sea-hero .service-page-title h1 { font-size: clamp(2.75rem, 5.5vw, 5.75rem); line-height: 1; }
+.sea-content .stay-category-icon { background: #dcecee; color: #326e7a; }
+.sea-content .stay-collection { background: #e0ebeb; margin-bottom: 0; }

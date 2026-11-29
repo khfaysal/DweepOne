@@ -1,3 +1,5 @@
+import { seaCategories } from '../shared/sea-categories.js'
+import { rideCategories } from '../shared/ride-categories.js'
 import { validMapLocation } from '../shared/map-location.js'
 import { foodCategories } from '../shared/food-categories.js'
 import { stayCategories } from '../shared/stay-categories.js'
@@ -29,7 +31,11 @@ export function application(input) {
   if (!['hotel', 'restaurant', 'other'].includes(input.category)) throw new HttpError(400, 'Choose a business category.')
   if (input.category === 'hotel' && !stayCategories.some(category => category.id === input.stayCategory)) throw new HttpError(400, 'Choose a stay category.')
   if (input.category === 'restaurant' && !foodCategories.some(category => category.id === input.foodCategory)) throw new HttpError(400, 'Choose a food category.')
+  if (input.serviceType !== undefined && !['ride', 'sea', 'other'].includes(input.serviceType)) throw new HttpError(400, 'Choose a service type.')
+  if (input.category === 'other' && input.serviceType === 'ride' && !rideCategories.some(type => type.id === input.rideCategory)) throw new HttpError(400, 'Choose a ride category.')
+  if (input.category === 'other' && input.serviceType === 'sea' && !seaCategories.some(type => type.id === input.seaCategory)) throw new HttpError(400, 'Choose a sea experience category.')
   return {
+    ...(input.category === 'other' ? { serviceType: input.serviceType || 'other', rideCategory: input.serviceType === 'ride' ? input.rideCategory : null, seaCategory: input.serviceType === 'sea' ? input.seaCategory : null } : {}),
     ...mapLocationFields(input),
     ...(input.category === 'restaurant' ? { foodCategory: input.foodCategory } : {}),
     ...(input.category === 'hotel' ? { stayCategory: input.stayCategory } : {}),
