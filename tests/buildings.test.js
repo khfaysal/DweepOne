@@ -129,7 +129,7 @@ test('Cesium access failure automatically falls back; sources are never simultan
 
 test('successful Cesium source replaces footprints, respects distance and destroys its tileset on unload', async () => {
   let destroyed = 0, requestedAsset
-  const tileset = { tileFailed: new Cesium.Event(), destroy() { destroyed++ } }
+  const tileset = { tileFailed: new Cesium.Event(), tileVisible: new Cesium.Event(), destroy() { destroyed++ } }
   const { viewer, C, primitives } = fakeViewer({ Cesium3DTileset: { fromIonAssetId: async id => { requestedAsset = id; return tileset } } })
   const layers = createBuildingLayers(viewer, C, { ionToken: 'test', fetcher: async () => ({ ok: true, json: async () => collection }) })
   await layers.setSource('footprints')
@@ -137,6 +137,8 @@ test('successful Cesium source replaces footprints, respects distance and destro
   assert.equal(requestedAsset, 96188)
   assert.equal(viewer.dataSources.length, 0)
   assert.equal(primitives.length, 1)
+  tileset.tileVisible.raiseEvent()
+  assert.equal(tileset.tileVisible.numberOfListeners, 0)
   viewer.camera.positionWC = C.Cartesian3.fromDegrees(92.32, 20.62, 20000)
   viewer.camera.changed.raiseEvent()
   assert.equal(tileset.show, false)

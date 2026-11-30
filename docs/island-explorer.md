@@ -64,6 +64,8 @@ sequenceDiagram
   Explorer-->>Visitor: Source, accuracy and eligible details link
 ```
 
+With `VITE_CESIUM_ION_TOKEN` in the repository root `.env.local`, the viewer requests Bing Maps Aerial (ion asset 2), Cesium World Terrain (asset 1), and Cesium OSM Buildings (asset 96188). Provider labels remain in a loading state until globe tiles settle or building tiles become visible. Provider errors are shown in map help with the active fallback source. Browser verification of coverage is required for the deployed origin.
+
 ## Security, performance and verification
 
 Public responses omit private reporter, business owner and internal review fields; role checks run on the server. OSM facilities and unreviewed emergency points are not promoted as verified. The list remains usable when Cesium/WebGL or the places API fails, with retry states. Cesium is loaded only on the explorer route, the viewer and listeners are cleaned up on exit, markers reuse data sources, and tile activity returns to request-render mode after settling. Building tiles have a bounded cache; approved GLB models would load sequentially. [Phase 9 test record](island-explorer-testing.md) reports 41 passing tests, 2 skipped MongoDB integration tests, a passing production build and routing test, and actual asset sizes. No lint script is configured. Browser/device measurements for this final pass and live MongoDB reads are unverified.

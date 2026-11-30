@@ -10,7 +10,7 @@ export function createBuildingLayers(viewer, C, {
 } = {}) {
   let disposed = false, generation = 0, modelGeneration = 0
   let source, tileset, abort, modelAbort
-  let buildings = [], models = [], removeTileError
+  let buildings = [], models = [], removeTileError, removeTileVisible
   let selectedSource = 'off'
   let modelEnabled = false
   const center = C.Cartesian3.fromDegrees(ISLAND_MAP.mainIsland.longitude, ISLAND_MAP.mainIsland.latitude)
@@ -70,6 +70,8 @@ export function createBuildingLayers(viewer, C, {
     abort?.abort()
     removeTileError?.()
     removeTileError = undefined
+    removeTileVisible?.()
+    removeTileVisible = undefined
     if (active()) {
       if (source) viewer.dataSources.remove(source, true)
       if (tileset) viewer.scene.primitives.remove(tileset)
@@ -108,7 +110,13 @@ export function createBuildingLayers(viewer, C, {
           if (!current()) return
           void setSource('footprints').then(() => report({ message: 'Cesium building tiles failed; showing local estimated footprints.' }))
         })
-        report({ loading: false, message: 'Cesium OSM Buildings loaded. Island coverage and heights remain unverified. Use local footprints if gaps are visible.' })
+        removeTileVisible = tileset.tileVisible.addEventListener(() => {
+          if (!current()) return
+          removeTileVisible?.()
+          removeTileVisible = undefined
+          report({ loading: false, message: 'Cesium OSM Buildings (asset 96188) rendering visible tiles; island coverage and heights remain unverified.' })
+        })
+        report({ loading: true, message: 'Cesium OSM Buildings (asset 96188) loaded; waiting for visible tiles.' })
       } else {
         const collection = await loadGeoJsonLayer(baseUrl, { file: 'buildings.geojson', label: '3D buildings' }, { signal: abort.signal, fetcher })
         if (!current()) return

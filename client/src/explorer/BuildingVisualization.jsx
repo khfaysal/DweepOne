@@ -12,7 +12,7 @@ export default function BuildingVisualization({ viewer, Cesium, ionToken, geogra
       onStatus: patch => setState(value => ({ ...value, ...patch })), onSelection: setSelection,
     })
     controller.current = layers
-    void layers.setSource('footprints')
+    void layers.setSource(ionToken ? 'osm' : 'footprints')
     return () => { layers.destroy(); controller.current = null }
   }, [viewer, Cesium, ionToken, geographicSources])
   useEffect(() => { controller.current?.updateVisibility() }, [geographyRevision])

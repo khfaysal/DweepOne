@@ -21,7 +21,7 @@ function frameIsland(viewer, Cesium, duration = 0) {
     const sphere = Cesium.BoundingSphere.fromPoints(points)
     const aspect = viewer.scene.canvas.clientWidth / Math.max(1, viewer.scene.canvas.clientHeight)
     const portrait = aspect < 0.75
-    const range = sphere.radius * (portrait ? 2.9 : 3.4)
+    const range = sphere.radius * (portrait ? 4.2 : 4.6)
     viewer.camera.flyToBoundingSphere(sphere, {
       duration,
       offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(portrait ? -78 : ISLAND_MAP.initialPitchDegrees), range),
@@ -60,7 +60,7 @@ export default function CesiumViewer() {
   useEffect(() => {
     let cancelled = false
     let removeFirstRender, removeRenderError, removeCameraChanged, removeTileProgress, removeIonError, removeOsmError
-    let removeTerrainReady, removeTerrainError, removeTerrainTileError
+    let removeTerrainReady, removeTerrainError, removeTerrainTileError, removeImageryProgress, removeTerrainProgress
     let osmLayer, ionLayer
     let renderIdleTimer
     let resizeObserver
@@ -239,27 +239,33 @@ export default function CesiumViewer() {
         } else {
           Cesium.Ion.defaultAccessToken = ionToken
           try {
-            const provider = await Cesium.IonImageryProvider.fromAssetId(Cesium.IonWorldImageryStyle.AERIAL, { accessToken: ionToken })
+            setImagerySource('Bundled overview · Bing Maps Aerial loading')
+            const provider = await Cesium.IonImageryProvider.fromAssetId(2, { accessToken: ionToken })
             if (cancelled || viewer.isDestroyed()) return
             ionLayer = viewer.imageryLayers.addImageryProvider(provider)
             ionLayer.show = imageryVisibleRef.current
-            setImagerySource('Cesium ion aerial imagery')
-            removeIonError = provider.errorEvent.addEventListener(() => {
+            const markImageryReady = () => {
+              if (!cancelled && !viewer.isDestroyed() && ionLayer && viewer.scene.globe.tilesLoaded) setImagerySource('Bing Maps Aerial (asset 2)')
+            }
+            removeImageryProgress = viewer.scene.globe.tileLoadProgressEvent.addEventListener(markImageryReady)
+            removeIonError = provider.errorEvent.addEventListener(error => {
               if (cancelled || viewer.isDestroyed()) return
               removeIonError?.()
+              removeImageryProgress?.()
               removeIonError = undefined
               viewer.imageryLayers.remove(ionLayer, true)
               ionLayer = undefined
-              warn('Satellite imagery failed; showing the OpenStreetMap fallback.')
+              warn(`Bing Maps Aerial (asset 2) failed${error?.statusCode ? ` (HTTP ${error.statusCode})` : ''}; showing OpenStreetMap.`)
               useOsmFallback()
             })
             viewer.scene.requestRender()
-          } catch {
-            if (!cancelled) { warn('Satellite imagery could not load. Check the token and asset access.'); useOsmFallback() }
+          } catch (error) {
+            if (!cancelled) { warn(`Bing Maps Aerial (asset 2) could not load: ${error.message}. Check token and asset access.`); useOsmFallback() }
           }
 
           if (!cancelled && !viewer.isDestroyed()) {
             try {
+              setTerrainSource('Ellipsoid surface · World Terrain loading')
               const terrain = Cesium.Terrain.fromWorldTerrain({ requestVertexNormals: true })
               removeTerrainError = terrain.errorEvent.addEventListener(() => {
                 if (cancelled || viewer.isDestroyed()) return
@@ -274,7 +280,7 @@ export default function CesiumViewer() {
                 if (cancelled || viewer.isDestroyed()) return
                 worldTerrainRef.current = provider
                 setTerrainAvailable(true)
-                if (terrainEnabledRef.current) setTerrainSource('Cesium World Terrain')
+                if (terrainEnabledRef.current) setTerrainSource('Cesium World Terrain (loading tiles)')
                 else viewer.terrainProvider = new Cesium.EllipsoidTerrainProvider()
                 const noon = new Date()
                 noon.setUTCHours(6, 0, 0, 0) // Simulated local noon keeps the island readable at night.
@@ -290,10 +296,13 @@ export default function CesiumViewer() {
                   setTerrainSource('Ellipsoid surface')
                   warn('World Terrain tiles are unavailable; using a smooth ellipsoid surface.')
                 })
+                removeTerrainProgress = viewer.scene.globe.tileLoadProgressEvent.addEventListener(() => {
+                  if (!cancelled && !viewer.isDestroyed() && viewer.terrainProvider === provider && viewer.scene.globe.tilesLoaded) setTerrainSource('Cesium World Terrain (asset 1)')
+                })
                 viewer.scene.requestRender()
               })
               viewer.scene.setTerrain(terrain)
-            } catch { warn('World Terrain could not start; using a smooth ellipsoid surface.') }
+            } catch (error) { setTerrainSource('Ellipsoid surface'); warn(`World Terrain could not start: ${error.message}. Using a smooth ellipsoid surface.`) }
           }
         }
       } catch {
@@ -313,10 +322,12 @@ export default function CesiumViewer() {
       removeCameraChanged?.()
       removeTileProgress?.()
       removeIonError?.()
+      removeImageryProgress?.()
       removeOsmError?.()
       removeTerrainReady?.()
       removeTerrainError?.()
       removeTerrainTileError?.()
+      removeTerrainProgress?.()
       morphCleanupRef.current?.()
       morphCleanupRef.current = null
       worldTerrainRef.current = null
@@ -363,7 +374,7 @@ export default function CesiumViewer() {
     withViewer((viewer, Cesium) => {
       viewer.terrainProvider = next ? provider : new Cesium.EllipsoidTerrainProvider()
       viewer.scene.globe.enableLighting = next
-      setTerrainSource(next ? 'Cesium World Terrain' : 'Ellipsoid surface')
+      setTerrainSource(next ? 'Cesium World Terrain (asset 1)' : 'Ellipsoid surface')
     })
   }
 
@@ -453,7 +464,7 @@ export default function CesiumViewer() {
     <div className="explorer-map-stage">
     <div className="explorer-viewer" ref={containerRef} tabIndex={0} role="region" aria-label="Interactive map of Saint Martin's Island and Chera Dwip" aria-describedby="explorer-map-keyboard" onKeyDown={keyboardMap} />
     {isReady && <>
-      <div className="explorer-map-badge"><span>SAINT MARTIN / BANGLADESH</span><strong>{mode === '3D' ? 'A different perspective.' : 'The island, at a glance.'}</strong><small>{imagerySource} · {terrainSource}</small></div>
+      <div className="explorer-map-badge"><span>SAINT MARTIN / BANGLADESH</span><strong>{mode === '3D' ? 'A different perspective.' : 'The island, at a glance.'}</strong><small>{imageryVisible ? imagerySource : 'Imagery hidden'} · {terrainSource}</small></div>
       <div className="explorer-controls" role="group" aria-label="Map controls">
         <button type="button" className="explorer-compass" onClick={resetNorth} disabled={mode === '2D'} aria-label="Reset compass to north" title="Reset compass to north"><span style={{ transform: `rotate(${-heading}deg)` }}>N ↑</span></button>
         <div className="explorer-control-row"><button type="button" onClick={() => zoom('in')} aria-label="Zoom in">+</button><button type="button" onClick={() => zoom('out')} aria-label="Zoom out">−</button></div>
