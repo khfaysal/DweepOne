@@ -89,6 +89,10 @@ test('local buildings use terrain-relative bases and roofs, distance limits, hol
   await layers.setSource('footprints')
   assert.equal(viewer.dataSources.length, 1)
   const source = viewer.dataSources.get(0)
+  layers.setSuppressed(true)
+  assert.equal(source.show, false)
+  layers.setSuppressed(false)
+  assert.equal(source.show, true)
   const entity = source.entities.getById('way/1')
   assert.equal(entity.polygon.height.getValue(), 0)
   assert.equal(entity.polygon.extrudedHeight.getValue(), 3)
@@ -118,7 +122,7 @@ test('unloading during a pending footprint request cannot resurrect the layer', 
 })
 
 test('Cesium access failure automatically falls back; sources are never simultaneously mounted', async () => {
-  const { viewer, C } = fakeViewer({ Cesium3DTileset: { fromIonAssetId: async () => { throw new Error('access denied') } } })
+  const { viewer, C } = fakeViewer({ IonResource: { fromAssetId: async () => { throw new Error('access denied') } } })
   const states = []
   const layers = createBuildingLayers(viewer, C, { ionToken: 'test', fetcher: async () => ({ ok: true, json: async () => collection }), onStatus: state => states.push(state) })
   await layers.setSource('osm')
@@ -130,7 +134,7 @@ test('Cesium access failure automatically falls back; sources are never simultan
 test('successful Cesium source replaces footprints, respects distance and destroys its tileset on unload', async () => {
   let destroyed = 0, requestedAsset
   const tileset = { tileFailed: new Cesium.Event(), tileVisible: new Cesium.Event(), destroy() { destroyed++ } }
-  const { viewer, C, primitives } = fakeViewer({ Cesium3DTileset: { fromIonAssetId: async id => { requestedAsset = id; return tileset } } })
+  const { viewer, C, primitives } = fakeViewer({ IonResource: { fromAssetId: async (id, options) => { requestedAsset = id; assert.equal(options.accessToken, 'test'); return { ion: true } } }, Cesium3DTileset: { fromUrl: async resource => { assert.equal(resource.ion, true); return tileset } } })
   const layers = createBuildingLayers(viewer, C, { ionToken: 'test', fetcher: async () => ({ ok: true, json: async () => collection }) })
   await layers.setSource('footprints')
   await layers.setSource('osm')
@@ -151,9 +155,10 @@ test('successful Cesium source replaces footprints, respects distance and destro
 
 test('a late Cesium tileset is destroyed after the user unloads the pending layer', async () => {
   let finish, destroyed = 0
-  const { viewer, C, primitives } = fakeViewer({ Cesium3DTileset: { fromIonAssetId: () => new Promise(resolve => { finish = resolve }) } })
+  const { viewer, C, primitives } = fakeViewer({ IonResource: { fromAssetId: async () => ({ ion: true }) }, Cesium3DTileset: { fromUrl: () => new Promise(resolve => { finish = resolve }) } })
   const layers = createBuildingLayers(viewer, C, { ionToken: 'test' })
   const pending = layers.setSource('osm')
+  await new Promise(resolve => setImmediate(resolve))
   await layers.setSource('off')
   finish({ destroy() { destroyed++ } })
   await pending

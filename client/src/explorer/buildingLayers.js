@@ -3,6 +3,7 @@ import { prepareBuildings, replacedByModel } from './buildingData.js'
 import { eligibleLandmarks, loadLandmarkModel } from './landmarkModels.js'
 import { loadGeoJsonLayer } from './geographicData.js'
 import { ISLAND_MAP } from './islandMapConfig.js'
+import { describeProviderError } from './providerError.js'
 
 export function createBuildingLayers(viewer, C, {
   baseUrl = '/', ionToken = '', development = false, config = BUILDINGS,
@@ -13,6 +14,7 @@ export function createBuildingLayers(viewer, C, {
   let buildings = [], models = [], removeTileError, removeTileVisible
   let selectedSource = 'off'
   let modelEnabled = false
+  let suppressed = false
   const center = C.Cartesian3.fromDegrees(ISLAND_MAP.mainIsland.longitude, ISLAND_MAP.mainIsland.latitude)
   const report = patch => { if (!disposed) onStatus(patch) }
   const requestRender = () => { if (!viewer.isDestroyed()) viewer.scene.requestRender() }
@@ -20,7 +22,7 @@ export function createBuildingLayers(viewer, C, {
 
   function updateVisibility() {
     if (!active()) return
-    const in3d = viewer.scene.mode === C.SceneMode.SCENE3D
+    const in3d = viewer.scene.mode === C.SceneMode.SCENE3D && !suppressed
     const distance = C.Cartesian3.distance(viewer.camera.positionWC, center)
     if (source) source.show = in3d
     if (tileset) tileset.show = in3d && distance >= config.near && distance <= config.far
@@ -98,8 +100,10 @@ export function createBuildingLayers(viewer, C, {
       if (next === 'osm') {
         if (!ionToken) throw new Error('Cesium OSM Buildings needs a token with asset 96188 access')
         // Exclusive source selection prevents streamed OSM and local footprint overlap.
-        const loaded = await C.Cesium3DTileset.fromIonAssetId(96188, {
-          accessToken: ionToken, maximumScreenSpaceError: config.maximumScreenSpaceError,
+        const resource = await C.IonResource.fromAssetId(96188, { accessToken: ionToken })
+        if (!current()) return
+        const loaded = await C.Cesium3DTileset.fromUrl(resource, {
+          maximumScreenSpaceError: config.maximumScreenSpaceError,
           cacheBytes: config.cacheBytes, maximumCacheOverflowBytes: config.cacheBytes / 2,
           enableShowOutline: false, showOutline: false, shadows: C.ShadowMode.DISABLED,
         })
@@ -157,7 +161,7 @@ export function createBuildingLayers(viewer, C, {
       if (!current()) return
       if (next === 'osm') {
         await setSource('footprints')
-        if (active() && selectedSource === 'footprints') report({ message: `${error.message}. Using local footprints; Cesium coverage not established.` })
+        if (active() && selectedSource === 'footprints') report({ message: `${describeProviderError(error)}. Using local footprints; Cesium coverage not established.` })
       } else report({ loading: false, message: `Buildings unavailable: ${error.message}` })
     }
   }
@@ -197,6 +201,7 @@ export function createBuildingLayers(viewer, C, {
 
   return {
     setSource, setModels, updateVisibility,
+    setSuppressed(value) { suppressed = value; updateVisibility() },
     destroy() {
       ++generation
       ++modelGeneration

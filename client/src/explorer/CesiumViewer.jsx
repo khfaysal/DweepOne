@@ -3,6 +3,8 @@ import { ISLAND_MAP } from './islandMapConfig'
 import { loadGeographyManifest, loadGeoJsonLayer } from './geographicData'
 import { renderGeographyLayer } from './renderGeography'
 import BuildingVisualization from './BuildingVisualization'
+import { createPhotorealisticMode } from './photorealisticMode'
+import { describeProviderError } from './providerError'
 import WasteMapLayer from './WasteMapLayer'
 import LocationExplorer from './LocationExplorer'
 import { LOCATION_CATEGORIES } from './locationCategories'
@@ -40,6 +42,7 @@ export default function CesiumViewer() {
   const worldTerrainRef = useRef(null)
   const imageryVisibleRef = useRef(true)
   const terrainEnabledRef = useRef(true)
+  const photorealisticRef = useRef(null)
   const [attempt, setAttempt] = useState(0)
   const [status, setStatus] = useState('loading')
   const [warnings, setWarnings] = useState([])
@@ -55,6 +58,7 @@ export default function CesiumViewer() {
   const [imageryVisible, setImageryVisible] = useState(true)
   const [terrainEnabled, setTerrainEnabled] = useState(true)
   const [terrainAvailable, setTerrainAvailable] = useState(false)
+  const [photorealistic, setPhotorealistic] = useState({ active: false, loading: false, message: 'Optional coverage test; buildings and vegetation unverified.' })
   const [markersVisible, setMarkersVisible] = useState(true)
 
   useEffect(() => {
@@ -108,10 +112,12 @@ export default function CesiumViewer() {
       setMode('3D')
       setSwitchingMode(false)
       setTerrainAvailable(false)
+      setPhotorealistic({ active: false, loading: false, message: 'Optional coverage test; buildings and vegetation unverified.' })
       worldTerrainRef.current = null
       geographicSourcesRef.current.clear()
       try {
         const Cesium = await import('cesium')
+        if (ionToken) Cesium.Ion.defaultAccessToken = ionToken
         const localImagery = await Cesium.TileMapServiceImageryProvider.fromUrl(
           Cesium.buildModuleUrl('Assets/Textures/NaturalEarthII'),
         )
@@ -119,13 +125,14 @@ export default function CesiumViewer() {
 
         const viewer = new Cesium.Viewer(container, {
           baseLayer: new Cesium.ImageryLayer(localImagery),
-          baseLayerPicker: false, geocoder: false, animation: false, timeline: false,
+          baseLayerPicker: false, geocoder: Cesium.IonGeocodeProviderType.GOOGLE, animation: false, timeline: false,
           infoBox: false, selectionIndicator: false, navigationHelpButton: false,
           sceneModePicker: false, fullscreenButton: false,
           requestRenderMode: false, maximumRenderTimeChange: Infinity,
         })
         viewerRef.current = viewer
         cesiumRef.current = Cesium
+        photorealisticRef.current = createPhotorealisticMode(viewer, Cesium, ionToken, setPhotorealistic)
         let lastWidth = container.clientWidth
         let lastHeight = container.clientHeight
         resizeObserver = new ResizeObserver(() => {
@@ -219,25 +226,24 @@ export default function CesiumViewer() {
             osmLayer = viewer.imageryLayers.addImageryProvider(provider)
             osmLayer.show = imageryVisibleRef.current
             setImagerySource('OpenStreetMap map')
-            removeOsmError = provider.errorEvent.addEventListener(() => {
+            removeOsmError = provider.errorEvent.addEventListener(error => {
               if (cancelled || viewer.isDestroyed()) return
               removeOsmError?.()
               removeOsmError = undefined
               viewer.imageryLayers.remove(osmLayer, true)
               osmLayer = undefined
               setImagerySource('Bundled overview')
-              warn('Online map tiles are unavailable; showing the bundled overview.')
+              warn(`OpenStreetMap tiles failed (${describeProviderError(error)}); showing the bundled overview.`)
               viewer.scene.requestRender()
             })
             viewer.scene.requestRender()
-          } catch { warn('Online map tiles are unavailable; showing the bundled overview.') }
+          } catch (error) { warn(`Online map tiles unavailable (${describeProviderError(error)}); showing the bundled overview.`) }
         }
 
         if (!ionToken) {
           warn('Satellite imagery and World Terrain need a restricted Cesium ion token.')
           useOsmFallback()
         } else {
-          Cesium.Ion.defaultAccessToken = ionToken
           try {
             setImagerySource('Bundled overview · Bing Maps Aerial loading')
             const provider = await Cesium.IonImageryProvider.fromAssetId(2, { accessToken: ionToken })
@@ -255,46 +261,46 @@ export default function CesiumViewer() {
               removeIonError = undefined
               viewer.imageryLayers.remove(ionLayer, true)
               ionLayer = undefined
-              warn(`Bing Maps Aerial (asset 2) failed${error?.statusCode ? ` (HTTP ${error.statusCode})` : ''}; showing OpenStreetMap.`)
+              warn(`Bing Maps Aerial (asset 2) failed (${describeProviderError(error)}); showing OpenStreetMap.`)
               useOsmFallback()
             })
             viewer.scene.requestRender()
           } catch (error) {
-            if (!cancelled) { warn(`Bing Maps Aerial (asset 2) could not load: ${error.message}. Check token and asset access.`); useOsmFallback() }
+            if (!cancelled) { warn(`Bing Maps Aerial (asset 2) could not load (${describeProviderError(error)}); showing OpenStreetMap.`); useOsmFallback() }
           }
 
           if (!cancelled && !viewer.isDestroyed()) {
             try {
               setTerrainSource('Ellipsoid surface · World Terrain loading')
               const terrain = Cesium.Terrain.fromWorldTerrain({ requestVertexNormals: true })
-              removeTerrainError = terrain.errorEvent.addEventListener(() => {
+              removeTerrainError = terrain.errorEvent.addEventListener(error => {
                 if (cancelled || viewer.isDestroyed()) return
                 viewer.terrainProvider = new Cesium.EllipsoidTerrainProvider()
                 viewer.scene.globe.enableLighting = false
                 worldTerrainRef.current = null
                 setTerrainAvailable(false)
                 setTerrainSource('Ellipsoid surface')
-                warn('World Terrain is unavailable; using a smooth ellipsoid surface.')
+                warn(`World Terrain (asset 1) unavailable (${describeProviderError(error)}); using an ellipsoid surface.`)
               })
               removeTerrainReady = terrain.readyEvent.addEventListener(provider => {
                 if (cancelled || viewer.isDestroyed()) return
                 worldTerrainRef.current = provider
                 setTerrainAvailable(true)
                 if (terrainEnabledRef.current) setTerrainSource('Cesium World Terrain (loading tiles)')
-                else viewer.terrainProvider = new Cesium.EllipsoidTerrainProvider()
+                else { viewer.terrainProvider = new Cesium.EllipsoidTerrainProvider(); setTerrainSource('Ellipsoid surface') }
                 const noon = new Date()
                 noon.setUTCHours(6, 0, 0, 0) // Simulated local noon keeps the island readable at night.
                 viewer.clock.currentTime = Cesium.JulianDate.fromDate(noon)
                 viewer.clock.shouldAnimate = false
                 viewer.scene.globe.enableLighting = terrainEnabledRef.current
-                removeTerrainTileError = provider.errorEvent.addEventListener(() => {
+                removeTerrainTileError = provider.errorEvent.addEventListener(error => {
                   if (cancelled || viewer.isDestroyed()) return
                   viewer.terrainProvider = new Cesium.EllipsoidTerrainProvider()
                   viewer.scene.globe.enableLighting = false
                   worldTerrainRef.current = null
                   setTerrainAvailable(false)
                   setTerrainSource('Ellipsoid surface')
-                  warn('World Terrain tiles are unavailable; using a smooth ellipsoid surface.')
+                  warn(`World Terrain tiles failed (${describeProviderError(error)}); using an ellipsoid surface.`)
                 })
                 removeTerrainProgress = viewer.scene.globe.tileLoadProgressEvent.addEventListener(() => {
                   if (!cancelled && !viewer.isDestroyed() && viewer.terrainProvider === provider && viewer.scene.globe.tilesLoaded) setTerrainSource('Cesium World Terrain (asset 1)')
@@ -302,7 +308,7 @@ export default function CesiumViewer() {
                 viewer.scene.requestRender()
               })
               viewer.scene.setTerrain(terrain)
-            } catch (error) { setTerrainSource('Ellipsoid surface'); warn(`World Terrain could not start: ${error.message}. Using a smooth ellipsoid surface.`) }
+            } catch (error) { setTerrainSource('Ellipsoid surface'); warn(`World Terrain could not start (${describeProviderError(error)}). Using an ellipsoid surface.`) }
           }
         }
       } catch {
@@ -331,6 +337,8 @@ export default function CesiumViewer() {
       morphCleanupRef.current?.()
       morphCleanupRef.current = null
       worldTerrainRef.current = null
+      photorealisticRef.current?.destroy()
+      photorealisticRef.current = null
       if (viewerRef.current) {
         if (!viewerRef.current.isDestroyed()) viewerRef.current.destroy()
         viewerRef.current = null
@@ -417,6 +425,7 @@ export default function CesiumViewer() {
     withViewer((viewer, Cesium) => {
       if (switchingMode) return
       const next = viewer.scene.mode === Cesium.SceneMode.SCENE2D ? '3D' : '2D'
+      if (next === '2D' && (photorealistic.active || photorealistic.loading)) photorealisticRef.current?.disable()
       setSwitchingMode(true)
       morphCleanupRef.current?.()
       const remove = viewer.scene.morphComplete.addEventListener(() => {
@@ -431,6 +440,23 @@ export default function CesiumViewer() {
       const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.6
       if (next === '2D') viewer.scene.morphTo2D(duration)
       else viewer.scene.morphTo3D(duration)
+    })
+  }
+
+  function togglePhotorealistic() {
+    if (photorealistic.active || photorealistic.loading) photorealisticRef.current?.disable()
+    else void photorealisticRef.current?.enable()
+  }
+
+  function inspectLocation(location, headingDegrees, range) {
+    withViewer((viewer, Cesium) => {
+      const target = ISLAND_MAP[location]
+      viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(
+        Cesium.Cartesian3.fromDegrees(target.longitude, target.latitude), 250,
+      ), {
+        duration: 0.8,
+        offset: new Cesium.HeadingPitchRange(Cesium.Math.toRadians(headingDegrees), Cesium.Math.toRadians(-55), range),
+      })
     })
   }
 
@@ -459,12 +485,12 @@ export default function CesiumViewer() {
   }
 
   const isReady = status === 'ready'
-  return <div className={`explorer-viewer-shell ${sidebarCollapsed && status !== 'error' ? 'is-sidebar-collapsed' : ''}`} ref={shellRef}>
+  return <div className={`explorer-viewer-shell ${sidebarCollapsed && status !== 'error' ? 'is-sidebar-collapsed' : ''} ${photorealistic.active ? 'is-photorealistic' : ''}`} ref={shellRef}>
     <LocationExplorer viewer={viewerRef.current} Cesium={cesiumRef.current} mapReady={isReady} markersVisible={markersVisible} collapsed={sidebarCollapsed && status !== 'error'} onToggleSidebar={() => setSidebarCollapsed(value => !value)} onOpenSidebar={() => setSidebarCollapsed(false)} />
     <div className="explorer-map-stage">
     <div className="explorer-viewer" ref={containerRef} tabIndex={0} role="region" aria-label="Interactive map of Saint Martin's Island and Chera Dwip" aria-describedby="explorer-map-keyboard" onKeyDown={keyboardMap} />
     {isReady && <>
-      <div className="explorer-map-badge"><span>SAINT MARTIN / BANGLADESH</span><strong>{mode === '3D' ? 'A different perspective.' : 'The island, at a glance.'}</strong><small>{imageryVisible ? imagerySource : 'Imagery hidden'} · {terrainSource}</small></div>
+      <div className="explorer-map-badge"><span>SAINT MARTIN / BANGLADESH</span><strong>{mode === '3D' ? 'A different perspective.' : 'The island, at a glance.'}</strong><small>{photorealistic.active ? 'Google Photorealistic 3D Tiles · local detail unverified' : `${imageryVisible ? imagerySource : 'Imagery hidden'} · ${terrainSource}`}</small>{warnings.length > 0 && <small role="alert">{warnings.at(-1)}</small>}</div>
       <div className="explorer-controls" role="group" aria-label="Map controls">
         <button type="button" className="explorer-compass" onClick={resetNorth} disabled={mode === '2D'} aria-label="Reset compass to north" title="Reset compass to north"><span style={{ transform: `rotate(${-heading}deg)` }}>N ↑</span></button>
         <div className="explorer-control-row"><button type="button" onClick={() => zoom('in')} aria-label="Zoom in">+</button><button type="button" onClick={() => zoom('out')} aria-label="Zoom out">−</button></div>
@@ -473,14 +499,23 @@ export default function CesiumViewer() {
           <div className="explorer-control-row"><button type="button" onClick={() => changeOrientation(0, -10)} disabled={mode === '2D'} aria-label="Tilt down">↓</button><button type="button" onClick={() => changeOrientation(0, 10)} disabled={mode === '2D'} aria-label="Tilt up">↑</button></div>
         </details>
         <button type="button" onClick={() => withViewer((viewer, Cesium) => frameIsland(viewer, Cesium, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.8))}>Reset Island View</button>
+        <button type="button" onClick={() => inspectLocation('mainIsland', 0, 2500)} disabled={mode === '2D' || photorealistic.active}>Inspect building extrusion</button>
         <div className="explorer-control-row"><button type="button" onClick={toggleMode} disabled={switchingMode}>{switchingMode ? 'Switching…' : mode === '3D' ? '2D map' : '3D view'}</button><button type="button" onClick={toggleFullscreen}>{fullscreen ? 'Exit full screen' : 'Full screen'}</button></div>
+        <button type="button" onClick={togglePhotorealistic} disabled={!ionToken || mode === '2D'}>{photorealistic.active || photorealistic.loading ? 'Restore aerial map' : 'Test Photorealistic 3D'}</button>
+        <small role="status">{photorealistic.message}</small>
+        {photorealistic.active && <details className="explorer-orientation"><summary>Coverage views</summary>
+          <button type="button" onClick={() => inspectLocation('mainIsland', 0, 6500)}>Main island · wide</button>
+          <button type="button" onClick={() => inspectLocation('mainIsland', 180, 2500)}>Main island · reverse</button>
+          <button type="button" onClick={() => inspectLocation('cheraDwip', 0, 3000)}>Chera Dwip · wide</button>
+          <button type="button" onClick={() => inspectLocation('cheraDwip', 180, 1200)}>Chera Dwip · reverse</button>
+        </details>}
       </div>
       <details className="explorer-layer-panel" name="explorer-map-tools">
         <summary><Icon name="island" size={18} />Map layers &amp; legend</summary>
         <div className="explorer-layer-list">
           <label><input type="checkbox" checked={imageryVisible} onChange={toggleImagery} /><span>Imagery <small>({imagerySource})</small></span></label>
           <label title={terrainAvailable ? '' : 'A Cesium World Terrain token and loaded provider are required'}><input type="checkbox" checked={terrainAvailable && terrainEnabled} disabled={!terrainAvailable} onChange={toggleTerrain} /><span>World Terrain <small>({terrainAvailable ? terrainEnabled ? 'on' : 'off' : 'unavailable'})</small></span></label>
-          <BuildingVisualization viewer={viewerRef.current} Cesium={cesiumRef.current} ionToken={ionToken} geographicSources={geographicSourcesRef.current} geographyRevision={geographyLayers.filter(layer => layer.status === 'ready').length} />
+          <BuildingVisualization viewer={viewerRef.current} Cesium={cesiumRef.current} ionToken={ionToken} geographicSources={geographicSourcesRef.current} geographyRevision={geographyLayers.filter(layer => layer.status === 'ready').length} photorealisticActive={photorealistic.active} />
           <WasteMapLayer viewer={viewerRef.current} Cesium={cesiumRef.current} />
           {geographyMeta && <p>Extracted {geographyMeta.retrievedAt}. {geographyMeta.verification}.</p>}
           {geographyLayers.length === 0 && <p>Loading local map data…</p>}

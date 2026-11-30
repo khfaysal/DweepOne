@@ -22,6 +22,8 @@
 .explorer-viewer{width:100%;height:100%;position:absolute;inset:0}
 .explorer-viewer:focus-visible{outline-offset:-4px!important;z-index:1}
 .explorer-viewer-shell .cesium-viewer-bottom{left:auto;right:8px;bottom:46px;max-width:calc(100% - 16px)}
+.explorer-viewer-shell:not(.is-photorealistic) .cesium-viewer-toolbar{display:none}
+.explorer-viewer-shell.is-photorealistic .cesium-viewer-toolbar{right:145px}
 .explorer-discovery{min-width:0;min-height:0;display:flex;flex-direction:column;background:#0b3437;border-right:1px solid var(--island-border);z-index:2}
 .explorer-discovery-content{min-height:0;flex:1;display:flex;flex-direction:column}
 .explorer-sidebar-toggle{display:flex;align-items:center;justify-content:center;gap:.5rem;flex:none;min-height:44px;margin:.5rem .7rem;padding:.4rem .55rem;border:1px solid var(--island-border);border-radius:8px;background:#17484a;color:var(--island-text);font-size:.8125rem}

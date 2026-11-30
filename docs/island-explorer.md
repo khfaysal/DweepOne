@@ -68,6 +68,12 @@ With `VITE_CESIUM_ION_TOKEN` in the repository root `.env.local`, the viewer req
 
 ## Security, performance and verification
 
+The optional **Test Photorealistic 3D** control uses Cesium's ion-hosted Google 3D Tiles asset (2275207) with the existing token and Google geocoder. It hides the globe while 3D tiles are shown and restores the previous map view on exit or failure. Four oblique coverage views provide wide and reverse angles over Saint Martin and Chera Dwip. Visible tiles do not establish textured buildings or vegetation on either island; coverage requires browser inspection of those views. The mode remains off by default. Its credits are displayed on screen. Local footprints are the initial building source; the map's building inspection control flies to an oblique 2.5 km view.
+
+On 30 November 2026, the locally configured token was detected but ion returned `401 INVALID_TOKEN` for assets 1, 2, 96188, and 2275207. This prevents local verification of Bing imagery, World Terrain, OSM Buildings, and photorealistic mesh coverage until the token is replaced or corrected. The UI shows the actual fallback providers and failure details without displaying credentials.
+
+On 1 December 2026, a fresh token in root `.env.local` returned HTTP 200 for all four asset endpoints. The Google tileset metadata loaded through Cesium; this does not verify textured island coverage. Restart Vite after changing `.env.local` so its browser bundle uses the current token.
+
 Public responses omit private reporter, business owner and internal review fields; role checks run on the server. OSM facilities and unreviewed emergency points are not promoted as verified. The list remains usable when Cesium/WebGL or the places API fails, with retry states. Cesium is loaded only on the explorer route, the viewer and listeners are cleaned up on exit, markers reuse data sources, and tile activity returns to request-render mode after settling. Building tiles have a bounded cache; approved GLB models would load sequentially. [Phase 9 test record](island-explorer-testing.md) reports 41 passing tests, 2 skipped MongoDB integration tests, a passing production build and routing test, and actual asset sizes. No lint script is configured. Browser/device measurements for this final pass and live MongoDB reads are unverified.
 
 ## Limitations and next work

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createBuildingLayers } from './buildingLayers.js'
 import { BUILDINGS } from './buildingConfig.js'
 
-export default function BuildingVisualization({ viewer, Cesium, ionToken, geographicSources, geographyRevision }) {
+export default function BuildingVisualization({ viewer, Cesium, ionToken, geographicSources, geographyRevision, photorealisticActive = false }) {
   const controller = useRef(null)
   const [state, setState] = useState({ source: 'footprints', loading: true, modelsEnabled: false })
   const [selection, setSelection] = useState('')
@@ -12,10 +12,11 @@ export default function BuildingVisualization({ viewer, Cesium, ionToken, geogra
       onStatus: patch => setState(value => ({ ...value, ...patch })), onSelection: setSelection,
     })
     controller.current = layers
-    void layers.setSource(ionToken ? 'osm' : 'footprints')
+    void layers.setSource('footprints')
     return () => { layers.destroy(); controller.current = null }
   }, [viewer, Cesium, ionToken, geographicSources])
   useEffect(() => { controller.current?.updateVisibility() }, [geographyRevision])
+  useEffect(() => { controller.current?.setSuppressed(photorealisticActive) }, [photorealisticActive])
 
   return <fieldset className="explorer-buildings">
     <legend>3D buildings &amp; landmarks</legend>
