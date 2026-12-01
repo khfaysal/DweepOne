@@ -5,11 +5,9 @@ import seaRouteBanner from './assets/searoute-banner.jpg'
 import { SeaContent, SeaArt } from './SeaPage'
 import { seaCategories } from '../../shared/sea-categories'
 import seaBanner from './assets/sea-banner.jpg'
-import { RideContent, RideArt } from './RidePage'
-import { rideCategories } from '../../shared/ride-categories'
+import { RideContent, RideArt, clientRideCategories } from './RidePage'
 import rideBanner from './assets/ride-banner.jpg'
-import { FoodContent, FoodArt } from './FoodPage'
-import { foodCategories } from '../../shared/food-categories'
+import { FoodContent, FoodArt, clientFoodCategories } from './FoodPage'
 import foodBanner from './assets/food-banner.webp'
 import stayBanner from './assets/stay-banner.jpeg'
 import { StayContent, StayArt } from './StayPage'
@@ -46,7 +44,7 @@ const categories = [
     id: 'ride', number: '01', eyebrow: 'GET AROUND', title: 'Island rides', icon: 'ride',
     description: 'Choose a simple way to move around the island. Availability and road suitability are confirmed by the owner.',
     accent: '#e8a84a',
-    items: rideCategories,
+    items: clientRideCategories,
   },
   {
     id: 'stay', number: '02', eyebrow: 'REST BY THE SEA', title: 'Stay', icon: 'stay',
@@ -58,7 +56,7 @@ const categories = [
     id: 'eat', number: '03', eyebrow: 'TASTE THE ISLAND', title: 'Food & Drinks', icon: 'food',
     description: 'Explore island flavours, discover local food spots, and see what vendors are serving before you visit.',
     accent: '#dc7358',
-    items: foodCategories,
+    items: clientFoodCategories,
   },
   {
     id: 'water', number: '04', eyebrow: 'INTO THE BLUE', title: 'Sea experiences', icon: 'water',

@@ -1,8 +1,9 @@
+import { ServiceListingHeading } from '../shared/ServiceListingHeading'
 import { TableReservations } from './TableReservations'
 import { seaRouteCategories } from '../shared/searoute-categories'
 import { seaCategories } from '../shared/sea-categories'
 import { rideCategories } from '../shared/ride-categories'
-import { foodCategories, foodListingTitle, foodCategoryTitle } from '../shared/food-categories'
+import { foodCategories, foodListingTitle } from '../shared/food-categories'
 import { stayCategories } from '../shared/stay-categories'
 import { selectedPhotos, uploadPhotos } from './service-photos'
 import { Profile } from './Profile'
@@ -110,14 +111,14 @@ function VendorWorkspace(props) {
         <Status value={business.status}/></div><p>{business.location || 'Location not added'} · {business.category}</p>
         <ReviewFeedback business={business}/></section>}
       {active === 'home' && <section className="ws-card"><h2>{selected ? 'Business portfolio' : 'Register your first business'}</h2>
-        {rows.length ? <div className="ws-portfolio">{rows.map(row => <article key={row._id}><BusinessVisual business={row} compact/><div className="ws-portfolio-body"><Status value={row.status}/><h3><a href={link('businesses', row._id)}>{foodListingTitle(row)}</a></h3>{row.category === 'restaurant' && row.dishName && <p className="ws-muted">{row.name}</p>}<p>{row.description}</p><span className="ws-muted">{row.location || 'Saint Martin’s Island'}</span></div></article>)}</div> :
+        {rows.length ? <div className="ws-portfolio">{rows.map(row => <article key={row._id}><BusinessVisual business={row} compact/><div className="ws-portfolio-body"><Status value={row.status}/><ServiceListingHeading listing={row} href={link('businesses', row._id)}/><p>{row.description}</p><span className="ws-muted">{row.location || 'Saint Martin’s Island'}</span></div></article>)}</div> :
           <p>Submit your hotel, restaurant, or tourism service for review.</p>}
         <a className="ws-button" href={link(rows.length ? 'businesses' : 'add-services')}>{rows.length ? 'Manage service posts' : 'Add Services'}</a></section>}
       {active === 'businesses' && <>
         <section className="ws-card"><h2>All your service posts</h2><p>Track every submission and its admin review status. Approved posts are visible to clients.</p>
         {rows.length ? <div className="ws-portfolio">{rows.map(business => <article key={business._id}>
           <BusinessVisual business={business} compact/>
-          <div className="ws-portfolio-body"><div className="ws-section-title"><div><span className="ws-kicker">SERVICE POST</span><h3>{foodListingTitle(business)}</h3>{business.category === 'restaurant' && <p>{business.dishName && <>{business.name} · </>}{foodCategoryTitle(business)}</p>}</div><Status value={business.status}/></div>
+          <div className="ws-portfolio-body"><div className="ws-section-title"><div><span className="ws-kicker">SERVICE POST</span><ServiceListingHeading listing={business}/></div><Status value={business.status}/></div>
             <p className="ws-business-bio">{business.description}</p>
             <div className="ws-business-meta"><span>{business.location || 'Location not added'}</span><span>{business.contact || 'Contact not added'}</span></div>
             <ReviewFeedback business={business}/>

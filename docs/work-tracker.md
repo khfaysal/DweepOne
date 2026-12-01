@@ -46,6 +46,10 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 
 | T-026 | Resolve food-menu PR conflicts against master while preserving map and restaurant functionality | Codex | `feat/food-menu-listings` | `src/client/src/explorer/`, `src/client/src/main.jsx`, `tests/panel-routing.js`, `docs/work-tracker.md` | Review; 86 tests passed, 3 database tests skipped; build and routing passed; merge not committed | 2026-12-02 | — |
 
+| T-027 | Match dish and restaurant typography across client, admin and vendor listings | Codex | `feat/food-menu-listings` | `src/shared/ServiceListingHeading.jsx`, `src/shared/service-listing-heading.css`, `src/client/src/FoodPage.jsx`, `src/super-admin/SuperAdminPanel.jsx`, `src/vendor/VendorPanel.jsx`, `docs/work-tracker.md` | Review; shared heading used in food cards, admin review/dialog/provider lists and vendor portfolio; production build passed; not committed | 2026-12-02 | — |
+| T-028 | Remove Rickshaw Vans and Easy-bikes from client ride section | Antigravity | `feat/food-menu-listings` | `src/client/src/RidePage.jsx`, `src/client/src/main.jsx`, `docs/work-tracker.md` | Review; 86 tests passed (3 database tests skipped), production build and routing test passed; not committed | 2026-12-02 | — |
+| T-029 | Remove Biryani, Regular Meals and Restaurants from client Food & Drinks | Antigravity | `feat/food-menu-listings` | `src/client/src/FoodPage.jsx`, `src/client/src/main.jsx`, `docs/work-tracker.md` | Review; 86 tests passed (3 database tests skipped), production build and routing test passed; not committed | 2026-12-02 | — |
+
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
 ## Daily coordination
