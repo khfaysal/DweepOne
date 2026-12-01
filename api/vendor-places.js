@@ -1,1 +1,1 @@
-﻿export { default } from '../src/server/routes/vendor-places.js'
+export { default } from '../src/server/routes/vendor-places.js'

@@ -40,7 +40,6 @@ export function createPhotorealisticMode(viewer, Cesium, ionToken, onStatus) {
         cacheBytes: 128 * 1024 * 1024,
         maximumCacheOverflowBytes: 64 * 1024 * 1024,
         showCreditsOnScreen: true,
-        enableCollision: true,
       })
       if (disposed || version !== generation || viewer.isDestroyed()) { loaded.destroy(); return }
       tileset = viewer.scene.primitives.add(loaded)

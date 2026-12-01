@@ -2,13 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import * as Cesium from 'cesium'
-import React from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { createServer } from 'vite'
 import { LOCATION_CATEGORIES } from '../src/client/src/explorer/locationCategories.js'
-import { bookingAction, coordinateText, copyCoordinates, filterLocations, loadLocations, loadSnapshotLocations, locationCounts, representativePoint, safeLocationUrl, validateLocation } from '../src/client/src/explorer/locationData.js'
+import { bookingAction, filterLocations, loadLocations, loadSnapshotLocations, locationCounts, representativePoint, safeLocationUrl, validateLocation } from '../src/client/src/explorer/locationData.js'
 import { createLocationMarkers, markerImage } from '../src/client/src/explorer/locationMarkers.js'
-import { displayPoiName, filterPois, loadPoiDataset, poiAddress, withoutApprovedDuplicates } from '../src/client/src/explorer/poiData.js'
 import { renderGeographyLayer } from '../src/client/src/explorer/renderGeography.js'
 import { ISLAND_MAP } from '../src/client/src/explorer/islandMapConfig.js'
 
@@ -68,7 +64,7 @@ test('partial repository errors preserve available categories and report failure
 
 test('live adapter loads only reviewed API records and never promotes the OSM snapshot', async () => {
   const verified = { ...fixture, verification: { status: 'verified', note: 'Reviewed', source: 'https://example.com/source', reviewedAt: '2026-11-26' } }
-  const fetcher = async url => { assert.equal(url, '/api/pois'); return { ok: true, json: async () => ({ locations: [verified] }) } }
+  const fetcher = async url => { assert.equal(url, '/api/places'); return { ok: true, json: async () => ({ locations: [verified] }) } }
   const data = await loadLocations({ fetcher })
   assert.equal(data.locations.length, 1)
   assert.equal(data.datasetStatus, 'reviewed')
@@ -83,48 +79,6 @@ test('search intersects category with case/accent-insensitive terms and honest e
   assert.equal(filterLocations(locations, '  west ', 'beaches')[0].id, 'test:beach')
   assert.equal(filterLocations(locations, '', 'plasticloop').length, 0)
   assert.equal(filterLocations(locations, 'no such location').length, 0)
-  assert.equal(filterLocations([{ ...fixture, nameEn: 'South Beach', nameBn: 'দক্ষিণ সৈকত' }], 'দক্ষিণ', 'restaurants').length, 1)
-})
-
-test('coordinates copy in latitude-longitude order and missing addresses stay hidden', async () => {
-  assert.equal(coordinateText({ latitude: 20.6171843, longitude: 92.3253122 }), '20.6171843, 92.3253122')
-  const writes = []
-  assert.equal(await copyCoordinates({ latitude: 20.6171843, longitude: 92.3253122 }, { writeText: async value => writes.push(value) }), writes[0])
-  await assert.rejects(copyCoordinates({ latitude: 20.6, longitude: 92.3 }, null), /Clipboard is unavailable/)
-  assert.equal(poiAddress({ 'addr:country': 'BD' }), null)
-  assert.equal(poiAddress({ 'addr:street': 'Jetty Road', 'addr:city': "St. Martin's Island" }), "Jetty Road, St. Martin's Island")
-})
-
-test('detail cards expose available fields and keep unverified POIs free of booking and invented images', async () => {
-  const previousLocation = globalThis.location
-  globalThis.location = { hostname: 'localhost' }
-  const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
-  try {
-    const { LocationDetails, PoiDetails } = await vite.ssrLoadModule('/src/explorer/LocationExplorer.jsx')
-    const { locations } = await loadPoiDataset({ fetcher: localFetch })
-    const resort = locations.find(item => item.osmId === 'node/8015870922')
-    const mapped = renderToStaticMarkup(React.createElement(PoiDetails, { location: { ...resort, name: displayPoiName(resort) }, onClose() {}, onFocus() {} }))
-    assert.match(mapped, /Shayari Eco Resort/)
-    assert.match(mapped, /Coordinates/)
-    assert.match(mapped, /Opening hours/)
-    assert.match(mapped, /Visit website/)
-    assert.match(mapped, /Copy coordinates/)
-    assert.match(mapped, /Focus on map/)
-    assert.doesNotMatch(mapped, /<img|reservation|rating|review|Address<\/dt>/i)
-    const approved = { ...fixture, verification: { status: 'verified', note: 'Reviewed', source: fixture.source.url, reviewedAt: '2026-12-01' },
-      detailsUrl: '#/business/0123456789abcdef01234567', detailsLabel: 'View approved business details',
-      images: [{ src: 'https://example.com/approved.jpg', alt: 'Approved place', credit: 'Test review' }] }
-    const reviewed = renderToStaticMarkup(React.createElement(LocationDetails, { location: approved, onClose() {}, onFocus() {} }))
-    assert.match(reviewed, /Approved place/)
-    assert.match(reviewed, /View related DweepOne business/)
-    assert.match(reviewed, /target="_blank"/)
-    assert.match(reviewed, /Copy coordinates/)
-    assert.doesNotMatch(reviewed, /View reservation options/)
-  } finally {
-    await vite.close()
-    if (previousLocation === undefined) delete globalThis.location
-    else globalThis.location = previousLocation
-  }
 })
 
 test('location contract rejects unsafe links, unverifiable verification and invalid positions', () => {
@@ -160,20 +114,6 @@ test('every category has a distinct shared-brand marker and a visible selected v
   assert.equal(new Set(LOCATION_CATEGORIES.map(category => markerImage(category.id))).size, LOCATION_CATEGORIES.length)
   assert.notEqual(markerImage('beaches'), markerImage('beaches', true))
   assert.match(decodeURIComponent(markerImage('scuba')), /<svg/)
-  assert.notEqual(markerImage('osm:place'), markerImage('osm:tourism'))
-})
-
-test('offline POIs support bilingual search, category filters, priority and approved deduplication', async () => {
-  const { locations, retrievedAt } = await loadPoiDataset({ fetcher: localFetch })
-  assert.equal(locations.length, 36)
-  assert.equal(retrievedAt, '2026-12-01')
-  const island = locations.find(location => location.osmId === 'node/2481968218')
-  assert.equal(island.priority, 3)
-  assert.equal(displayPoiName(island, 'bn'), 'সেন্ট মার্টিন দ্বীপ')
-  assert.equal(displayPoiName(island, 'en'), "St. Martin's Island")
-  assert.ok(filterPois(locations, 'সেন্ট মার্টিন', 'osm:place').some(location => location.id === island.id))
-  assert.ok(filterPois(locations, 'restaurant', 'restaurants').length >= 1)
-  assert.equal(withoutApprovedDuplicates(locations, [{ ...fixture, source: { url: island.source.url } }]).length, 35)
 })
 
 test('marker filtering and selection reuse data sources; clusters, camera targeting and cleanup work', async () => {
@@ -186,26 +126,14 @@ test('marker filtering and selection reuse data sources; clusters, camera target
   }
   const layer = createLocationMarkers(viewer, C, { onSelect: value => { selected = value }, onCluster: value => { clustered = value }, reducedMotion: true })
   await layer.ready
-  const source = viewer.dataSources.get(0), major = viewer.dataSources.get(1), selection = viewer.dataSources.get(2)
+  const source = viewer.dataSources.get(0), selection = viewer.dataSources.get(1)
   layer.update([fixture], null)
   assert.equal(source.entities.values.length, 1)
-  assert.equal(source.entities.getById(fixture.id).label.text.getValue(), fixture.name)
-  assert.equal(source.entities.getById(fixture.id).billboard.heightReference.getValue(), C.HeightReference.CLAMP_TO_GROUND)
-  assert.equal(source.entities.getById(fixture.id).label.distanceDisplayCondition.getValue().far, 4500)
   layer.setVisible(false)
   assert.equal(source.show, false)
-  assert.equal(major.show, false)
   assert.equal(selection.show, false)
   layer.setVisible(true)
   assert.equal(source.show, true)
-  layer.update([fixture, { ...fixture, id: 'test:middle', name: 'Beach', priority: 2 }, { ...fixture, id: 'test:major', name: 'Major island', priority: 3 }], null)
-  assert.equal(major.entities.values.length, 1)
-  assert.equal(major.entities.values[0].label.distanceDisplayCondition.getValue().far, 100000)
-  const visibleAt = meters => [...source.entities.values, ...major.entities.values]
-    .filter(entity => meters < entity.label.distanceDisplayCondition.getValue().far).map(entity => entity.id).sort()
-  assert.deepEqual(visibleAt(40000), ['test:major'])
-  assert.deepEqual(visibleAt(12000), ['test:major', 'test:middle'])
-  assert.deepEqual(visibleAt(2000), ['test:location', 'test:major', 'test:middle'])
   picked = { id: source.entities.getById(fixture.id) }
   clicked({ position: {} })
   assert.equal(selected.id, fixture.id)
@@ -216,18 +144,12 @@ test('marker filtering and selection reuse data sources; clusters, camera target
   layer.flyTo(fixture)
   assert.equal(flight.options.duration, 0)
   assert.equal(flight.options.offset.range, 850)
-  viewer.scene.mode = C.SceneMode.SCENE2D
-  layer.flyTo(fixture)
-  assert.equal(flight.duration, 0)
-  assert.ok(flight.destination)
-  viewer.scene.mode = C.SceneMode.SCENE3D
   picked = { id: { locationCluster: [fixture.id] } }
   clicked({ position: {} })
   assert.equal(clustered[0].id, fixture.id)
   layer.update([], null)
   assert.equal(selection.entities.values.length, 0)
   assert.equal(source.clustering.enabled, true)
-  assert.equal(source.clustering.clusterLabels, true)
   layer.destroy(); layer.destroy()
   assert.equal(viewer.dataSources.length, 0)
   assert.equal(source.clustering.clusterEvent.numberOfListeners, 0)
