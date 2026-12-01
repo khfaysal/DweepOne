@@ -1,1 +1,1 @@
-﻿export { default } from '../src/server/routes/admin-places.js'
+export { default } from '../src/server/routes/admin-places.js'

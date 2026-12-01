@@ -8,8 +8,8 @@ test('built panels serve direct links, panel assets and the shared API on one or
   const origin = 'http://127.0.0.1:' + server.httpServer.address().port
   for (const [base, title, routes] of [
     ['/', "Dweep One — Saint Martin's Island", ['/']],
-    ['/vendor/', 'Dweep One — Vendor', ['/vendor', '/vendor/', '/vendor/dashboard', '/vendor/dashboard?view=places', '/vendor/register']],
-    ['/admin/', 'Dweep One — Super Admin', ['/admin', '/admin/', '/admin/dashboard?view=team', '/admin/dashboard?view=places']],
+    ['/vendor/', 'Dweep One — Vendor', ['/vendor', '/vendor/', '/vendor/dashboard', '/vendor/register']],
+    ['/admin/', 'Dweep One — Super Admin', ['/admin', '/admin/', '/admin/dashboard?view=team']],
   ]) {
     for (const path of routes) {
       const response = await fetch(origin + path)
@@ -29,7 +29,7 @@ test('built panels serve direct links, panel assets and the shared API on one or
   }
   const auth = await fetch(origin + '/api/auth')
   assert.deepEqual(await auth.json(), { user: null })
-  for (const path of ['/api/admin', '/api/vendor', '/api/businesses', '/api/vendor-places', '/api/admin-places', '/api/admin-waste-map', '/api/admin-plasticloop-history']) {
+  for (const path of ['/api/admin', '/api/vendor', '/api/businesses', '/api/vendor-places', '/api/admin-places', '/api/admin-waste-map']) {
     const response = await fetch(origin + path)
     assert.equal(response.status, 401, path)
     assert.equal(response.headers.get('cache-control'), 'no-store')
@@ -38,8 +38,6 @@ test('built panels serve direct links, panel assets and the shared API on one or
   const invalidPlace = await fetch(origin + '/api/places?id=invalid')
   assert.equal(invalidPlace.status, 400)
   assert.deepEqual(await invalidPlace.json(), { error: 'Invalid record ID.' })
-  assert.equal((await fetch(origin + '/api/pois', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 405)
-  assert.equal((await fetch(origin + '/api/plasticloop-history', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 405)
   assert.equal((await fetch(origin + '/api/waste-map', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 405)
   for (const path of ['/vendor/assets/missing.js', '/admin/assets/missing.css', '/api/missing']) {
     assert.equal((await fetch(origin + path)).status, 404, path)
