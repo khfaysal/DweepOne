@@ -116,4 +116,9 @@ test('scanPayload and sea-route-visitors route validate inputs and methods', asy
   await handler({ method: 'DELETE', headers: {} }, res)
   assert.equal(statusCode, 405)
   assert.equal(payload.error, 'Method unavailable.')
+
+  // Public POST validates payload before database access and requires no auth cookie.
+  await handler({ method: 'POST', headers: { 'content-type': 'application/json' }, body: { direction: 'invalid' } }, res)
+  assert.equal(statusCode, 400)
+  assert.equal(payload.error, 'Choose an incoming or outgoing direction.')
 })

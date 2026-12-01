@@ -60,7 +60,7 @@ export function SeaRouteContent() {
   const [visitorData, setVisitorData] = useState({ count: 0, date: '' })
   const [visitorStatus, setVisitorStatus] = useState('loading')
   const [visitorError, setVisitorError] = useState('')
-  const [scanNotice, setScanNotice] = useState('')
+  const [welcomeScan, setWelcomeScan] = useState(null)
   const [scanning, setScanning] = useState(false)
 
   const scanUrl = `${window.location.origin}${window.location.pathname}#/service/transfer?scan=incoming`
@@ -80,14 +80,14 @@ export function SeaRouteContent() {
   const recordIncomingScan = useCallback(() => {
     setScanning(true)
     setVisitorError('')
-    setScanNotice('')
+    setWelcomeScan(null)
     return request('sea-route-visitors', {
       direction: 'incoming',
       scanId: crypto.randomUUID(),
     }).then(data => {
       setVisitorData({ count: data.count, date: data.date })
       setVisitorStatus('ready')
-      if (data.counted) setScanNotice('Incoming QR scan recorded — 1 visitor added to today’s count.')
+      if (data.counted) setWelcomeScan({ count: data.count, date: data.date })
     }).catch(error => {
       setVisitorError(error.message || 'Could not record the QR scan.')
       setVisitorStatus('error')
@@ -114,7 +114,7 @@ export function SeaRouteContent() {
           if (!active) return
           setVisitorData({ count: data.count, date: data.date })
           setVisitorStatus('ready')
-          if (data.counted) setScanNotice('Incoming QR scan recorded — 1 visitor added to today’s count.')
+          if (data.counted) setWelcomeScan({ count: data.count, date: data.date })
         }).catch(error => {
           if (!active) return
           setVisitorError(error.message || 'Could not record the QR scan.')
@@ -153,6 +153,15 @@ export function SeaRouteContent() {
           <Icon name="camera" size={44} />
         </div>
 
+        {welcomeScan && <div className="searoute-welcome-banner" role="status">
+          <div>
+            <p className="dash-kicker">BOARDING CONFIRMED · NO SIGN-IN NEEDED</p>
+            <h3>Welcome to Saint Martin!</h3>
+            <p>Your arrival has been added to today’s count ({welcomeScan.count} {welcomeScan.count === 1 ? 'visitor' : 'visitors'} on {welcomeScan.date}). Enjoy your visit to Saint Martin’s Island.</p>
+          </div>
+          <button type="button" aria-label="Dismiss welcome message" onClick={() => setWelcomeScan(null)}>Dismiss</button>
+        </div>}
+
         <div className="searoute-arrival-tracker" aria-labelledby="searoute-visitor-heading">
           <div className="searoute-arrival-summary">
             <p className="dash-kicker">SAINT MARTIN BOUND · TODAY’S ARRIVALS</p>
@@ -164,7 +173,7 @@ export function SeaRouteContent() {
                 {visitorData.date && <small>{visitorData.date} · Asia/Dhaka</small>}
               </span>
             </div>
-            <p>Each passenger boarding a ship to Saint Martin scans the entry QR code once. Outgoing departures from the island do not add to today’s visitor count.</p>
+            <p>Each passenger boarding a ship to Saint Martin scans the entry QR code once — no login required. Outgoing departures from the island do not add to today’s visitor count.</p>
             <div className="searoute-arrival-actions">
               <button type="button" onClick={recordIncomingScan} disabled={scanning}>
                 {scanning ? 'Recording scan…' : 'Record 1 incoming QR scan'}
@@ -173,14 +182,13 @@ export function SeaRouteContent() {
                 Refresh count
               </button>
             </div>
-            {scanNotice && <p className="searoute-scan-status" role="status">{scanNotice}</p>}
             {visitorError && <p className="searoute-scan-error" role="alert">{visitorError}</p>}
           </div>
           <div className="searoute-qr-card">
             <QrSvg value={scanUrl} />
             <div>
               <strong>Incoming ship boarding QR</strong>
-              <small>Passengers coming to Saint Martin scan this QR code when entering the ship.</small>
+              <small>Scan without logging in when boarding a ship to Saint Martin.</small>
               <a href="#/service/transfer?scan=incoming">Open scan link ↗</a>
             </div>
           </div>

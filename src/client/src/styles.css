@@ -261,6 +261,37 @@ body:not(.welcome-locked) .emergency-trigger {
 .searoute-hero .stay-art, .searoute-hero .service-page-title p { color: #c5d9f3; }
 .searoute-content .stay-category-icon { background: #e0e7f0; color: #4c668b; }
 .searoute-content .stay-collection { background: #e2e9ef; margin-bottom: 0; }
+.searoute-welcome-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  background: #174536;
+  color: #fff;
+  border-radius: 16px;
+}
+.searoute-welcome-banner .dash-kicker { color: #b9dfc9; margin: 0; }
+.searoute-welcome-banner h3 {
+  font: 400 clamp(1.5rem, 2.5vw, 2.1rem)/1.15 Georgia, serif;
+  margin: 6px 0;
+  color: #fff;
+}
+.searoute-welcome-banner p { margin: 0; color: #e2efe9; }
+.searoute-welcome-banner button {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+@media (max-width: 620px) {
+  .searoute-welcome-banner { flex-direction: column; align-items: flex-start; }
+}
 .searoute-arrival-tracker {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 230px;
@@ -319,7 +350,6 @@ body:not(.welcome-locked) .emergency-trigger {
   border: 1px solid #c9d7e3;
 }
 .searoute-arrival-actions button:disabled { opacity: .65; cursor: wait; }
-.searoute-scan-status { margin: 12px 0 0; color: #174536 !important; font-weight: 500; }
 .searoute-scan-error { margin: 12px 0 0; color: #9c382f !important; font-weight: 500; }
 .searoute-qr-card {
   display: flex;
