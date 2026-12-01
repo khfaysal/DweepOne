@@ -8,8 +8,8 @@ import { endpoint, HttpError, textField } from '../http.js'
 import { audit, bookings, businesses, inventory, id, page, recordAudit } from '../platform.js'
 
 const grants = {
-  owner: ['overview', 'businesses', 'timeline', 'accounts', 'reservations', 'activity', 'team'],
-  reviewer: ['overview', 'businesses', 'timeline', 'activity'],
+  owner: ['overview', 'businesses', 'accounts', 'reservations', 'activity', 'team'],
+  reviewer: ['overview', 'businesses', 'activity'],
   support: ['overview', 'accounts', 'reservations'],
 }
 const transitions = {
