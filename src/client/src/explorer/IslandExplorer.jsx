@@ -12,8 +12,8 @@ export default function IslandExplorer() {
       <a href="#/" className="island-explorer-back">Back to DweepOne</a>
     </header>
     <div className="island-explorer-intro">
-      <p>Find a place, follow the coastline, or take in a new perspective. Explore Saint Martin's Island and Chera Dwip at your own pace.</p>
-      <span>SAINT MARTIN · BANGLADESH</span>
+      <p>Travel from space to Saint Martin, then move, zoom and tilt the map to explore the island.</p>
+      <span>SPACE TO SAINT MARTIN</span>
     </div>
     <CesiumViewer />
     <p className="explorer-sos-link"><a href="#/island-sos">Open Island SOS contacts and reviewed facilities</a> · Previously loaded information can be read from this device’s cache. This map does not dispatch help.</p>

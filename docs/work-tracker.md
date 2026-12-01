@@ -30,6 +30,22 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 
 | T-007 | Consolidate application code under src and update imports, tooling and documentation | Codex | `dev` (local) | `src/`, `api/`, `scripts/`, `tests/`, `docs/`, `package.json`, `vite.config.js` | Review; not committed | 2026-11-25 | — |
 
+| T-019 | Space-to-island arrival camera animation | Codex | `feat/island-arrival-flight` | `src/client/src/explorer/`, `tests/arrival-flight.test.js`, `docs/work-tracker.md` | Review; 35 tests passed, 2 skipped; production build passed; browser animation not visually verified; not committed | 2026-12-01 | — |
+
+| T-020 | Dish-first food listings and vendor-defined categories across all portals | Codex | `feat/food-menu-listings` | `src/shared/food-categories.js`, `src/vendor/VendorPanel.jsx`, `src/super-admin/SuperAdminPanel.jsx`, `src/shared/panels/WorkspaceVisuals.jsx`, `src/server/platform.js`, `src/server/routes/businesses.js`, `src/client/src/FoodPage.jsx`, `tests/food-listings.test.js`, `docs/work-tracker.md` | Review; 37 tests passed, 2 skipped; production build and routing passed; existing listings need dish names entered by vendor; not committed | 2026-12-02 | — |
+
+| T-021 | Replace My Businesses selector with all service posts and review totals | Codex | `feat/food-menu-listings` | `src/vendor/VendorPanel.jsx`, `docs/work-tracker.md` | Review; production build passed; all posts have scoped edit/delete/photo actions and review status; not committed | 2026-12-02 | — |
+
+| T-022 | Move service application form into Add Services navigation beside Reservations | Codex | `feat/food-menu-listings` | `src/vendor/VendorPanel.jsx`, `docs/work-tracker.md` | Review; production build passed; not committed | 2026-12-02 | — |
+
+| T-023 | Client restaurant table booking with vendor availability and in-app notifications | Codex | `feat/food-menu-listings` | `api/table-reservations.js`, `src/server/table-reservations.js`, `src/server/routes/table-reservations.js`, `src/client/src/`, `src/vendor/`, `scripts/local-api.js`, `tests/`, `docs/` | Review; 41 tests passed, 3 database tests skipped; production build and routing passed; live database/browser verification pending; not committed | 2026-12-02 | — |
+
+| T-024 | Compact restaurant links at bottom of Food & Drinks and dedicated restaurant detail/booking pages | Codex | `feat/food-menu-listings` | `src/client/src/FoodPage.jsx`, `src/client/src/RestaurantReservations.jsx`, `src/client/src/restaurant-reservations.css`, `src/client/src/main.jsx`, `src/server/routes/table-reservations.js`, `docs/restaurant-reservations.md` | Review; production build passed; not committed | 2026-12-02 | — |
+
+| T-025 | Named table selection and exact-table notifications | Codex | `feat/food-menu-listings` | `src/shared/restaurant-tables.js`, `src/server/table-reservations.js`, `src/server/routes/table-reservations.js`, `src/client/src/RestaurantReservations.jsx`, `src/client/src/restaurant-reservations.css`, `src/vendor/TableReservations.jsx`, `tests/table-reservations*`, `docs/restaurant-reservations.md` | Review; build passed; 43 tests passed, 3 database tests skipped; live booking verification pending; not committed | 2026-12-02 | — |
+
+| T-026 | Resolve food-menu PR conflicts against master while preserving map and restaurant functionality | Codex | `feat/food-menu-listings` | `src/client/src/explorer/`, `src/client/src/main.jsx`, `tests/panel-routing.js`, `docs/work-tracker.md` | Review; 86 tests passed, 3 database tests skipped; build and routing passed; merge not committed | 2026-12-02 | — |
+
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
 ## Daily coordination

@@ -21,8 +21,8 @@ const publicCatalogs = {
 export default endpoint(['GET', 'POST'], async (req, res) => {
   const catalog = typeof req.query.view === 'string' && Object.hasOwn(publicCatalogs, req.query.view) ? publicCatalogs[req.query.view] : null
   if (req.method === 'GET' && catalog) {
-    const rows = await (await businesses()).find({ category: catalog.category, ...(catalog.serviceType ? { serviceType: catalog.serviceType } : {}), status: 'approved', [catalog.field]: { $in: catalog.types.map(type => type.id) } },
-      { projection: { name: 1, description: 1, location: 1, mapLocation: 1, [catalog.field]: 1, photo: 1, photos: 1 } }).sort({ name: 1 }).toArray()
+    const rows = await (await businesses()).find({ category: catalog.category, ...(catalog.serviceType ? { serviceType: catalog.serviceType } : {}), status: 'approved', [catalog.field]: { $in: [...catalog.types.map(type => type.id), ...(catalog.category === 'restaurant' ? ['custom'] : [])] } },
+      { projection: { name: 1, ...(catalog.category === 'restaurant' ? { dishName: 1, foodCategoryLabel: 1, category: 1 } : {}), description: 1, location: 1, mapLocation: 1, [catalog.field]: 1, photo: 1, photos: 1 } }).sort({ name: 1 }).toArray()
     if (catalog.kind && rows.length) {
       const items = await (await inventory()).find({ businessId: { $in: rows.map(row => row._id) }, kind: catalog.kind, available: true, deleted: { $ne: true } },
         { projection: { businessId: 1, name: 1, price: 1 } }).sort({ name: 1 }).toArray()

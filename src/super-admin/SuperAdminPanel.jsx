@@ -1,3 +1,4 @@
+import { foodListingTitle, foodCategoryTitle } from '../shared/food-categories'
 import { AdminProfile } from './AdminProfile'
 import { Icon } from '../shared/Brand'
 import { VendorProfileSummary } from '../shared/panels/VendorProfileSummary'
@@ -42,7 +43,7 @@ function Review({ row, save }) {
   return <>
     <button type="button" className="ws-primary admin-review-button" onClick={() => { setOpen(true); dialog.current.showModal() }}>Review application <Icon name="check" size={18}/></button>
     <dialog className="ws-dialog admin-review-dialog" ref={dialog} aria-labelledby={headingId} onClose={() => setOpen(false)}>
-      <div className="ws-dialog-heading"><div><span className="ws-kicker">SERVICE APPLICATION</span><h2 id={headingId}>{row.name}</h2><p>{row.category} · Submitted {dayLabel(row.createdAt)}</p></div><button type="button" className="ws-dialog-close" aria-label="Close application" onClick={() => dialog.current.close()}><Icon name="close" size={20}/></button></div>
+      <div className="ws-dialog-heading"><div><span className="ws-kicker">SERVICE APPLICATION</span><h2 id={headingId}>{foodListingTitle(row)}</h2>{row.category === 'restaurant' && <p>{row.dishName && <>{row.name} · </>}{foodCategoryTitle(row)}</p>}<p>{row.category} · Submitted {dayLabel(row.createdAt)}</p></div><button type="button" className="ws-dialog-close" aria-label="Close application" onClick={() => dialog.current.close()}><Icon name="close" size={20}/></button></div>
       <Status value={row.status}/>
       <div className="admin-application-summary"><BusinessVisual business={row}/><div><h3>About this service</h3><p>{row.description}</p><dl><dt>Location</dt><dd>{row.location || 'Not provided'}</dd><dt>Business contact</dt><dd>{row.contact || 'Not provided'}</dd></dl></div></div>
 
@@ -66,7 +67,7 @@ function Review({ row, save }) {
 function BusinessList({ rows, save }) {
   return rows.length ? <div className="ws-review-grid">{rows.map(row => <article key={row._id} className="ws-business-row">
     <BusinessVisual business={row} compact/><div className="ws-review-body">
-    <div className="ws-section-title"><div><h3>{row.name}</h3><p>{row.category} · {row.location} · {dayLabel(row.createdAt)}</p></div><Status value={row.status}/></div>
+    <div className="ws-section-title"><div><h3>{foodListingTitle(row)}</h3>{row.category === 'restaurant' && <p>{row.dishName && <>{row.name} · </>}{foodCategoryTitle(row)}</p>}<p>{row.category} · {row.location} · {dayLabel(row.createdAt)}</p></div><Status value={row.status}/></div>
     <Review key={row.status + '-' + (row.revision || 0)} row={row} save={save}/></div></article>)}</div> : <p className="ws-empty">No matching businesses.</p>
 }
 function ProviderList({ rows, save }) {
