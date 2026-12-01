@@ -434,3 +434,21 @@
   .ws-portfolio, .ws-review-grid { grid-template-columns: minmax(0, 1fr); }
   .ws-portfolio-body, .ws-review-body { padding: 1rem; }
 }
+
+/* Super Admin Saint Martin timeline carousel manager */
+.timeline-upload-grid { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem; }
+.timeline-admin-preview { display: block; max-width: 24rem; max-height: 13rem; width: 100%; object-fit: cover; border-radius: .75rem; margin-top: .75rem; border: 1px solid var(--line); }
+.timeline-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; margin-top: 1rem; }
+.timeline-admin-item { border: 1px solid var(--line); border-radius: .9rem; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+.timeline-admin-thumb { position: relative; aspect-ratio: 16 / 10; background: #e8efeb; }
+.timeline-admin-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.timeline-year-badge { position: absolute; left: .75rem; top: .75rem; padding: .28rem .65rem; border-radius: 999px; background: #103e3bee; color: #fff; font-weight: 700; font-size: .875rem; }
+.timeline-admin-body { padding: 1rem; display: flex; flex-direction: column; gap: .45rem; flex: 1; }
+.timeline-admin-body h3 { margin: 0; font-size: 1.05rem; }
+.timeline-admin-body p { margin: 0; line-height: 1.5; }
+.timeline-admin-actions { margin-top: auto; padding-top: .75rem; display: flex; flex-wrap: wrap; align-items: flex-start; gap: .6rem; }
+.timeline-admin-actions details { flex: 1 1 100%; }
+.timeline-admin-actions summary { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; font-weight: 600; color: var(--accent); }
+.timeline-delete-button { display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .8rem; border-radius: .45rem; border: 1px solid #d9b5b2; background: #fdf3f2; color: #8c2f27; cursor: pointer; font: inherit; }
+.timeline-delete-button:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 620px) { .timeline-upload-grid { grid-template-columns: 1fr; } }

@@ -16,6 +16,7 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 | T-006 | Consolidate project requirements into a short SRS | Codex | `dev1` (local) | `docs/SRS.md`, `docs/project-map.md`, `docs/work-tracker.md` | Done locally; not committed | 2026-11-25 | — |
 
 | T-007 | Consolidate application code under src and update imports, tooling and documentation | Codex | `dev` (local) | `src/`, `api/`, `scripts/`, `tests/`, `docs/`, `package.json`, `vite.config.js` | Review; not committed | 2026-11-25 | — |
+| T-008 | Replace home process section with Super Admin–managed Saint Martin timeline carousel | Antigravity | `dev` | `src/server/media-folders.js`, `src/server/timeline.js`, `src/server/routes/timeline.js`, `src/server/routes/admin.js`, `api/timeline.js`, `scripts/local-api.js`, `src/super-admin/TimelineManager.jsx`, `src/super-admin/SuperAdminPanel.jsx`, `src/shared/panels/workspace.css`, `src/client/src/TimelineCarousel.jsx`, `src/client/src/main.jsx`, `src/client/src/styles.css`, `tests/timeline.test.js`, `tests/storage-layout.test.js`, `docs/work-tracker.md` | Review; 37 tests passed (2 database tests skipped), production build and routing test passed; not committed | 2026-12-02 | — |
 
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
