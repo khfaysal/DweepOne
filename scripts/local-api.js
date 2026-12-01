@@ -7,7 +7,6 @@ const handlers = {
   '/api/businesses': () => import('../src/server/routes/businesses.js'),
   '/api/vendor': () => import('../src/server/routes/vendor.js'),
   '/api/images': () => import('../src/server/routes/images.js'),
-  '/api/timeline': () => import('../src/server/routes/timeline.js'),
   '/api/places': () => import('../src/server/routes/places.js'),
   '/api/vendor-places': () => import('../src/server/routes/vendor-places.js'),
   '/api/admin-places': () => import('../src/server/routes/admin-places.js'),
