@@ -1,50 +1,76 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../../../shared/Brand'
 import { CATEGORY_BY_ID, LOCATION_CATEGORIES } from './locationCategories.js'
-import { bookingAction, filterLocations, loadLocations, locationCounts, safeLocationUrl } from './locationData.js'
+import { bookingAction, coordinateText, copyCoordinates, filterLocations, loadLocations, locationCounts, safeLocationUrl } from './locationData.js'
 import { createLocationMarkers } from './locationMarkers.js'
-import { displayPoiName, filterPois, loadPoiDataset, POI_CATEGORIES, POI_CATEGORY_BY_ID, withoutApprovedDuplicates } from './poiData.js'
+import { displayPoiName, filterPois, loadPoiDataset, poiAddress, POI_CATEGORIES, POI_CATEGORY_BY_ID, withoutApprovedDuplicates } from './poiData.js'
 
 export function LocationImage({ image }) {
   const [failed, setFailed] = useState(false)
-  if (failed) return <p className="explorer-image-missing">This location image is unavailable.</p>
+  if (failed) return null
   return <figure><img src={image.src} alt={image.alt} loading="lazy" onError={() => setFailed(true)} /><figcaption>{image.credit}</figcaption></figure>
 }
 
-export function LocationDetails({ location, onClose }) {
+function CoordinateActions({ location, onFocus }) {
+  const [message, setMessage] = useState('')
+  async function copy() {
+    try { await copyCoordinates(location.coordinates); setMessage('Coordinates copied.') }
+    catch { setMessage('Copy unavailable on this device.') }
+  }
+  return <div className="explorer-coordinate-actions">
+    <button type="button" onClick={copy}>Copy coordinates</button>
+    <button type="button" onClick={() => onFocus(location)}>Focus on map</button>
+    {message && <span role="status">{message}</span>}
+  </div>
+}
+
+function OptionalPlaceFacts({ location, address }) {
+  const website = safeLocationUrl(location.website)
+  const plainWebsite = !website && typeof location.website === 'string' && /^http:\/\/[^\s]+$/i.test(location.website) ? location.website : null
+  return <>
+    {address && <div><dt>Address</dt><dd>{address}</dd></div>}
+    {location.phone && <div><dt>Phone</dt><dd>{location.phone}</dd></div>}
+    {location.openingHours && <div><dt>Opening hours</dt><dd>{location.openingHours}</dd></div>}
+    {website && <div><dt>Website</dt><dd><a href={website} target="_blank" rel="noreferrer">Visit website<span className="explorer-sr-only"> (opens in a new tab)</span></a></dd></div>}
+    {plainWebsite && <div><dt>Website</dt><dd>{plainWebsite}</dd></div>}
+  </>
+}
+
+export function LocationDetails({ location, onClose, onFocus }) {
   const title = useRef(null)
   const category = CATEGORY_BY_ID[location.category]
   const reservationUrl = bookingAction(location)
+  const businessDetails = location.verification.status === 'verified' && /^#\/business\/[a-f\d]{24}$/i.test(location.detailsUrl)
   useEffect(() => { title.current?.focus({ preventScroll: !window.matchMedia('(max-width: 700px)').matches }) }, [location.id])
   return <section className="explorer-location-details" aria-labelledby="location-details-title">
     <button className="explorer-back-button" type="button" onClick={onClose}>Back to places</button>
     <div className="explorer-location-category" style={{ color: category.color }}><Icon name={category.icon} size={22} />{category.label}</div>
     <h2 id="location-details-title" tabIndex={-1} ref={title}>{location.name}</h2>
     <span className={`explorer-verification ${location.verification.status}`}>{location.verification.status === 'verified' ? 'Verified location' : 'Development data · unverified'}</span>
-    <p>{location.description}</p>
-    {location.images.length === 0 && <div className="explorer-image-missing" role="status"><Icon name="camera" size={28} /><span>No reviewed location image available.</span></div>}
+    {location.description && <p>{location.description}</p>}
     {location.images.map(image => <LocationImage key={image.src} image={image} />)}
     <dl>
       <div><dt>Verification</dt><dd>{location.verification.note}{location.verification.reviewedAt && ` Reviewed ${location.verification.reviewedAt}.`}</dd></div>
-      <div><dt>Map position</dt><dd>{location.positionNote || 'Location supplied by the source.'}</dd></div>
+      <div><dt>Coordinates</dt><dd>{coordinateText(location.coordinates)} <small>(latitude, longitude)</small></dd></div>
+      <OptionalPlaceFacts location={location} address={typeof location.address === 'string' ? location.address : poiAddress(location.address)} />
+      {location.positionNote && <div><dt>Map position</dt><dd>{location.positionNote}</dd></div>}
     </dl>
+    <CoordinateActions key={location.id} location={location} onFocus={onFocus} />
     {location.restrictions.length > 0 && <div className="explorer-access-note"><h3>Safety &amp; access</h3><ul>{location.restrictions.map(text => <li key={text}>{text}</li>)}</ul></div>}
     {location.scuba && <div className="explorer-access-note"><h3>Scuba operator and eligibility</h3><p>{location.scuba.operatorName}: {location.scuba.note}</p><ul>{location.scuba.eligibility.map(text => <li key={text}>{text}</li>)}</ul><a href={location.scuba.eligibilitySourceUrl} target="_blank" rel="noreferrer">Eligibility source</a></div>}
     {location.category === 'emergency' && location.verification.status !== 'verified' && <p className="explorer-access-note">Facility services and operating hours are unverified. This preview is not an emergency dispatch or navigation service.</p>}
     <div className="explorer-location-actions">
-      <a href={location.detailsUrl} target={location.detailsUrl.startsWith('https:') ? '_blank' : undefined} rel="noreferrer">{location.detailsLabel || 'View location details'}{location.detailsUrl.startsWith('https:') && <span className="explorer-sr-only"> (opens in a new tab)</span>}</a>
+      <a href={location.detailsUrl} target="_blank" rel="noreferrer">{businessDetails ? 'View related DweepOne business' : location.detailsLabel || 'View location details'}<span className="explorer-sr-only"> (opens in a new tab)</span></a>
       {reservationUrl && <a className="explorer-booking" href={reservationUrl}>View reservation options</a>}
     </div>
     <p className="explorer-location-source">Source: <a href={location.source.url} target="_blank" rel="noreferrer">{location.source.label}<span className="explorer-sr-only"> (opens in a new tab)</span></a>{location.source.retrievedAt && ` · ${location.source.retrievedAt}`}</p>
   </section>
 }
 
-function PoiDetails({ location, onClose }) {
+export function PoiDetails({ location, onClose, onFocus }) {
   const title = useRef(null)
   useEffect(() => { title.current?.focus({ preventScroll: true }) }, [location.id])
-  const address = location.address && Object.values(location.address).filter(Boolean).join(', ')
-  const website = safeLocationUrl(location.website)
-  const category = POI_CATEGORY_BY_ID[location.category]
+  const category = CATEGORY_BY_ID[location.placeCategory] || POI_CATEGORY_BY_ID[location.category]
   return <section className="explorer-location-details" aria-labelledby="location-details-title">
     <button className="explorer-back-button" type="button" onClick={onClose}>Back to places</button>
     <div className="explorer-location-category" style={{ color: category.color }}><Icon name={category.icon} size={22} />{category.label}</div>
@@ -52,15 +78,14 @@ function PoiDetails({ location, onClose }) {
     {location.nameBn && location.nameBn !== location.name && <p lang="bn">{location.nameBn}</p>}
     {location.nameEn && location.nameEn !== location.name && <p lang="en">{location.nameEn}</p>}
     <span className="explorer-verification development">OSM mapped place · unverified</span>
-    <p>This name and map point come from OpenStreetMap. The place and its current details have not been independently checked.</p>
+    {location.description && <p>{location.description}</p>}
     <dl>
-      {address && <div><dt>OSM address</dt><dd>{address}</dd></div>}
-      {location.phone && <div><dt>OSM phone</dt><dd>{location.phone}</dd></div>}
-      {location.openingHours && <div><dt>OSM opening hours</dt><dd>{location.openingHours}</dd></div>}
-      <div><dt>Map position</dt><dd>OSM mapped point or area label; entrance and elevation unverified.</dd></div>
+      <div><dt>Coordinates</dt><dd>{coordinateText(location.coordinates)} <small>(latitude, longitude)</small></dd></div>
+      <OptionalPlaceFacts location={location} address={poiAddress(location.address)} />
     </dl>
-    <div className="explorer-location-actions"><a href={location.source.url} target="_blank" rel="noreferrer">View OpenStreetMap record</a>{website && <a href={website} target="_blank" rel="noreferrer">OSM website</a>}</div>
-    <p className="explorer-location-source">© OpenStreetMap contributors · ODbL · retrieved {location.source.retrievedAt}</p>
+    <CoordinateActions key={location.id} location={location} onFocus={onFocus} />
+    <div className="explorer-location-actions"><a href={location.source.url} target="_blank" rel="noreferrer">View OpenStreetMap record<span className="explorer-sr-only"> (opens in a new tab)</span></a></div>
+    <p className="explorer-location-source">Source: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a> · ODbL · retrieved {location.source.retrievedAt}</p>
   </section>
 }
 
@@ -127,8 +152,9 @@ export default function LocationExplorer({ viewer, Cesium, mapReady, markersVisi
     lastSelection.current = location.id
     setSelectedId(location.id)
     setExpanded(true)
-    markers.current?.flyTo(location)
+    focusLocation(location)
   }
+  function focusLocation(location) { markers.current?.flyTo(location) }
   callbacks.current = {
     onSelect: selectLocation,
     onCluster: members => { onOpenSidebar(); setSelectedId(null); setClusterIds(members.map(location => location.id)); setExpanded(true); search.current?.focus({ preventScroll: true }) },
@@ -209,7 +235,7 @@ export default function LocationExplorer({ viewer, Cesium, mapReady, markersVisi
       {anyReady && <>
         {data.issues.length > 0 && <div className="explorer-data-issue" role="status"><p>{data.issues.map(issue => issue.message).join(' ')} Some places may be missing.</p><button type="button" onClick={() => setAttempt(value => value + 1)}>Retry missing data</button></div>}
         {clusterIds && !selected && <div className="explorer-cluster-context"><span>Places in this map group</span><button type="button" onClick={() => setClusterIds(null)}>Show all results</button></div>}
-        {selected ? selected.osmPoi ? <PoiDetails location={selected} onClose={closeDetails} /> : <LocationDetails location={selected} onClose={closeDetails} /> : filtered.length > 0 ? <ul className="explorer-place-list">{filtered.map(location => {
+        {selected ? selected.osmPoi ? <PoiDetails location={selected} onClose={closeDetails} onFocus={focusLocation} /> : <LocationDetails location={selected} onClose={closeDetails} onFocus={focusLocation} /> : filtered.length > 0 ? <ul className="explorer-place-list">{filtered.map(location => {
           const item = CATEGORY_BY_ID[location.placeCategory || location.category] || POI_CATEGORY_BY_ID[location.category]
           return <li key={location.id}><button type="button" data-location-id={location.id} onClick={() => selectLocation(location)} aria-label={`${location.name}, ${item.label}, ${location.verification.status === 'verified' ? 'verified' : 'OSM data, unverified'}`}><span className="explorer-place-icon" style={{ color: item.color }}><Icon name={item.icon} /></span><span><strong>{location.name}</strong>{location.osmPoi && location.nameBn && location.nameEn && <small lang={language === 'en' ? 'bn' : 'en'}>{language === 'en' ? location.nameBn : location.nameEn}</small>}<small>{item.singular || item.label}</small><span className="explorer-result-verification">{location.verification.status === 'verified' ? 'Verified' : 'OSM mapped · unverified'}</span></span></button></li>
         })}</ul> : <div className="explorer-empty"><Icon name={(CATEGORY_BY_ID[category] || POI_CATEGORY_BY_ID[category])?.icon || 'explore'} size={30} /><h3>No matching places</h3><p>{query ? `Nothing matches “${query}” in this view. Try a different name or category.` : 'No mapped places in this category. This does not establish that a service is absent.'}</p>{category === 'scuba' && !query && <p>For PADI Discover Scuba Diving, participants must be at least 10 and complete a medical questionnaire; an instructor supervises the dive. A doctor’s clearance may be required. <a href="https://www.padi.com/us/en/blog/discover-scuba-diving-faqs" target="_blank" rel="noreferrer">PADI eligibility guidance</a>. No local operator has been verified for this map.</p>}<button type="button" onClick={resetFilters}>Clear filters</button></div>}

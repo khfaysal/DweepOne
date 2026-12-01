@@ -46,11 +46,20 @@ export function displayPoiName(poi, language = 'en') {
   return (language === 'bn' ? poi.nameBn || poi.nameEn : poi.nameEn || poi.nameBn) || poi.name
 }
 
+export function poiAddress(address) {
+  if (!address || typeof address !== 'object') return null
+  if (typeof address['addr:full'] === 'string' && address['addr:full'].trim()) return address['addr:full'].trim()
+  const fields = ['addr:housenumber', 'addr:street', 'addr:place', 'addr:city', 'addr:district', 'addr:postcode']
+  const parts = fields.map(key => address[key]).filter(value => typeof value === 'string' && value.trim())
+  return parts.length ? parts.join(', ') : null
+}
+
 export function filterPois(pois, query = '', category = 'all') {
   const terms = searchable(query).split(/\s+/).filter(Boolean)
   return pois.filter(poi => {
     if (category !== 'all' && poi.category !== category && poi.placeCategory !== category) return false
-    const text = searchable(`${poi.name} ${poi.nameEn || ''} ${poi.nameBn || ''} ${poi.kind || ''} ${POI_CATEGORY_BY_ID[poi.category].label}`)
+    const poiCategory = POI_CATEGORY_BY_ID[poi.category]
+    const text = searchable(`${poi.name} ${poi.nameEn || ''} ${poi.nameBn || ''} ${poi.kind || ''} ${poiCategory.label} ${poiCategory.shortLabel} ${poi.placeCategory || ''}`)
     return terms.every(term => text.includes(term))
   })
 }

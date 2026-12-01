@@ -26,6 +26,18 @@ export function bookingAction(location) {
     ? safeLocationUrl(location.reservation.url) : null
 }
 
+export function coordinateText({ latitude, longitude }) {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) throw new Error('Invalid map coordinates')
+  return `${latitude}, ${longitude}`
+}
+
+export async function copyCoordinates(coordinates, clipboard = globalThis.navigator?.clipboard) {
+  if (!clipboard?.writeText) throw new Error('Clipboard is unavailable')
+  const text = coordinateText(coordinates)
+  await clipboard.writeText(text)
+  return text
+}
+
 function insideRing([x, y], ring) {
   let inside = false
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -103,7 +115,8 @@ export function filterLocations(locations, query = '', category = 'all') {
   const terms = searchable(query).split(/\s+/).filter(Boolean)
   return locations.filter(location => {
     if (category !== 'all' && location.category !== category) return false
-    const text = searchable(`${location.name} ${CATEGORY_BY_ID[location.category].label}`)
+    const categoryInfo = CATEGORY_BY_ID[location.category]
+    const text = searchable(`${location.name} ${location.nameEn || ''} ${location.nameBn || ''} ${categoryInfo.label} ${categoryInfo.shortLabel} ${categoryInfo.singular}`)
     return terms.every(term => text.includes(term))
   }).sort((a, b) => a.name.localeCompare(b.name))
 }
