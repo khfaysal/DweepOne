@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "models": [
+    { "id": "ferry-terminal", "category": "ferry-terminal", "name": "Ferry terminal — pending reference and model", "enabled": false, "uri": null },
+    { "id": "approved-resort", "category": "approved-resort", "name": "Approved resort — pending approval and model", "enabled": false, "uri": null },
+    { "id": "tourist-information", "category": "tourist-information", "name": "Tourist information — pending verified location and model", "enabled": false, "uri": null },
+    {
+      "id": "development-box", "category": "development", "name": "Abstract development box",
+      "enabled": true, "visible": true, "developmentOnly": true, "placeholder": true,
+      "longitude": 92.3219, "latitude": 20.6284, "altitude": 3, "altitudeReference": "terrain",
+      "scale": 1, "heading": 0, "pitch": 0, "roll": 0, "near": 0, "far": 2000
+    }
+  ]
+}

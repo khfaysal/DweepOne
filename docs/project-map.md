@@ -59,12 +59,12 @@ MongoDB collections in current code: `users`, `sessions`, `authAttempts`, `busin
 
 | Area | Current state |
 | --- | --- |
-| Visitor service browsing and contact directory | Implemented as UI/content; provider entries are not a live booking catalog |
+| Visitor service browsing and contact directory | Approved vendor service catalogs and contact directory are implemented; public booking is not implemented |
 | Customer account | Registration, sign-in and basic account page; no customer reservation workflow |
 | Vendor and admin panels | Implemented for business applications, review, inventory and manual reservations; live database use needs configured services |
-| 3D GIS explorer | Proposed in `docs/frontend-documentation.md`; no 3D scene in current code |
-| PlasticLoop waste workflow and historical geography | Waste reporting is mentioned in visitor content and proposal; the new year-by-year map is specified in `docs/plasticloop-geography.md`. Neither workflow nor map is implemented. |
-| SeaRoute and IslandSOS | Visitor category/emergency links exist; source-managed notices and offline cached SOS directory are not implemented |
+| 3D GIS explorer | Cesium Island Explorer is implemented; reviewed public POIs use the Phase 7 API, but ten verified records remain unavailable. |
+| PlasticLoop waste workflow and historical geography | Phase 8 provides a privacy-safe read layer and reviewed-snapshot gate; no report workflow or approved historical assets are available. See `docs/environment-sos-integration.md`. |
+| SeaRoute and IslandSOS | SeaRoute displays approved vendor services. Island SOS has source-checked national contacts and an offline cache; island facilities still need review. |
 | Ship QR entry and return tracking | Newly specified in `docs/ship-passenger-tracking.md`; ticket integration, scan UI/API and passenger dashboard are not implemented |
 | Public activity booking, scuba eligibility, bilingual PWA | Proposed; not implemented in the current code |
 

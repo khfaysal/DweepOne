@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-11-26",
+  "area": {
+    "west": 92.305,
+    "south": 20.568,
+    "east": 92.35,
+    "north": 20.649
+  },
+  "assetId": 96188,
+  "access": "not-tested-no-token",
+  "coverage": "unverified",
+  "sufficientForDefault": false,
+  "decision": "Use local OSM footprint extrusion until island-wide Cesium coverage is reviewed.",
+  "local": {
+    "inputFeatures": 1245,
+    "reviewedUniquePolygons": 1245,
+    "verifiedHeights": 0,
+    "taggedHeights": 0,
+    "estimatedHeights": 1245,
+    "review": "Structural, island bounds, closed rings, OSM identity and duplicate geometry checks; individual locations and heights are not surveyed or independently imagery verified."
+  },
+  "limitation": "No configured ion token; live tiles and visual coverage could not be inspected. This is not evidence that Cesium has no buildings here."
+}
