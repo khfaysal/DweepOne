@@ -164,24 +164,6 @@ export default function CesiumViewer() {
         viewer.scene.screenSpaceCameraController.maximumZoomDistance = ISLAND_MAP.maxZoomMeters
         viewer.camera.percentageChanged = 0.02
 
-        for (const [text, location, side] of [
-          ["Saint Martin's Island", ISLAND_MAP.mainIsland, 'right'],
-          ['Chera Dwip', ISLAND_MAP.cheraDwip, 'left'],
-        ]) {
-          viewer.entities.add({
-            position: Cesium.Cartesian3.fromDegrees(location.longitude, location.latitude),
-            label: {
-              text, font: '600 14px sans-serif', fillColor: Cesium.Color.WHITE,
-              outlineColor: Cesium.Color.fromCssColorString('#073b43'), outlineWidth: 4,
-              style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-              pixelOffset: new Cesium.Cartesian2(side === 'right' ? -6 : 6, -12),
-              horizontalOrigin: side === 'right' ? Cesium.HorizontalOrigin.RIGHT : Cesium.HorizontalOrigin.LEFT,
-              heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-              disableDepthTestDistance: Number.POSITIVE_INFINITY,
-            },
-          })
-        }
-
         let guardingCamera = false
         removeCameraChanged = viewer.camera.changed.addEventListener(() => {
           if (cancelled || guardingCamera) return

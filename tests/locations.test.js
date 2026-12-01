@@ -5,6 +5,7 @@ import * as Cesium from 'cesium'
 import { LOCATION_CATEGORIES } from '../client/src/explorer/locationCategories.js'
 import { bookingAction, filterLocations, loadLocations, loadSnapshotLocations, locationCounts, representativePoint, safeLocationUrl, validateLocation } from '../client/src/explorer/locationData.js'
 import { createLocationMarkers, markerImage } from '../client/src/explorer/locationMarkers.js'
+import { displayPoiName, filterPois, loadPoiDataset, withoutApprovedDuplicates } from '../client/src/explorer/poiData.js'
 import { renderGeographyLayer } from '../client/src/explorer/renderGeography.js'
 import { ISLAND_MAP } from '../client/src/explorer/islandMapConfig.js'
 
@@ -114,6 +115,20 @@ test('every category has a distinct shared-brand marker and a visible selected v
   assert.equal(new Set(LOCATION_CATEGORIES.map(category => markerImage(category.id))).size, LOCATION_CATEGORIES.length)
   assert.notEqual(markerImage('beaches'), markerImage('beaches', true))
   assert.match(decodeURIComponent(markerImage('scuba')), /<svg/)
+  assert.notEqual(markerImage('osm:place'), markerImage('osm:tourism'))
+})
+
+test('offline POIs support bilingual search, category filters, priority and approved deduplication', async () => {
+  const { locations, retrievedAt } = await loadPoiDataset({ fetcher: localFetch })
+  assert.equal(locations.length, 36)
+  assert.equal(retrievedAt, '2026-12-01')
+  const island = locations.find(location => location.osmId === 'node/2481968218')
+  assert.equal(island.priority, 3)
+  assert.equal(displayPoiName(island, 'bn'), 'সেন্ট মার্টিন দ্বীপ')
+  assert.equal(displayPoiName(island, 'en'), "St. Martin's Island")
+  assert.ok(filterPois(locations, 'সেন্ট মার্টিন', 'osm:place').some(location => location.id === island.id))
+  assert.ok(filterPois(locations, 'restaurant', 'restaurants').length >= 1)
+  assert.equal(withoutApprovedDuplicates(locations, [{ ...fixture, source: { url: island.source.url } }]).length, 35)
 })
 
 test('marker filtering and selection reuse data sources; clusters, camera targeting and cleanup work', async () => {
@@ -126,14 +141,26 @@ test('marker filtering and selection reuse data sources; clusters, camera target
   }
   const layer = createLocationMarkers(viewer, C, { onSelect: value => { selected = value }, onCluster: value => { clustered = value }, reducedMotion: true })
   await layer.ready
-  const source = viewer.dataSources.get(0), selection = viewer.dataSources.get(1)
+  const source = viewer.dataSources.get(0), major = viewer.dataSources.get(1), selection = viewer.dataSources.get(2)
   layer.update([fixture], null)
   assert.equal(source.entities.values.length, 1)
+  assert.equal(source.entities.getById(fixture.id).label.text.getValue(), fixture.name)
+  assert.equal(source.entities.getById(fixture.id).billboard.heightReference.getValue(), C.HeightReference.CLAMP_TO_GROUND)
+  assert.equal(source.entities.getById(fixture.id).label.distanceDisplayCondition.getValue().far, 4500)
   layer.setVisible(false)
   assert.equal(source.show, false)
+  assert.equal(major.show, false)
   assert.equal(selection.show, false)
   layer.setVisible(true)
   assert.equal(source.show, true)
+  layer.update([fixture, { ...fixture, id: 'test:middle', name: 'Beach', priority: 2 }, { ...fixture, id: 'test:major', name: 'Major island', priority: 3 }], null)
+  assert.equal(major.entities.values.length, 1)
+  assert.equal(major.entities.values[0].label.distanceDisplayCondition.getValue().far, 100000)
+  const visibleAt = meters => [...source.entities.values, ...major.entities.values]
+    .filter(entity => meters < entity.label.distanceDisplayCondition.getValue().far).map(entity => entity.id).sort()
+  assert.deepEqual(visibleAt(40000), ['test:major'])
+  assert.deepEqual(visibleAt(12000), ['test:major', 'test:middle'])
+  assert.deepEqual(visibleAt(2000), ['test:location', 'test:major', 'test:middle'])
   picked = { id: source.entities.getById(fixture.id) }
   clicked({ position: {} })
   assert.equal(selected.id, fixture.id)
@@ -144,12 +171,18 @@ test('marker filtering and selection reuse data sources; clusters, camera target
   layer.flyTo(fixture)
   assert.equal(flight.options.duration, 0)
   assert.equal(flight.options.offset.range, 850)
+  viewer.scene.mode = C.SceneMode.SCENE2D
+  layer.flyTo(fixture)
+  assert.equal(flight.duration, 0)
+  assert.ok(flight.destination)
+  viewer.scene.mode = C.SceneMode.SCENE3D
   picked = { id: { locationCluster: [fixture.id] } }
   clicked({ position: {} })
   assert.equal(clustered[0].id, fixture.id)
   layer.update([], null)
   assert.equal(selection.entities.values.length, 0)
   assert.equal(source.clustering.enabled, true)
+  assert.equal(source.clustering.clusterLabels, true)
   layer.destroy(); layer.destroy()
   assert.equal(viewer.dataSources.length, 0)
   assert.equal(source.clustering.clusterEvent.numberOfListeners, 0)

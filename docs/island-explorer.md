@@ -90,7 +90,7 @@ FR-07 is **blocked for release**: the repository has no curated approved POI see
 
 ## Published snapshot
 
-The visitor map loads versioned local GeoJSON from `client/public/geography/`. It does not call Overpass or the OSM map API when visitors open the page. `manifest.json` records layer files, labels, source attribution, extraction date and verification status. Facility files in the table below are editorial source data; current public place markers come only from the reviewed places API.
+The visitor map loads versioned local GeoJSON from `client/public/geography/`. It does not call Overpass or the OSM map API when visitors open the page. `manifest.json` records layer files, labels, source attribution, extraction date and verification status. Facility files in the table below are editorial source data. Approved listings come only from the reviewed places API; named OSM POIs display separately as unverified mapped places.
 
 The current snapshot was retrieved **25 November 2026** using a single bounded [OpenStreetMap API 0.6 map request](https://wiki.openstreetmap.org/wiki/API_v0.6#Retrieving_map_data_by_bounding_box:_GET_/api/0.6/map): `bbox=92.305,20.568,92.350,20.649` (west, south, east, north). The XML contained 7,605 nodes, 1,371 ways and 4 relations. Published categories are:
 
@@ -141,6 +141,8 @@ If the OSM API download is unavailable, use the prepared [Overpass QL query](geo
 Refresh from the repository root with `node scripts/refresh-island-pois.mjs`; set `OVERPASS_URL` to a working public Overpass interpreter if the default endpoint is unavailable. An archived Overpass JSON response can be reproduced with `node scripts/refresh-island-pois.mjs --input path/to/response.json`. The script does not replace the dataset on failed or empty responses. Review changed names, positions, and duplicates before using this source in public markers. No visitor request calls Overpass.
 
 The 2026-12-01 extract has **36** POIs: tourism 14, amenity 7, building 5, leisure 4, natural 4, place 2; shop, historic, office and transport have 0 named retained records. Of 51 Overpass candidates, 11 lacked a supported tag or usable name/point, 2 fell outside the coastlines, and 2 same-name overlaps were removed. Missing fields among retained POIs: Bengali name 23, address 33, website 33, phone 30, opening hours 35. These are OSM coverage gaps, not evidence that places or services do not exist. Individual records remain unverified.
+
+The Explorer loads this extract once as a local file and shows category icons, map labels, search results and Bengali/English label controls. The two island labels appear at overview distance; beaches, viewpoints, the lighthouse and village appear at middle distance; smaller places gain labels within roughly 4.5 km. Nearby markers cluster, and selecting a place keeps its label visible while the camera focuses. Billboard and label positions clamp to terrain and 3D Tiles; the optional photorealistic tileset enables collision for clamping. An approved API place suppresses a duplicate OSM marker when its OSM ID or nearby name matches. OSM details remain explicitly unverified and offer no booking action. Automated tests check label distance conditions at 40 km, 12 km and 2 km. Headless Chrome/Edge did not reach a renderable Explorer page in this environment, so screenshot visibility at those zoom levels remains unverified.
 
 ## Licensing and usage
 
