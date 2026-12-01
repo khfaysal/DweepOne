@@ -1,7 +1,7 @@
-import { requireRole } from '../auth.js'
+﻿import { requireRole } from '../auth.js'
 import { endpoint, HttpError } from '../http.js'
 import { businesses, id, ownedBusiness } from '../platform.js'
-import { permitBusinessPlaceCategory, permitPlaceOwner, placeFields, places } from '../places.js'
+import { claimImportedPlace, findDuplicatePlace, permitBusinessPlaceCategory, permitPlaceOwner, placeFields, places } from '../places.js'
 
 export default endpoint(['GET', 'POST'], async (req, res) => {
   const user = await requireRole(req, 'vendor')
@@ -21,7 +21,13 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
   if (fields.businessId.toString() !== business._id.toString()) throw new HttpError(400, 'Choose the owned business for this place.')
   const now = new Date()
   if (input.action === 'submit') {
+    const duplicate = await findDuplicatePlace(table, fields)
+    if (duplicate) {
+      const claimed = await claimImportedPlace(table, duplicate, fields, user, business, now)
+      return res.status(200).json({ record: claimed })
+    }
     const record = { ...fields, status: 'pending', submittedBy: id(user.id),
+      origin: 'vendor',
       verification: { status: 'unverified', note: 'Awaiting geography review.' },
       revision: 0, createdAt: now, updatedAt: now }
     try {
@@ -33,11 +39,15 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
     }
   }
   if (!Number.isSafeInteger(input.revision) || input.revision < 0) throw new HttpError(400, 'Refresh the place before resubmitting.')
+  const duplicate = await findDuplicatePlace(table, fields, id(input.id))
+  if (duplicate) throw new HttpError(409, 'A nearby place already exists. Ask a reviewer to resolve the match.')
   const record = await table.findOneAndUpdate({ _id: id(input.id), businessId: business._id,
     status: { $in: ['pending', 'changes_requested'] }, revision: input.revision },
   { $set: { ...fields, status: 'pending', updatedAt: now,
     verification: { status: 'unverified', note: 'Awaiting geography review.' } },
-    $unset: { reviewedAt: '' }, $inc: { revision: 1 } }, { returnDocument: 'after' })
+    $unset: { reviewedAt: '', ...Object.fromEntries(['nameEn', 'nameBn', 'phone', 'openingHours', 'website', 'modelId', 'address']
+      .filter(key => Object.hasOwn(input, key) && (input[key] === null || input[key] === '')).map(key => [key, ''])) },
+    $inc: { revision: 1 } }, { returnDocument: 'after' })
   if (!record) throw new HttpError(409, 'This location changed or is no longer open for edits.')
   res.status(200).json({ record })
 })
