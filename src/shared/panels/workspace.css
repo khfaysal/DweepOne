@@ -137,10 +137,10 @@
 .ws .ws-action-button:hover { background: #e3eeea; transform: translateY(-2px); }
 .ws .ws-action-danger { color: #a13f36; background: #fff8f6; border-color: #eed9d5; }
 .ws .ws-action-danger:hover { background: #fae8e4; }
-.ws-portfolio, .ws-review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 1.2rem; margin-top: 1rem; }
+.ws-portfolio, .ws-review-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 360px)); gap: 1.2rem; margin-top: 1rem; align-items: start; }
 .ws-portfolio > article, .ws-review-grid > article { border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; background: #fff; transition: box-shadow .25s; min-width: 0; }
 .ws-portfolio > article:hover, .ws-review-grid > article:hover { box-shadow: 0 12px 24px #153c4610; }
-.ws-visual-compact { min-height: 165px; }
+.ws-visual-compact { min-height: 0; aspect-ratio: 4 / 3; }
 .ws-portfolio-body, .ws-review-body { padding: 1.25rem; }
 .ws-portfolio h3 { margin: .75rem 0 .5rem; font-size: 1.25rem; }
 .ws-portfolio h3 a { text-decoration: none; }
@@ -322,8 +322,11 @@
 
 .ws-photo-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.75rem; min-height:inherit; padding:4.5rem 1rem 2rem; color:var(--muted); }
 .ws-business-visual:has(.ws-photo-empty)::after { display:none; }
-.ws-gallery-controls { position:absolute; bottom:.7rem; left:.7rem; right:.7rem; display:flex; align-items:center; justify-content:space-between; gap:.5rem; z-index:1; color:white; background:#103e3be6; padding:.4rem; border-radius:.6rem; font-size:.875rem; }
-.ws-gallery-controls button { padding:.3rem .5rem; }
+.ws-gallery-controls { position:absolute; bottom:.75rem; left:50%; transform:translateX(-50%); display:flex; align-items:center; justify-content:center; gap:.5rem; width:max-content; max-width:calc(100% - 1.5rem); z-index:1; color:white; background:#103e3be6; padding:.25rem; border:1px solid #ffffff60; border-radius:2rem; font-size:.875rem; }
+.ws .ws-gallery-controls button { display:grid; place-items:center; width:44px; height:44px; min-height:44px; padding:0; border:0; border-radius:50%; background:transparent; color:#fff; font-size:1.8rem; line-height:1; }
+.ws .ws-gallery-controls button:hover { background:#ffffff25; }
+.ws-gallery-controls > span { min-width:3rem; text-align:center; font-variant-numeric:tabular-nums; }
+.ws-gallery-controls button:focus-visible { outline:2px solid #f1d38d; outline-offset:-3px; }
 
 /* Administrative workspace: approval-first navigation and review dossiers. */
 .ws-admin { display:block; --deep:#122c3c; --accent:#24546c; }
@@ -419,3 +422,15 @@
 .ws-map-location p { font-size: .875rem; line-height: 1.6; }
 .ws-map-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 620px) { .ws-map-fields { grid-template-columns: 1fr; } }
+
+
+/* Compact portfolio and review cards, even when there is only one business. */
+.ws-portfolio-body, .ws-review-body { overflow-wrap: anywhere; }
+.ws-portfolio-body > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.6; }
+.ws-portfolio-body > .ws-muted { display: block; line-height: 1.5; }
+.ws-portfolio + .ws-button { display: inline-flex; margin-top: 1.25rem; }
+.ws-portfolio .ws-category-chip, .ws-review-grid .ws-category-chip { left: .75rem; top: .75rem; padding: .35rem .6rem; }
+@media (max-width: 620px) {
+  .ws-portfolio, .ws-review-grid { grid-template-columns: minmax(0, 1fr); }
+  .ws-portfolio-body, .ws-review-body { padding: 1rem; }
+}

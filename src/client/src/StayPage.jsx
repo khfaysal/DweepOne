@@ -1,3 +1,4 @@
+import { listingPhotoUrls } from '../../shared/listing-photos'
 import { ListingLocation } from './ListingLocation'
 import { useEffect, useState } from 'react'
 import { Icon } from '../../shared/Brand'
@@ -9,7 +10,7 @@ export function StayArt() {
 }
 
 function PropertyCard({ property }) {
-  const photos = property.photos?.length ? property.photos : property.photo ? [property.photo] : []
+  const photos = listingPhotoUrls(property)
   return <article className="stay-property">
     {photos.length ? <img className="stay-cover" src={photos[0]} alt={`${property.name} — owner photo`} loading="lazy" /> : <div className="stay-cover stay-no-photo"><Icon name="hotel" size={36} /><span>Photos coming soon</span></div>}
     <div className="stay-property-body"><p className="dash-kicker">{stayCategories.find(type => type.id === property.stayCategory)?.title}</p><h3>{property.name}</h3>{property.location && <p>{property.location}</p>}
