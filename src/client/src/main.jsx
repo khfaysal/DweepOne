@@ -1,9 +1,7 @@
 import { RestaurantPage } from './RestaurantReservations'
-import { SeaRouteContent, SeaRouteArt } from './SeaRoutePage'
-import { seaRouteCategories } from '../../shared/searoute-categories'
+import { SeaRouteContent, SeaRouteArt, clientSeaRouteCategories } from './SeaRoutePage'
 import seaRouteBanner from './assets/searoute-banner.jpg'
-import { SeaContent, SeaArt } from './SeaPage'
-import { seaCategories } from '../../shared/sea-categories'
+import { SeaContent, SeaArt, clientSeaCategories } from './SeaPage'
 import seaBanner from './assets/sea-banner.jpg'
 import { RideContent, RideArt, clientRideCategories } from './RidePage'
 import rideBanner from './assets/ride-banner.jpg'
@@ -62,7 +60,7 @@ const categories = [
     id: 'water', number: '04', eyebrow: 'INTO THE BLUE', title: 'Sea experiences', icon: 'water',
     description: 'Discover snorkeling, diving and boat experiences shared by island operators. Availability is confirmed by the operator and depends on weather and sea conditions.',
     accent: '#4aaab3',
-    items: seaCategories,
+    items: clientSeaCategories,
   },
   {
     id: 'explore', number: '05', eyebrow: 'MAKE A MEMORY', title: 'Explore & enjoy', icon: 'explore',
@@ -80,7 +78,7 @@ const categories = [
     id: 'transfer', number: '06', eyebrow: 'ARRIVE INFORMED', title: 'SeaRoute', icon: 'transfer',
     description: 'Discover passenger ships, ticket assistance and jetty transfers. Confirm sailing schedules and availability directly with your provider.',
     accent: '#758dc0',
-    items: seaRouteCategories,
+    items: clientSeaRouteCategories,
   },
   {
     id: 'essential', number: '07', eyebrow: 'HERE WHEN NEEDED', title: 'Island essentials', icon: 'essential',
