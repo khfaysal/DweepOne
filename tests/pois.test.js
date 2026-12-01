@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { categoryOf, collect, inRing, pointOf } from '../scripts/refresh-island-pois.mjs'
 
-const coastline = JSON.parse(await readFile(new URL('../client/public/geography/boundaries.geojson', import.meta.url), 'utf8'))
+const coastline = JSON.parse(await readFile(new URL('../src/client/public/geography/boundaries.geojson', import.meta.url), 'utf8'))
 
 test('POI categories include named buildings and transport', () => {
   assert.equal(categoryOf({ building: 'yes' }), 'building')
@@ -41,7 +41,7 @@ test('bilingual island names deduplicate an island node and its coastline', () =
 })
 
 test('published POIs remain attributed, unique, and within the reviewed coastlines', async () => {
-  const dataset = JSON.parse(await readFile(new URL('../client/public/geography/pois.geojson', import.meta.url), 'utf8'))
+  const dataset = JSON.parse(await readFile(new URL('../src/client/public/geography/pois.geojson', import.meta.url), 'utf8'))
   assert.equal(dataset.type, 'FeatureCollection')
   assert.equal(dataset.license, 'ODbL 1.0')
   assert.match(dataset.attribution, /OpenStreetMap contributors/)

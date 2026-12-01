@@ -1,6 +1,6 @@
 # Image backend and migration
 
-The React app keeps its existing hash routes, CSS, image elements and alt text. The hero and ferry use a build-time map in `client/src/image-manifest.json`. An empty map uses the bundled PNGs. A failed CDN request also falls back to the corresponding bundled PNG. The hero has different alt text in its informative and decorative placements. The frontend does not need a database request to render either image.
+The React app keeps its existing hash routes, CSS, image elements and alt text. The hero and ferry use a build-time map in `src/client/src/image-manifest.json`. An empty map uses the bundled PNGs. A failed CDN request also falls back to the corresponding bundled PNG. The hero has different alt text in its informative and decorative placements. The frontend does not need a database request to render either image.
 
 ## Configure development services
 
@@ -12,11 +12,11 @@ The React app keeps its existing hash routes, CSS, image elements and alt text. 
 
 Use Node 24, run `npm ci`, then `npm run dev` for the frontend. Use the Vercel CLI's `vercel dev` from the repository root to run the frontend and API together. Run `npm test` and `npm run build` before deployment.
 
-In Vercel select the Vite preset, repository root, `npm run build` and output directory `dist`. Vercel discovers `api/images.js` as a Node function. Set the six server-side variables in Project Settings → Environment Variables, scoped to Development and Preview first. Set the Node version to 24.x. Redeploy after changing variables. The production branch is `master`. Review a preview from `dev` after push authorization, including the welcome voyage, both hero layers, mobile service navigation, and API reads and authenticated writes with a disposable image. Review the cloud name in the generated public manifest before promoting it. A production migration needs separate target configuration and approval.
+In Vercel select the Vite preset, repository root, `npm run build` and output directory `dist`. Vercel discovers `src/server/routes/images.js` as a Node function. Set the six server-side variables in Project Settings → Environment Variables, scoped to Development and Preview first. Set the Node version to 24.x. Redeploy after changing variables. The production branch is `master`. Review a preview from `dev` after push authorization, including the welcome voyage, both hero layers, mobile service navigation, and API reads and authenticated writes with a disposable image. Review the cloud name in the generated public manifest before promoting it. A production migration needs separate target configuration and approval.
 
 ## HTTP interface
 
-`api/images.js` handles requests. `server/images.js` owns validation, the cached MongoClient, its connection pool, the index and signed Cloudinary uploads. Every write requires an HTTPS request with `Authorization: Bearer <IMAGE_ADMIN_TOKEN>` outside localhost. Keep this token in trusted operator tools.
+`src/server/routes/images.js` handles requests. `src/server/images.js` owns validation, the cached MongoClient, its connection pool, the index and signed Cloudinary uploads. Every write requires an HTTPS request with `Authorization: Bearer <IMAGE_ADMIN_TOKEN>` outside localhost. Keep this token in trusted operator tools.
 
 | Request | Behavior |
 | --- | --- |

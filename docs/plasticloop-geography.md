@@ -27,9 +27,9 @@ This is a small historical-geography view inside PlasticLoop. The earlier capsto
 
 | Part | Responsibility |
 | --- | --- |
-| Visitor UI in `client/` | Timeline, two-date comparison, source panel, map legend, report overlay toggle and mobile fallback |
+| Visitor UI in `src/client/` | Timeline, two-date comparison, source panel, map legend, report overlay toggle and mobile fallback |
 | Admin/editor UI | Upload or reference approved imagery, review metadata/geometry, publish or withdraw layers |
-| API in `api/` and `server/` | Serve published snapshots and generalized report points; restrict editor writes and precise report coordinates |
+| API in `api/` and `src/server/` | Serve published snapshots and generalized report points; restrict editor writes and precise report coordinates |
 | MongoDB | Store snapshot metadata, source/provenance, geometries, review status and links to approved assets |
 | Image/geo assets | Store optimized display imagery and reviewed vector overlays; retain original source references and licensing/attribution |
 
@@ -46,4 +46,4 @@ The initial dataset can be a small curated set of three to five comparable dates
 
 ## Team handoff
 
-First select and license/check suitable scenes, then prepare the map assets and metadata, and finally build the UI and API. Assign dataset preparation and interface/API work to separate task rows in `docs/work-tracker.md`, with explicit file ownership before either member edits `client/src/main.jsx` or shared styles.
+First select and license/check suitable scenes, then prepare the map assets and metadata, and finally build the UI and API. Assign dataset preparation and interface/API work to separate task rows in `docs/work-tracker.md`, with explicit file ownership before either member edits `src/client/src/main.jsx` or shared styles.

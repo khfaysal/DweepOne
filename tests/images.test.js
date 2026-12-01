@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import handler from '../api/images.js'
-import { metadata, formatOf, maxBytes } from '../server/images.js'
+import { metadata, formatOf, maxBytes } from '../src/server/images.js'
 
 test('accepts decorative alt text and bounds editable metadata', () => {
   assert.deepEqual(metadata({ altText: '', url: 'ignored' }, true), { altText: '' })

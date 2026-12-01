@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createPhotorealisticMode } from '../client/src/explorer/photorealisticMode.js'
-import { describeProviderError } from '../client/src/explorer/providerError.js'
+import { createPhotorealisticMode } from '../src/client/src/explorer/photorealisticMode.js'
+import { describeProviderError } from '../src/client/src/explorer/providerError.js'
 
 function event() {
   const listeners = new Set()

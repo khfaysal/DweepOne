@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
-import { permitPreciseWaste, preciseWasteMap, publicWasteGroups, publicWasteMap } from '../server/wasteMap.js'
+import { permitPreciseWaste, preciseWasteMap, publicWasteGroups, publicWasteMap } from '../src/server/wasteMap.js'
 import wasteApi from '../api/waste-map.js'
 import adminWasteApi from '../api/admin-waste-map.js'
-import { canShowWasteDensity, filterWasteAreas, validatePublicWaste } from '../client/src/explorer/wasteMapData.js'
-import { reviewedSnapshots, loadHistoricalComparison } from '../client/src/explorer/historicalData.js'
-import { loadSOS, validateContacts, validateFacilities } from '../client/src/sos/sosData.js'
+import { canShowWasteDensity, filterWasteAreas, validatePublicWaste } from '../src/client/src/explorer/wasteMapData.js'
+import { reviewedSnapshots, loadHistoricalComparison } from '../src/client/src/explorer/historicalData.js'
+import { loadSOS, validateContacts, validateFacilities } from '../src/client/src/sos/sosData.js'
 import { call, post } from './api-client.js'
 
 const report = (longitude, latitude, patch = {}) => ({
@@ -68,7 +68,7 @@ const historyItem = (id, date) => ({ id, acquiredAt: date, resolutionMetres: 10,
   image: `history/${id}.webp`, review: { status: 'approved', reviewedAt: '2026-11-26', reviewer: 'Test reviewer' } })
 
 test('historical comparison needs three reviewed aligned images and provenance', async () => {
-  const pending = JSON.parse(await readFile('client/public/history/manifest.json', 'utf8'))
+  const pending = JSON.parse(await readFile('src/client/public/history/manifest.json', 'utf8'))
   assert.equal(reviewedSnapshots(pending).status, 'pending')
   const manifest = { version: 1, snapshots: [historyItem('a', '2019-11-25'), historyItem('b', '2021-11-25'), historyItem('c', '2024-11-25')] }
   assert.equal(reviewedSnapshots(manifest).status, 'ready')
@@ -81,7 +81,7 @@ test('historical comparison needs three reviewed aligned images and provenance',
 })
 
 test('SOS uses dated official contacts and previously cached details while offline', async () => {
-  const directory = validateContacts(JSON.parse(await readFile('client/public/sos/directory.json', 'utf8')))
+  const directory = validateContacts(JSON.parse(await readFile('src/client/public/sos/directory.json', 'utf8')))
   assert.deepEqual(directory.contacts.map(item => item.phone), ['999', '1090'])
   const facility = { id: 'test:facility', category: 'emergency', name: 'Reviewed test facility',
     description: 'Test record only', coordinates: { longitude: 92.32, latitude: 20.62 },

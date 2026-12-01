@@ -1,7 +1,7 @@
 import { panelConfig } from './scripts/panel-config.js'
 import vercel from './vercel.json' with { type: 'json' }
 
-const config = panelConfig('client', 5173, '../dist')
+const config = panelConfig('client', 5173, '../../dist')
 config.appType = 'mpa'
 config.plugins.push({
   name: 'preview-panel-routes',

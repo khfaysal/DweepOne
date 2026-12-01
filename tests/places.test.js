@@ -6,10 +6,10 @@ import poiApi from '../api/pois.js'
 import vendorApi from '../api/vendor-places.js'
 import adminApi from '../api/admin-places.js'
 import { claimImportedPlace, findDuplicatePlace, permitBusinessPlaceCategory, permitPlaceOwner, permitPlaceReviewer, placeFields, pointGeometry, samePlace,
-  publicPlaceDetails, publicPlaces, reviewPlace, statusPlace } from '../server/places.js'
-import { importedPoi, syncImportedPois, validatePoiCollection } from '../server/poiImport.js'
+  publicPlaceDetails, publicPlaces, reviewPlace, statusPlace } from '../src/server/places.js'
+import { importedPoi, syncImportedPois, validatePoiCollection } from '../src/server/poiImport.js'
 import { readFile } from 'node:fs/promises'
-import { bookingAction, loadLocations } from '../client/src/explorer/locationData.js'
+import { bookingAction, loadLocations } from '../src/client/src/explorer/locationData.js'
 import { call, post } from './api-client.js'
 
 const businessId = new ObjectId()
@@ -80,7 +80,7 @@ test('vendor claim reuses an imported POI and requires an unclaimed current revi
 })
 
 test('OSM refresh inserts drafts, is repeatable, and protects verified edits', async () => {
-  const collection = JSON.parse(await readFile('client/public/geography/pois.geojson', 'utf8'))
+  const collection = JSON.parse(await readFile('src/client/public/geography/pois.geojson', 'utf8'))
   assert.equal(validatePoiCollection(collection).length, 36)
   assert.throws(() => importedPoi({ ...collection.features[0], geometry: { type: 'Point', coordinates: [20.62, 92.32] } }), { status: 400 })
   const rows = []

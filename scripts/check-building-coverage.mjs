@@ -1,9 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises'
-import { prepareBuildings } from '../client/src/explorer/buildingData.js'
+import { prepareBuildings } from '../src/client/src/explorer/buildingData.js'
 
 // Deliberately never log the token, endpoint URL, or signed tile URLs.
 const token = process.env.VITE_CESIUM_ION_TOKEN?.trim()
-const collection = JSON.parse(await readFile('client/public/geography/buildings.geojson', 'utf8'))
+const collection = JSON.parse(await readFile('src/client/public/geography/buildings.geojson', 'utf8'))
 const buildings = prepareBuildings(collection)
 const report = {
   checkedAt: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()),

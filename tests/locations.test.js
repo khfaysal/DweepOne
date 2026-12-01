@@ -5,19 +5,19 @@ import * as Cesium from 'cesium'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
-import { LOCATION_CATEGORIES } from '../client/src/explorer/locationCategories.js'
-import { bookingAction, coordinateText, copyCoordinates, filterLocations, loadLocations, loadSnapshotLocations, locationCounts, representativePoint, safeLocationUrl, validateLocation } from '../client/src/explorer/locationData.js'
-import { createLocationMarkers, markerImage } from '../client/src/explorer/locationMarkers.js'
-import { displayPoiName, filterPois, loadPoiDataset, poiAddress, withoutApprovedDuplicates } from '../client/src/explorer/poiData.js'
-import { renderGeographyLayer } from '../client/src/explorer/renderGeography.js'
-import { ISLAND_MAP } from '../client/src/explorer/islandMapConfig.js'
+import { LOCATION_CATEGORIES } from '../src/client/src/explorer/locationCategories.js'
+import { bookingAction, coordinateText, copyCoordinates, filterLocations, loadLocations, loadSnapshotLocations, locationCounts, representativePoint, safeLocationUrl, validateLocation } from '../src/client/src/explorer/locationData.js'
+import { createLocationMarkers, markerImage } from '../src/client/src/explorer/locationMarkers.js'
+import { displayPoiName, filterPois, loadPoiDataset, poiAddress, withoutApprovedDuplicates } from '../src/client/src/explorer/poiData.js'
+import { renderGeographyLayer } from '../src/client/src/explorer/renderGeography.js'
+import { ISLAND_MAP } from '../src/client/src/explorer/islandMapConfig.js'
 
 const fixture = {
   id: 'test:location', name: 'Test café', category: 'restaurants', coordinates: { longitude: 92.32, latitude: 20.62 },
   description: 'Automated test fixture', verification: { status: 'development', note: 'Test only' },
   source: { label: 'Test', url: 'https://example.com/source' }, detailsUrl: 'https://example.com/details', images: [], restrictions: [], reservation: null,
 }
-const localFetch = async url => ({ ok: true, json: async () => JSON.parse(await readFile(`client/public${url}`, 'utf8')) })
+const localFetch = async url => ({ ok: true, json: async () => JSON.parse(await readFile(`src/client/public${url}`, 'utf8')) })
 
 test('island frame covers both labeled islands and cancelled geography leaves no layer', async () => {
   for (const point of [ISLAND_MAP.mainIsland, ISLAND_MAP.cheraDwip]) {
