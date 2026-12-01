@@ -1,5 +1,6 @@
 import { ServiceListingHeading } from '../shared/ServiceListingHeading'
 import { AdminProfile } from './AdminProfile'
+import { TimelineManager } from './TimelineManager'
 import { Icon } from '../shared/Brand'
 import { VendorProfileSummary } from '../shared/panels/VendorProfileSummary'
 import { useId, useRef, useState } from 'react'
@@ -12,7 +13,7 @@ import { ActionForm, Field, Heading, Notice, Stats, Status, Workspace, dayLabel,
 
 const navigation = [
   ['overview', 'Home', 'explore'], ['reviews', 'Service approvals', 'notice'], ['businesses', 'Businesses', 'shop'],
-  ['accounts', 'Account directory', 'group'], ['reservations', 'Reservations', 'ticket'],
+  ['timeline', 'Island timeline', 'camera'], ['accounts', 'Account directory', 'group'], ['reservations', 'Reservations', 'ticket'],
   ['activity', 'Audit history', 'guide'], ['team', 'Admin team', 'essential'],
 ]
 const decisions = {
@@ -159,7 +160,7 @@ function AdminWorkspace(props) {
     </section> : <Heading title={active === 'profile' ? 'Administrator profile' : nav.find(([key]) => key === active)?.[1]}/>}
 
     {message && <p role="status">{message}</p>}
-    {!data ? <Notice error={overview.error} retry={refresh}/> : active === 'profile' ? (profile ? <AdminProfile profile={profile} nav={nav} done={next => { setSavedProfile(next); setMessage('Profile updated.'); refresh() }}/> : <Notice error={profileResult.error} retry={refresh}/>) : active === 'overview' ? <>
+    {!data ? <Notice error={overview.error} retry={refresh}/> : active === 'profile' ? (profile ? <AdminProfile profile={profile} nav={nav} done={next => { setSavedProfile(next); setMessage('Profile updated.'); refresh() }}/> : <Notice error={profileResult.error} retry={refresh}/>) : active === 'timeline' ? <TimelineManager version={version} refresh={refresh}/> : active === 'overview' ? <>
 
       <Stats rows={[[ 'Businesses', Object.values(counts).reduce((a,b) => a+b,0)], ['Awaiting review', counts.pending || 0],
         ['Approved', counts.approved || 0], ['Suspended', counts.suspended || 0]]}/>

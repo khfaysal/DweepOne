@@ -14,9 +14,11 @@ test('profile and service media paths isolate role, owner and business', () => {
   const owner = 'a'.repeat(24), business = 'b'.repeat(24)
   assert.equal(mediaFolder('vendor', 'profiles', owner), 'dweep/vendors/profiles/' + owner)
   assert.equal(mediaFolder('super_admin', 'profiles', owner), 'dweep/super-admins/profiles/' + owner)
+  assert.equal(mediaFolder('super_admin', 'timeline', owner), 'dweep/super-admins/timeline/' + owner)
   assert.equal(mediaFolder('customer', 'profiles', owner), 'dweep/clients/profiles/' + owner)
   assert.equal(mediaFolder('vendor', 'services', owner, business), 'dweep/vendors/services/' + owner + '/' + business)
   assert.throws(() => mediaFolder('customer', 'services', owner, business))
+  assert.throws(() => mediaFolder('vendor', 'timeline', owner))
   assert.throws(() => mediaFolder('vendor', 'profiles', '../other'))
 })
 test('profile themes retain existing categories and map new types to supported applications', () => {
