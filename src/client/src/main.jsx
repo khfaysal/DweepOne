@@ -1,15 +1,12 @@
 import { TimelineCarousel } from './TimelineCarousel'
-import { SeaRouteContent, SeaRouteArt } from './SeaRoutePage'
-import { seaRouteCategories } from '../../shared/searoute-categories'
+import { RestaurantPage } from './RestaurantReservations'
+import { SeaRouteContent, SeaRouteArt, clientSeaRouteCategories } from './SeaRoutePage'
 import seaRouteBanner from './assets/searoute-banner.jpg'
-import { SeaContent, SeaArt } from './SeaPage'
-import { seaCategories } from '../../shared/sea-categories'
+import { SeaContent, SeaArt, clientSeaCategories } from './SeaPage'
 import seaBanner from './assets/sea-banner.jpg'
-import { RideContent, RideArt } from './RidePage'
-import { rideCategories } from '../../shared/ride-categories'
+import { RideContent, RideArt, clientRideCategories } from './RidePage'
 import rideBanner from './assets/ride-banner.jpg'
-import { FoodContent, FoodArt } from './FoodPage'
-import { foodCategories } from '../../shared/food-categories'
+import { FoodContent, FoodArt, clientFoodCategories } from './FoodPage'
 import foodBanner from './assets/food-banner.webp'
 import stayBanner from './assets/stay-banner.jpeg'
 import { StayContent, StayArt } from './StayPage'
@@ -26,6 +23,8 @@ import './styles.css'
 import { Account, accountRoutes } from '../../shared/panels/Account'
 
 const IslandExplorer = lazy(() => import('./explorer/IslandExplorer'))
+const BusinessDetails = lazy(() => import('./explorer/BusinessDetails'))
+const SOSDirectory = lazy(() => import('./sos/SOSDirectory'))
 
 function managedImage(path, local) {
   return {
@@ -44,7 +43,7 @@ const categories = [
     id: 'ride', number: '01', eyebrow: 'GET AROUND', title: 'Island rides', icon: 'ride',
     description: 'Choose a simple way to move around the island. Availability and road suitability are confirmed by the owner.',
     accent: '#e8a84a',
-    items: rideCategories,
+    items: clientRideCategories,
   },
   {
     id: 'stay', number: '02', eyebrow: 'REST BY THE SEA', title: 'Stay', icon: 'stay',
@@ -56,13 +55,13 @@ const categories = [
     id: 'eat', number: '03', eyebrow: 'TASTE THE ISLAND', title: 'Food & Drinks', icon: 'food',
     description: 'Explore island flavours, discover local food spots, and see what vendors are serving before you visit.',
     accent: '#dc7358',
-    items: foodCategories,
+    items: clientFoodCategories,
   },
   {
     id: 'water', number: '04', eyebrow: 'INTO THE BLUE', title: 'Sea experiences', icon: 'water',
     description: 'Discover snorkeling, diving and boat experiences shared by island operators. Availability is confirmed by the operator and depends on weather and sea conditions.',
     accent: '#4aaab3',
-    items: seaCategories,
+    items: clientSeaCategories,
   },
   {
     id: 'explore', number: '05', eyebrow: 'MAKE A MEMORY', title: 'Explore & enjoy', icon: 'explore',
@@ -80,7 +79,7 @@ const categories = [
     id: 'transfer', number: '06', eyebrow: 'ARRIVE INFORMED', title: 'SeaRoute', icon: 'transfer',
     description: 'Discover passenger ships, ticket assistance and jetty transfers. Confirm sailing schedules and availability directly with your provider.',
     accent: '#758dc0',
-    items: seaRouteCategories,
+    items: clientSeaRouteCategories,
   },
   {
     id: 'essential', number: '07', eyebrow: 'HERE WHEN NEEDED', title: 'Island essentials', icon: 'essential',
@@ -315,6 +314,9 @@ function currentRoute() {
   if (window.location.hash.startsWith('#/')) {
     if (accountRoutes.includes(path)) return path
     if (path === 'island-explorer') return path
+    if (/^restaurant\/[a-f0-9]{24}$/i.test(path)) return path
+    if (path === 'island-sos') return path
+    if (/^business\/[0-9a-f]{24}$/i.test(path)) return path
     if (path.startsWith('service/')) {
       const id = path.slice('service/'.length)
       if (categories.some(category => category.id === id)) return id
@@ -371,8 +373,15 @@ function App() {
   if (accountRoutes.includes(currentPage)) {
     return <Account key={currentPage} route={currentPage} registrationRole={currentPage === 'register' ? 'customer' : undefined} />
   }
+  if (currentPage.startsWith('restaurant/')) return <RestaurantPage restaurantId={currentPage.slice('restaurant/'.length)}/>
   if (currentPage === 'island-explorer') {
     return <Suspense fallback={<main className="island-explorer-loading" role="status">Loading Island Explorer…</main>}><IslandExplorer /></Suspense>
+  }
+  if (currentPage.startsWith('business/')) {
+    return <Suspense fallback={<main className="island-explorer-loading" role="status">Loading business details…</main>}><BusinessDetails placeId={currentPage.slice('business/'.length)} /></Suspense>
+  }
+  if (currentPage === 'island-sos') {
+    return <Suspense fallback={<main className="island-explorer-loading" role="status">Loading Island SOS…</main>}><SOSDirectory /></Suspense>
   }
   return <main>
     {welcomeStage === 'hidden' && <EmergencyAlerts />}
@@ -391,6 +400,7 @@ function EmergencyAlerts() {
       <a href="tel:999">Call emergency services · 999</a>
       <a href="tel:1090">Hear disaster warnings · 1090</a>
       <a href="https://rapid.ddm.gov.bd/hazard/list">View official hazard updates ↗</a>
+      <a href="#/island-sos" onClick={() => panel.current?.close()}>Open cached Island SOS directory</a>
       <form method="dialog"><button>Close</button></form>
     </dialog>
   </>

@@ -1,3 +1,4 @@
+import { ServiceListingHeading } from '../shared/ServiceListingHeading'
 import { AdminProfile } from './AdminProfile'
 import { TimelineManager } from './TimelineManager'
 import { Icon } from '../shared/Brand'
@@ -43,7 +44,7 @@ function Review({ row, save }) {
   return <>
     <button type="button" className="ws-primary admin-review-button" onClick={() => { setOpen(true); dialog.current.showModal() }}>Review application <Icon name="check" size={18}/></button>
     <dialog className="ws-dialog admin-review-dialog" ref={dialog} aria-labelledby={headingId} onClose={() => setOpen(false)}>
-      <div className="ws-dialog-heading"><div><span className="ws-kicker">SERVICE APPLICATION</span><h2 id={headingId}>{row.name}</h2><p>{row.category} · Submitted {dayLabel(row.createdAt)}</p></div><button type="button" className="ws-dialog-close" aria-label="Close application" onClick={() => dialog.current.close()}><Icon name="close" size={20}/></button></div>
+      <div className="ws-dialog-heading"><div><span className="ws-kicker">SERVICE APPLICATION</span><ServiceListingHeading listing={row} level="h2" id={headingId}/><p>{row.category} · Submitted {dayLabel(row.createdAt)}</p></div><button type="button" className="ws-dialog-close" aria-label="Close application" onClick={() => dialog.current.close()}><Icon name="close" size={20}/></button></div>
       <Status value={row.status}/>
       <div className="admin-application-summary"><BusinessVisual business={row}/><div><h3>About this service</h3><p>{row.description}</p><dl><dt>Location</dt><dd>{row.location || 'Not provided'}</dd><dt>Business contact</dt><dd>{row.contact || 'Not provided'}</dd></dl></div></div>
 
@@ -67,7 +68,7 @@ function Review({ row, save }) {
 function BusinessList({ rows, save }) {
   return rows.length ? <div className="ws-review-grid">{rows.map(row => <article key={row._id} className="ws-business-row">
     <BusinessVisual business={row} compact/><div className="ws-review-body">
-    <div className="ws-section-title"><div><h3>{row.name}</h3><p>{row.category} · {row.location} · {dayLabel(row.createdAt)}</p></div><Status value={row.status}/></div>
+    <div className="ws-section-title"><div><ServiceListingHeading listing={row}/><p>{row.category} · {row.location} · {dayLabel(row.createdAt)}</p></div><Status value={row.status}/></div>
     <Review key={row.status + '-' + (row.revision || 0)} row={row} save={save}/></div></article>)}</div> : <p className="ws-empty">No matching businesses.</p>
 }
 function ProviderList({ rows, save }) {
@@ -76,7 +77,7 @@ function ProviderList({ rows, save }) {
     <dl className="ws-profile-details"><div><dt>Account holder</dt><dd>{provider.name}</dd></div><div><dt>Email</dt><dd>{provider.vendorProfile?.email || provider.email}</dd></div><div><dt>Phone / contact</dt><dd>{provider.vendorProfile?.contact || 'Not provided'}</dd></div><div><dt>Location</dt><dd>{provider.vendorProfile?.location || 'Not provided'}</dd></div></dl>
     {provider.vendorProfile?.description && <p>{provider.vendorProfile.description}</p>}
     <h3 className="admin-provider-services">Services ({provider.services.length})</h3>
-    {provider.services.length ? <div className="ws-list">{provider.services.map(service => <article key={service._id}><div><h3>{service.name}</h3><p>{service.category} · {service.location || 'Location not provided'}</p><p>{service.description}</p><Status value={service.status}/></div><Review key={service._id + '-' + (service.revision || 0)} row={service} save={save}/></article>)}</div> : <p className="ws-empty">This provider has not submitted any services yet.</p>}
+    {provider.services.length ? <div className="ws-list">{provider.services.map(service => <article key={service._id}><div><ServiceListingHeading listing={service}/><p>{service.category} · {service.location || 'Location not provided'}</p><p>{service.description}</p><Status value={service.status}/></div><Review key={service._id + '-' + (service.revision || 0)} row={service} save={save}/></article>)}</div> : <p className="ws-empty">This provider has not submitted any services yet.</p>}
   </article>)}</div> : <p className="ws-empty">No matching service providers.</p>
 }
 function ReservationDirectory({ rows }) {

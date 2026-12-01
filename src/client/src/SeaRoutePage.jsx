@@ -1,12 +1,33 @@
 import { listingPhotoUrls } from '../../shared/listing-photos'
+import { createQrMatrix } from '../../shared/qr'
 import { ListingLocation } from './ListingLocation'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Icon } from '../../shared/Brand'
 import { seaRouteCategories } from '../../shared/searoute-categories'
 import { request } from '../../shared/request'
 
+export const clientSeaRouteCategories = [
+  { id: 'visitor-arrivals', title: 'Daily visitor arrival counter', icon: 'ship', description: 'Count incoming ship passengers arriving at Saint Martin today via boarding QR scan.' },
+]
+
 export function SeaRouteArt() {
   return <div className="stay-art" aria-hidden="true"><span className="stay-art-sun"><Icon name="ticket" size={38} /></span><span className="stay-art-main"><Icon name="ship" size={88} /></span><span className="stay-art-cottage"><Icon name="luggage" size={42} /></span><span className="stay-art-palm"><Icon name="island" size={42} /></span><span className="stay-art-waves"><Icon name="water" size={34} /></span></div>
+}
+
+function QrSvg({ value }) {
+  const matrix = useMemo(() => createQrMatrix(value), [value])
+  const quiet = 4
+  const size = matrix.length + quiet * 2
+  const cells = []
+  for (let r = 0; r < matrix.length; r++) {
+    for (let c = 0; c < matrix.length; c++) {
+      if (matrix[r][c]) cells.push(`M${c + quiet},${r + quiet}h1v1h-1z`)
+    }
+  }
+  return <svg className="searoute-qr-svg" viewBox={`0 0 ${size} ${size}`} role="img" aria-label="QR code for incoming ship passenger arrival count" shapeRendering="crispEdges">
+    <rect width={size} height={size} fill="#fff" />
+    <path d={cells.join('')} fill="#122b29" />
+  </svg>
 }
 
 function SeaRouteCard({ property }) {
@@ -19,10 +40,60 @@ function SeaRouteCard({ property }) {
   </article>
 }
 
+let activeScanPromise = null
+
+function consumeIncomingScanFromHash() {
+  const query = window.location.hash.split('?')[1] || ''
+  if (new URLSearchParams(query).get('scan') !== 'incoming') return null
+  window.history.replaceState(null, '', '#/service/transfer')
+  activeScanPromise = request('sea-route-visitors', {
+    direction: 'incoming',
+    scanId: crypto.randomUUID(),
+  }).finally(() => { activeScanPromise = null })
+  return activeScanPromise
+}
+
 export function SeaRouteContent() {
   const [properties, setProperties] = useState([])
   const [status, setStatus] = useState('loading')
   const [attempt, setAttempt] = useState(0)
+  const [visitorData, setVisitorData] = useState({ count: 0, date: '' })
+  const [visitorStatus, setVisitorStatus] = useState('loading')
+  const [visitorError, setVisitorError] = useState('')
+  const [welcomeScan, setWelcomeScan] = useState(null)
+  const [scanning, setScanning] = useState(false)
+
+  const scanUrl = `${window.location.origin}${window.location.pathname}#/service/transfer?scan=incoming`
+
+  const loadVisitorCount = useCallback(() => {
+    setVisitorStatus('loading')
+    setVisitorError('')
+    return request('sea-route-visitors').then(data => {
+      setVisitorData({ count: data.count, date: data.date })
+      setVisitorStatus('ready')
+    }).catch(error => {
+      setVisitorError(error.message || 'Unable to load today’s visitor count.')
+      setVisitorStatus('error')
+    })
+  }, [])
+
+  const recordIncomingScan = useCallback(() => {
+    setScanning(true)
+    setVisitorError('')
+    setWelcomeScan(null)
+    return request('sea-route-visitors', {
+      direction: 'incoming',
+      scanId: crypto.randomUUID(),
+    }).then(data => {
+      setVisitorData({ count: data.count, date: data.date })
+      setVisitorStatus('ready')
+      if (data.counted) setWelcomeScan({ count: data.count, date: data.date })
+    }).catch(error => {
+      setVisitorError(error.message || 'Could not record the QR scan.')
+      setVisitorStatus('error')
+    }).finally(() => setScanning(false))
+  }, [])
+
   useEffect(() => {
     let active = true
     setStatus('loading')
@@ -31,17 +102,101 @@ export function SeaRouteContent() {
     }).catch(() => { if (active) setStatus('error') })
     return () => { active = false }
   }, [attempt])
-  const empty = (gallery = false) => <div className="stay-empty"><Icon name={gallery ? 'camera' : 'ship'} size={30} /><div><h3>{status === 'loading' ? 'Checking SeaRoute services…' : status === 'error' ? 'Listings are temporarily unavailable' : gallery ? 'The island collection is on its way' : 'No travel services listed yet'}</h3><p>{status === 'error' ? 'Please try again shortly to see vendor listings.' : status === 'loading' ? 'Looking for travel services shared by local vendors.' : gallery ? 'Once vendors add their services, explore their travel options, photos and boarding or service points here.' : 'Travel services will appear here when vendors add a listing in this category and it is approved.'}</p></div></div>
+
+  useEffect(() => {
+    let active = true
+    const runInitialOrHashScan = () => {
+      const scanPromise = activeScanPromise || consumeIncomingScanFromHash()
+      if (scanPromise) {
+        setScanning(true)
+        setVisitorError('')
+        scanPromise.then(data => {
+          if (!active) return
+          setVisitorData({ count: data.count, date: data.date })
+          setVisitorStatus('ready')
+          if (data.counted) setWelcomeScan({ count: data.count, date: data.date })
+        }).catch(error => {
+          if (!active) return
+          setVisitorError(error.message || 'Could not record the QR scan.')
+          setVisitorStatus('error')
+        }).finally(() => { if (active) setScanning(false) })
+        return
+      }
+      request('sea-route-visitors').then(data => {
+        if (active) { setVisitorData({ count: data.count, date: data.date }); setVisitorStatus('ready') }
+      }).catch(error => {
+        if (active) {
+          setVisitorError(error.message || 'Unable to load today’s visitor count.')
+          setVisitorStatus('error')
+        }
+      })
+    }
+    runInitialOrHashScan()
+    window.addEventListener('hashchange', runInitialOrHashScan)
+    return () => {
+      active = false
+      window.removeEventListener('hashchange', runInitialOrHashScan)
+    }
+  }, [])
+
+  const empty = <div className="stay-empty"><Icon name="camera" size={30} /><div><h3>{status === 'loading' ? 'Checking SeaRoute services…' : status === 'error' ? 'Listings are temporarily unavailable' : 'The island collection is on its way'}</h3><p>{status === 'error' ? 'Please try again shortly to see vendor listings.' : status === 'loading' ? 'Looking for travel services shared by local vendors.' : 'Once vendors add their services, explore their travel options, photos and boarding or service points here.'}</p></div></div>
+
   return <>
     <main className="stay-content searoute-content">
-      <div className="stay-intro"><p className="dash-kicker">YOUR CONNECTION TO THE ISLAND</p><h2>Your island journey starts here.</h2><p>Explore passenger crossings, ticket assistance and jetty transfers from local vendors.</p></div>
-      {status === 'error' && <div className="stay-load-error" role="alert">We couldn’t load the SeaRoute collection. <button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
-      {seaRouteCategories.map(type => {
-        const matches = properties.filter(property => property.seaRouteCategory === type.id)
-        return <section className="stay-category" key={type.id} aria-labelledby={`searoute-${type.id}`}><header><span className="stay-category-icon"><Icon name={type.icon} size={29} /></span><div><h2 id={`searoute-${type.id}`}>{type.title}</h2><p>{type.description}</p></div>{status === 'ready' && <span className="stay-count">{matches.length} {matches.length === 1 ? 'provider' : 'providers'}</span>}</header>{matches.length ? <div className="stay-property-grid">{matches.map(property => <SeaRouteCard key={property._id} property={property} />)}</div> : empty()}</section>
-      })}
-      <section className="stay-collection" aria-labelledby="searoute-collection-title"><div className="stay-collection-heading"><div><p className="dash-kicker">THE ISLAND COLLECTION</p><h2 id="searoute-collection-title">Discover Saint Martin’s travel services</h2><p>All vendor-listed crossings and transfer services, in one place. Explore their services, photos and boarding or office locations before you travel.</p></div><Icon name="camera" size={44} /></div>{properties.length ? <div className="stay-property-grid">{properties.map(property => <SeaRouteCard key={property._id} property={property} />)}</div> : empty(true)}</section>
+      <section className="stay-collection" aria-labelledby="searoute-collection-title">
+        <div className="stay-collection-heading">
+          <div>
+            <p className="dash-kicker">THE ISLAND COLLECTION</p>
+            <h2 id="searoute-collection-title">Discover Saint Martin’s travel services</h2>
+            <p>All vendor-listed crossings and transfer services, in one place. Explore their services, photos and boarding or office locations before you travel.</p>
+          </div>
+          <Icon name="camera" size={44} />
+        </div>
 
+        {welcomeScan && <div className="searoute-welcome-banner" role="status">
+          <div>
+            <p className="dash-kicker">BOARDING CONFIRMED · NO SIGN-IN NEEDED</p>
+            <h3>Welcome to Saint Martin!</h3>
+            <p>Your arrival has been added to today’s count ({welcomeScan.count} {welcomeScan.count === 1 ? 'visitor' : 'visitors'} on {welcomeScan.date}). Enjoy your visit to Saint Martin’s Island.</p>
+          </div>
+          <button type="button" aria-label="Dismiss welcome message" onClick={() => setWelcomeScan(null)}>Dismiss</button>
+        </div>}
+
+        <div className="searoute-arrival-tracker" aria-labelledby="searoute-visitor-heading">
+          <div className="searoute-arrival-summary">
+            <p className="dash-kicker">SAINT MARTIN BOUND · TODAY’S ARRIVALS</p>
+            <h3 id="searoute-visitor-heading">Visitors coming to Saint Martin today</h3>
+            <div className="searoute-count-display">
+              <strong>{visitorStatus === 'ready' ? visitorData.count : '—'}</strong>
+              <span>
+                {visitorData.count === 1 ? 'visitor today' : 'visitors today'}
+                {visitorData.date && <small>{visitorData.date} · Asia/Dhaka</small>}
+              </span>
+            </div>
+            <p>Each passenger boarding a ship to Saint Martin scans the entry QR code once — no login required. Outgoing departures from the island do not add to today’s visitor count.</p>
+            <div className="searoute-arrival-actions">
+              <button type="button" onClick={recordIncomingScan} disabled={scanning}>
+                {scanning ? 'Recording scan…' : 'Record 1 incoming QR scan'}
+              </button>
+              <button type="button" className="secondary" onClick={loadVisitorCount} disabled={visitorStatus === 'loading' || scanning}>
+                Refresh count
+              </button>
+            </div>
+            {visitorError && <p className="searoute-scan-error" role="alert">{visitorError}</p>}
+          </div>
+          <div className="searoute-qr-card">
+            <QrSvg value={scanUrl} />
+            <div>
+              <strong>Incoming ship boarding QR</strong>
+              <small>Scan without logging in when boarding a ship to Saint Martin.</small>
+              <a href="#/service/transfer?scan=incoming">Open scan link ↗</a>
+            </div>
+          </div>
+        </div>
+
+        {status === 'error' && <div className="stay-load-error" role="alert">We couldn’t load the SeaRoute collection. <button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
+        {properties.length ? <div className="stay-property-grid">{properties.map(property => <SeaRouteCard key={property._id} property={property} />)}</div> : empty}
+      </section>
     </main>
   </>
 }

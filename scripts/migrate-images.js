@@ -14,7 +14,7 @@ async function walk(dir) {
     if (entry.isDirectory()) paths.push(...await walk(path))
     else if (entry.isFile()) paths.push(path)
   }
-  return paths.sort()
+  return paths.map(path => path.split('\\').join('/')).sort()
 }
 
 const files = await walk('.')
@@ -30,7 +30,7 @@ function usage(path) {
       for (const match of line.matchAll(/['"(]([^'"()\s]+\.(?:png|jpe?g|webp|avif|gif|svg|ico))['")]/gi)) {
         const ref = match[1]
         const target = ref.startsWith('/') ? join('src/client/public', ref.slice(1)) : join(dirname(source), ref)
-        if (normalize(target) === path) references.push(source + ':' + (i + 1))
+        if (normalize(target).split('\\').join('/') === path) references.push(source + ':' + (i + 1))
       }
     })
   }

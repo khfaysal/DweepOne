@@ -5,6 +5,9 @@ import { Icon } from '../../shared/Brand'
 import { rideCategories } from '../../shared/ride-categories'
 import { request } from '../../shared/request'
 
+const hiddenClientRideCategories = new Set(['rickshaw-van', 'easy-bike'])
+export const clientRideCategories = rideCategories.filter(type => !hiddenClientRideCategories.has(type.id))
+
 export function RideArt() {
   return <div className="stay-art" aria-hidden="true"><span className="stay-art-sun"><Icon name="bike" size={38} /></span><span className="stay-art-main"><Icon name="cycle" size={88} /></span><span className="stay-art-cottage"><Icon name="scooty" size={42} /></span><span className="stay-art-palm"><Icon name="van" size={42} /></span><span className="stay-art-waves"><Icon name="easy" size={34} /></span></div>
 }
@@ -31,16 +34,17 @@ export function RideContent() {
     }).catch(() => { if (active) setStatus('error') })
     return () => { active = false }
   }, [attempt])
+  const visibleProperties = properties.filter(property => !hiddenClientRideCategories.has(property.rideCategory))
   const empty = (gallery = false) => <div className="stay-empty"><Icon name={gallery ? 'camera' : 'ride'} size={30} /><div><h3>{status === 'loading' ? 'Checking island rides…' : status === 'error' ? 'Listings are temporarily unavailable' : gallery ? 'The island collection is on its way' : 'No rides listed yet'}</h3><p>{status === 'error' ? 'Please try again shortly to see vendor listings.' : status === 'loading' ? 'Looking for ride services shared by island owners.' : gallery ? 'Once owners add their rides, discover their vehicles, services and pickup points here.' : 'Rides will appear here when owners add a listing in this category and it is approved.'}</p></div></div>
   return <>
     <main className="stay-content ride-content">
       <div className="stay-intro"><p className="dash-kicker">FIND YOUR ISLAND RIDE</p><h2>Your next stop, your way.</h2><p>Explore local rides and rentals. Compare the options and find where to meet your owner.</p></div>
       {status === 'error' && <div className="stay-load-error" role="alert">We couldn’t load the ride collection. <button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
-      {rideCategories.map(type => {
-        const matches = properties.filter(property => property.rideCategory === type.id)
+      {clientRideCategories.map(type => {
+        const matches = visibleProperties.filter(property => property.rideCategory === type.id)
         return <section className="stay-category" key={type.id} aria-labelledby={`ride-${type.id}`}><header><span className="stay-category-icon"><Icon name={type.icon} size={29} /></span><div><h2 id={`ride-${type.id}`}>{type.title}</h2><p>{type.description}</p></div>{status === 'ready' && <span className="stay-count">{matches.length} {matches.length === 1 ? 'provider' : 'providers'}</span>}</header>{matches.length ? <div className="stay-property-grid">{matches.map(property => <RideCard key={property._id} property={property} />)}</div> : empty()}</section>
       })}
-      <section className="stay-collection" aria-labelledby="ride-collection-title"><div className="stay-collection-heading"><div><p className="dash-kicker">THE ISLAND COLLECTION</p><h2 id="ride-collection-title">Discover Saint Martin’s rides</h2><p>All vendor-listed rides and rentals, in one place. Explore their services, vehicle photos and pickup points before you travel.</p></div><Icon name="camera" size={44} /></div>{properties.length ? <div className="stay-property-grid">{properties.map(property => <RideCard key={property._id} property={property} />)}</div> : empty(true)}</section>
+      <section className="stay-collection" aria-labelledby="ride-collection-title"><div className="stay-collection-heading"><div><p className="dash-kicker">THE ISLAND COLLECTION</p><h2 id="ride-collection-title">Discover Saint Martin’s rides</h2><p>All vendor-listed rides and rentals, in one place. Explore their services, vehicle photos and pickup points before you travel.</p></div><Icon name="camera" size={44} /></div>{visibleProperties.length ? <div className="stay-property-grid">{visibleProperties.map(property => <RideCard key={property._id} property={property} />)}</div> : empty(true)}</section>
 
     </main>
   </>

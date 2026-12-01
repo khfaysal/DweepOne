@@ -1,11 +1,18 @@
 // Adapt the Vercel handlers to Vite's local HTTP server. Production uses api/ directly.
 const handlers = {
+  '/api/table-reservations': () => import('../src/server/routes/table-reservations.js'),
+  '/api/sea-route-visitors': () => import('../src/server/routes/sea-route-visitors.js'),
   '/api/auth': () => import('../src/server/routes/auth.js'),
   '/api/admin': () => import('../src/server/routes/admin.js'),
   '/api/businesses': () => import('../src/server/routes/businesses.js'),
   '/api/vendor': () => import('../src/server/routes/vendor.js'),
   '/api/images': () => import('../src/server/routes/images.js'),
   '/api/timeline': () => import('../src/server/routes/timeline.js'),
+  '/api/places': () => import('../src/server/routes/places.js'),
+  '/api/vendor-places': () => import('../src/server/routes/vendor-places.js'),
+  '/api/admin-places': () => import('../src/server/routes/admin-places.js'),
+  '/api/waste-map': () => import('../src/server/routes/waste-map.js'),
+  '/api/admin-waste-map': () => import('../src/server/routes/admin-waste-map.js'),
 }
 
 export function localApi() {
