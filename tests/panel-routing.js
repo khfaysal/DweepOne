@@ -29,7 +29,7 @@ test('built panels serve direct links, panel assets and the shared API on one or
   }
   const auth = await fetch(origin + '/api/auth')
   assert.deepEqual(await auth.json(), { user: null })
-  for (const path of ['/api/admin', '/api/vendor', '/api/businesses']) {
+  for (const path of ['/api/admin', '/api/vendor', '/api/businesses', '/api/table-reservations?view=vendor', '/api/table-reservations?view=mine']) {
     const response = await fetch(origin + path)
     assert.equal(response.status, 401, path)
     assert.equal(response.headers.get('cache-control'), 'no-store')

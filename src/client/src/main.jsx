@@ -1,3 +1,4 @@
+import { RestaurantPage } from './RestaurantReservations'
 import { SeaRouteContent, SeaRouteArt } from './SeaRoutePage'
 import { seaRouteCategories } from '../../shared/searoute-categories'
 import seaRouteBanner from './assets/searoute-banner.jpg'
@@ -317,6 +318,7 @@ function currentRoute() {
   if (window.location.hash.startsWith('#/')) {
     if (accountRoutes.includes(path)) return path
     if (path === 'island-explorer') return path
+    if (/^restaurant\/[a-f0-9]{24}$/i.test(path)) return path
     if (path.startsWith('service/')) {
       const id = path.slice('service/'.length)
       if (categories.some(category => category.id === id)) return id
@@ -373,6 +375,7 @@ function App() {
   if (accountRoutes.includes(currentPage)) {
     return <Account key={currentPage} route={currentPage} registrationRole={currentPage === 'register' ? 'customer' : undefined} />
   }
+  if (currentPage.startsWith('restaurant/')) return <RestaurantPage restaurantId={currentPage.slice('restaurant/'.length)}/>
   if (currentPage === 'island-explorer') {
     return <Suspense fallback={<main className="island-explorer-loading" role="status">Loading Island Explorer…</main>}><IslandExplorer /></Suspense>
   }
