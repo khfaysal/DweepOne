@@ -261,6 +261,90 @@ body:not(.welcome-locked) .emergency-trigger {
 .searoute-hero .stay-art, .searoute-hero .service-page-title p { color: #c5d9f3; }
 .searoute-content .stay-category-icon { background: #e0e7f0; color: #4c668b; }
 .searoute-content .stay-collection { background: #e2e9ef; margin-bottom: 0; }
+.searoute-arrival-tracker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 24px;
+  align-items: center;
+  padding: 24px;
+  margin-bottom: 28px;
+  background: #fff;
+  border: 1px solid #d1dde7;
+  border-radius: 18px;
+}
+.searoute-arrival-summary h3 {
+  font: 400 clamp(1.4rem, 2.2vw, 1.9rem)/1.2 Georgia, serif;
+  margin: 8px 0 12px;
+}
+.searoute-count-display {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 12px 0;
+}
+.searoute-count-display strong {
+  font: 400 clamp(2.6rem, 4.4vw, 3.6rem)/1 Georgia, serif;
+  color: #174536;
+}
+.searoute-count-display span {
+  display: flex;
+  flex-direction: column;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #245c4d;
+}
+.searoute-count-display small {
+  font-size: .85rem;
+  font-weight: 400;
+  color: #5c7470;
+}
+.searoute-arrival-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.searoute-arrival-actions button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #245c4d;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.searoute-arrival-actions button.secondary {
+  background: #edf3f7;
+  color: #1c3f3b;
+  border: 1px solid #c9d7e3;
+}
+.searoute-arrival-actions button:disabled { opacity: .65; cursor: wait; }
+.searoute-scan-status { margin: 12px 0 0; color: #174536 !important; font-weight: 500; }
+.searoute-scan-error { margin: 12px 0 0; color: #9c382f !important; font-weight: 500; }
+.searoute-qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 16px;
+  background: #f7fafc;
+  border: 1px solid #d5e1eb;
+  border-radius: 14px;
+}
+.searoute-qr-svg {
+  width: 170px;
+  height: 170px;
+  border-radius: 8px;
+  border: 1px solid #d9e3eb;
+}
+.searoute-qr-card strong { display: block; font-size: .95rem; color: #122b29; }
+.searoute-qr-card small { display: block; margin: 4px 0 8px; font-size: .82rem; color: #5c7470; line-height: 1.4; }
+.searoute-qr-card a { color: #236651; font-size: .88rem; font-weight: 600; text-decoration: none; }
+.searoute-qr-card a:hover { text-decoration: underline; }
+@media (max-width: 780px) {
+  .searoute-arrival-tracker { grid-template-columns: 1fr; }
+}
 
 
 /* Keep the complete service switcher visible above the banner on every screen. */
