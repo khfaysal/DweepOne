@@ -6,12 +6,15 @@ import { businesses, id } from './platform.js'
 const AREA = { west: 92.30, east: 92.35, south: 20.56, north: 20.65 }
 const publicFields = { name: 1, category: 1, description: 1, geometry: 1, positionNote: 1,
   source: 1, verification: 1, images: 1, restrictions: 1, scuba: 1, businessId: 1,
+  nameEn: 1, nameBn: 1, sourceId: 1, origin: 1, address: 1, website: 1, phone: 1,
+  openingHours: 1, modelId: 1,
   createdAt: 1, updatedAt: 1, reviewedAt: 1 }
 
 export const places = () => collection('places', [
   { key: { geometry: '2dsphere' } },
   { key: { status: 1, _id: 1 } },
   { key: { businessId: 1 }, unique: true, partialFilterExpression: { businessId: { $exists: true } } },
+  { key: { sourceId: 1 }, unique: true, partialFilterExpression: { sourceId: { $exists: true } } },
 ])
 
 function httpsUrl(value, label) {
@@ -23,13 +26,41 @@ function httpsUrl(value, label) {
   throw new HttpError(400, `Enter a valid ${label}.`)
 }
 
-function dateField(value, label) {
+export function dateField(value, label) {
   const parsed = typeof value === 'string' ? new Date(value + 'T00:00:00Z') : new Date(NaN)
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
       !Number.isFinite(+parsed) || parsed.toISOString().slice(0, 10) !== value || value > new Date().toISOString().slice(0, 10)) {
     throw new HttpError(400, `Enter a valid ${label}.`)
   }
   return value
+}
+
+export function osmSourceId(url) {
+  const match = typeof url === 'string' && url.match(/^https:\/\/(?:www\.)?openstreetmap\.org\/(node|way|relation)\/(\d+)\/?$/i)
+  return match ? `${match[1].toLowerCase()}/${match[2]}` : null
+}
+
+function optionalText(value, label, max) {
+  return value === undefined || value === null || value === '' ? undefined : textField(value, label, max)
+}
+
+function optionalWebsite(value) {
+  if (value === undefined || value === null || value === '') return undefined
+  if (typeof value !== 'string' || /[\s\\]/.test(value) || value.length > 1000) throw new HttpError(400, 'Enter a valid website.')
+  try {
+    const url = new URL(value)
+    if (['http:', 'https:'].includes(url.protocol) && !url.username && !url.password) return value
+  } catch { /* reported below */ }
+  throw new HttpError(400, 'Enter a valid website.')
+}
+
+function addressFields(value) {
+  if (value === undefined || value === null) return undefined
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length > 12) throw new HttpError(400, 'Enter valid address fields.')
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => {
+    if (!/^addr:[a-z_]+$/i.test(key)) throw new HttpError(400, 'Enter valid address fields.')
+    return [key, textField(item, 'address', 150)]
+  }))
 }
 
 export function pointGeometry(value) {
@@ -64,6 +95,23 @@ export function placeFields(input) {
       alt: textField(image?.alt, 'image description', 200), credit: textField(image?.credit, 'image credit', 200) })),
     restrictions: stringList(input.restrictions || [], 'access conditions', 10, 300),
   }
+  const sourceId = input.sourceId || osmSourceId(source.url)
+  if (sourceId !== undefined && sourceId !== null) {
+    if (!/^(node|way|relation)\/\d+$/.test(sourceId) || (osmSourceId(source.url) && osmSourceId(source.url) !== sourceId)) throw new HttpError(400, 'Source ID does not match the OSM record.')
+    fields.sourceId = sourceId
+  }
+  for (const [key, label, max] of [['nameEn', 'English name', 120], ['nameBn', 'Bengali name', 120], ['phone', 'phone', 80], ['openingHours', 'opening hours', 250]]) {
+    const value = optionalText(input[key], label, max)
+    if (value !== undefined) fields[key] = value
+  }
+  const website = optionalWebsite(input.website)
+  if (website !== undefined) fields.website = website
+  const address = addressFields(input.address)
+  if (address !== undefined) fields.address = address
+  if (input.modelId !== undefined && input.modelId !== null && input.modelId !== '') {
+    if (typeof input.modelId !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,79}$/i.test(input.modelId)) throw new HttpError(400, 'Enter a valid model reference.')
+    fields.modelId = input.modelId
+  }
   if (category === 'scuba') {
     if (!input.businessId) throw new HttpError(400, 'Scuba places require an approved operator business.')
     fields.scuba = {
@@ -76,6 +124,42 @@ export function placeFields(input) {
   }
   if (input.businessId) fields.businessId = id(input.businessId)
   return fields
+}
+
+const normalizedNames = record => [record.name, record.nameEn, record.nameBn]
+  .filter(Boolean).map(value => value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''))
+
+export function samePlace(a, b) {
+  if (a.sourceId && a.sourceId === b.sourceId) return true
+  const [ax, ay] = a.geometry.coordinates, [bx, by] = b.geometry.coordinates
+  if (Math.hypot((ax - bx) * 104000, (ay - by) * 111000) > 30) return false
+  return normalizedNames(a).some(name => normalizedNames(b).includes(name))
+}
+
+export async function findDuplicatePlace(table, candidate, excludeId = null) {
+  const exclusion = excludeId ? { _id: { $ne: excludeId } } : {}
+  if (candidate.sourceId) {
+    const exact = await table.findOne({ sourceId: candidate.sourceId, ...exclusion })
+    if (exact) return exact
+  }
+  const radiusRadians = 40 / 6371000
+  const nearby = await table.find({ geometry: { $geoWithin: { $centerSphere: [candidate.geometry.coordinates, radiusRadians] } }, ...exclusion },
+    { projection: { name: 1, nameEn: 1, nameBn: 1, geometry: 1, sourceId: 1, origin: 1,
+      status: 1, businessId: 1, revision: 1 } }).limit(40).toArray()
+  return nearby.find(record => samePlace(record, candidate)) || null
+}
+
+export async function claimImportedPlace(table, duplicate, fields, user, business, now = new Date()) {
+  if (duplicate.origin !== 'osm' || duplicate.status !== 'imported' || duplicate.businessId ||
+      (fields.sourceId && fields.sourceId !== duplicate.sourceId)) {
+    throw new HttpError(409, 'A nearby place already exists. Ask a reviewer to resolve the match.')
+  }
+  const claimed = await table.findOneAndUpdate({ _id: duplicate._id, status: 'imported', revision: duplicate.revision,
+    businessId: { $exists: false } }, { $set: { ...fields, businessId: business._id, status: 'pending',
+    submittedBy: id(user.id), verification: { status: 'unverified', note: 'Awaiting geography review.' }, updatedAt: now },
+    $inc: { revision: 1 } }, { returnDocument: 'after' })
+  if (!claimed) throw new HttpError(409, 'This imported POI changed. Refresh before submitting.')
+  return claimed
 }
 
 export function permitPlaceReviewer(user) {
@@ -102,7 +186,7 @@ export function permitBusinessPlaceCategory(business, category) {
 export function reviewPlace(place, business, reviewer, input) {
   permitPlaceReviewer(reviewer)
   placeFields({ ...place, businessId: place.businessId?.toString() })
-  if (!['pending', 'changes_requested', 'suspended'].includes(place.status)) throw new HttpError(409, 'This place is not awaiting review.')
+  if (!['pending', 'changes_requested', 'suspended', 'hidden'].includes(place.status)) throw new HttpError(409, 'This place is not awaiting review.')
   if (input.verified !== true || (place.businessId && !business) || (business && business.status !== 'approved')) {
     throw new HttpError(409, 'Verification and an approved linked business are required.')
   }
@@ -119,13 +203,25 @@ export function reviewPlace(place, business, reviewer, input) {
       reviewedBy: id(reviewer.id), positionAccuracy: accuracy } }
 }
 
+export function statusPlace(place, action, note, now = new Date()) {
+  if (!['correct', 'reject', 'suspend', 'hide'].includes(action)) throw new HttpError(400, 'Unknown geography action.')
+  const allowed = action === 'suspend' ? ['approved'] : action === 'hide' ? ['imported', 'pending', 'changes_requested', 'approved'] : ['pending', 'changes_requested']
+  if (!allowed.includes(place.status)) throw new HttpError(409, 'This status change is unavailable.')
+  return { status: { correct: 'changes_requested', reject: 'rejected', suspend: 'suspended', hide: 'hidden' }[action],
+    reviewNote: textField(note, 'review reason', 500), reviewedAt: now, updatedAt: now }
+}
+
 function publicPlace(place, business) {
   const location = { id: place._id.toString(), name: place.name, category: place.category,
+    nameEn: place.nameEn || null, nameBn: place.nameBn || null,
     description: place.description, coordinates: { longitude: place.geometry.coordinates[0], latitude: place.geometry.coordinates[1] },
     positionNote: place.positionNote, source: { label: place.source.label, url: place.source.url, retrievedAt: place.source.observedAt },
     verification: { status: 'verified', note: place.verification.note, source: place.verification.source,
       reviewedAt: place.verification.reviewedAt, positionAccuracy: place.verification.positionAccuracy },
     images: place.images || [], restrictions: place.restrictions || [],
+    origin: place.origin || 'manual', osmId: place.sourceId || null,
+    address: place.address || null, website: place.website || null, phone: place.phone || null,
+    openingHours: place.openingHours || null, modelId: place.modelId || null,
     detailsUrl: business ? `#/business/${place._id}` : place.source.url,
     detailsLabel: business ? 'View approved business details' : 'View source details', reservation: null,
   }
@@ -148,9 +244,13 @@ export async function publicPlaces({ placeTable = null, businessTable = null } =
   const approved = linked.length ? await businessTable.find({ _id: { $in: linked }, status: 'approved' },
     { projection: { name: 1, category: 1, description: 1, location: 1 } }).toArray() : []
   const byId = new Map(approved.map(business => [business._id.toString(), business]))
-  const locations = records.filter(place => publishable(place) &&
-    (!place.businessId || byId.has(place.businessId.toString()))).slice(0, 100).map(place => publicPlace(place, place.businessId && byId.get(place.businessId.toString())))
-  return { locations, issues: [], datasetStatus: 'reviewed', limited: records.length > 500 }
+  const eligible = records.filter(place => publishable(place) &&
+    (!place.businessId || byId.has(place.businessId.toString())))
+    .sort((a, b) => Number(Boolean(b.businessId)) - Number(Boolean(a.businessId)) || Number(a.origin === 'osm') - Number(b.origin === 'osm'))
+  const unique = []
+  for (const place of eligible) if (!unique.some(other => samePlace(other, place))) unique.push(place)
+  const locations = unique.slice(0, 100).map(place => publicPlace(place, place.businessId && byId.get(place.businessId.toString())))
+  return { locations, issues: [], datasetStatus: 'reviewed', limited: records.length > 500 || unique.length > 100 }
 }
 
 export async function publicPlaceDetails(value, { placeTable = null, businessTable = null } = {}) {

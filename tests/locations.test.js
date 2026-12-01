@@ -68,7 +68,7 @@ test('partial repository errors preserve available categories and report failure
 
 test('live adapter loads only reviewed API records and never promotes the OSM snapshot', async () => {
   const verified = { ...fixture, verification: { status: 'verified', note: 'Reviewed', source: 'https://example.com/source', reviewedAt: '2026-11-26' } }
-  const fetcher = async url => { assert.equal(url, '/api/places'); return { ok: true, json: async () => ({ locations: [verified] }) } }
+  const fetcher = async url => { assert.equal(url, '/api/pois'); return { ok: true, json: async () => ({ locations: [verified] }) } }
   const data = await loadLocations({ fetcher })
   assert.equal(data.locations.length, 1)
   assert.equal(data.datasetStatus, 'reviewed')

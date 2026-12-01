@@ -65,7 +65,7 @@ export function filterPois(pois, query = '', category = 'all') {
 }
 
 export function withoutApprovedDuplicates(pois, approved) {
-  const ids = new Set(approved.map(place => place.source?.url?.match(/openstreetmap\.org\/(node|way|relation)\/(\d+)/)?.slice(1).join('/')).filter(Boolean))
+  const ids = new Set(approved.map(place => place.osmId || place.source?.url?.match(/openstreetmap\.org\/(node|way|relation)\/(\d+)/)?.slice(1).join('/')).filter(Boolean))
   const near = (a, b) => Math.hypot((a.longitude - b.longitude) * 104000, (a.latitude - b.latitude) * 111000)
   return pois.filter(poi => !ids.has(poi.osmId) && !approved.some(place =>
     searchable(place.name) === searchable(poi.nameEn || poi.name) && near(place.coordinates, poi.coordinates) < 30))

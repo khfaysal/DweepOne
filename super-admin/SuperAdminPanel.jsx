@@ -3,9 +3,11 @@ import { passwordLimits } from '../password-policy.js'
 import { Account } from '../shared/panels/Account'
 import { request } from '../shared/request'
 import { ActionForm, BookingList, Field, Heading, Notice, Stats, Status, Workspace, dayLabel, useData, usePanelLocation } from '../shared/panels/Workspace'
+import { AdminPlaces } from './Places'
 
 const navigation = [
   ['overview', 'Overview', 'explore'], ['reviews', 'Review queue', 'notice'], ['businesses', 'Businesses', 'shop'],
+  ['places', 'Island POIs', 'island'],
   ['accounts', 'Account directory', 'group'], ['reservations', 'Reservations', 'ticket'],
   ['activity', 'Audit history', 'guide'], ['team', 'Admin team', 'essential'],
 ]
@@ -89,7 +91,8 @@ function AdminWorkspace(props) {
   const refresh = () => setVersion(n => n + 1)
   const overview = useData('admin?view=overview', version)
   const data = overview.data
-  const nav = navigation.filter(([key]) => (data?.views || ['overview']).includes(key === 'reviews' ? 'businesses' : key))
+  const nav = navigation.filter(([key]) => key === 'places' ? ['owner', 'reviewer'].includes(props.user.access)
+    : (data?.views || ['overview']).includes(key === 'reviews' ? 'businesses' : key))
     .map(([key, label, icon]) => [key, label, icon, link(key, null)])
   const active = nav.some(([key]) => key === view) ? view : 'overview'
   const counts = data?.counts || {}
@@ -106,7 +109,8 @@ function AdminWorkspace(props) {
       {data.views.includes('businesses') ? <section className="ws-card"><div className="ws-section-title"><h2>Next applications to review</h2><a href={link('reviews')}>Open review queue</a></div>
         {data.latest.length ? <BusinessList rows={data.latest} save={save}/> : <p className="ws-empty">The review queue is clear.</p>}</section> :
         <section className="ws-card"><h2>Guest support</h2><a href={link('reservations')}>Find a reservation</a></section>}
-    </> : <Directory key={active} view={active} owner={props.user.access === 'owner'} version={version} save={save}/>}
+    </> : active === 'places' ? <AdminPlaces version={version} refresh={refresh} /> :
+      <Directory key={active} view={active} owner={props.user.access === 'owner'} version={version} save={save}/>}
     <button onClick={refresh}>Refresh workspace</button>
   </Workspace>
 }

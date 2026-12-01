@@ -100,7 +100,7 @@ export async function loadSnapshotLocations({ baseUrl = '/', signal, fetcher = f
 }
 
 export async function loadLocations({ signal, fetcher = fetch } = {}) {
-  const response = await fetcher('/api/places', { signal })
+  const response = await fetcher('/api/pois', { signal })
   if (signal?.aborted) throw new DOMException('Location request cancelled', 'AbortError')
   if (!response.ok) throw new Error(`Location API returned HTTP ${response.status}`)
   const data = await response.json()

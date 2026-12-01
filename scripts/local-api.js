@@ -6,6 +6,7 @@ const handlers = {
   '/api/vendor': () => import('../api/vendor.js'),
   '/api/images': () => import('../api/images.js'),
   '/api/places': () => import('../api/places.js'),
+  '/api/pois': () => import('../api/pois.js'),
   '/api/vendor-places': () => import('../api/vendor-places.js'),
   '/api/admin-places': () => import('../api/admin-places.js'),
   '/api/waste-map': () => import('../api/waste-map.js'),

@@ -4,9 +4,10 @@ import { request } from '../shared/request'
 import { ActionForm, Field, Heading, Notice, Stats, Status, Workspace, useData, usePanelLocation } from '../shared/panels/Workspace'
 import { Inventory, PhotoForm } from './Inventory'
 import { Reservations } from './Reservations'
+import { VendorPlaces } from './Places'
 
 const navigation = [['overview', 'Overview', 'explore'], ['businesses', 'My businesses', 'shop'],
-  ['inventory', 'Inventory & pricing', 'meal'], ['reservations', 'Reservations', 'ticket']]
+  ['places', 'Map location', 'island'], ['inventory', 'Inventory & pricing', 'meal'], ['reservations', 'Reservations', 'ticket']]
 
 export function VendorPanel({ route }) {
   return <Account route={route} workspace={VendorWorkspace} registrationRole={route === 'vendor/register' ? 'vendor' : undefined}/>
@@ -42,7 +43,7 @@ function VendorWorkspace(props) {
     refresh()
   }
   const done = row => { setNotice('Application submitted for review.'); refresh(); window.location.hash = link('businesses', row._id) }
-  const heading = { overview: 'Vendor dashboard', businesses: 'My businesses', inventory: 'Inventory & pricing', reservations: 'Reservations' }[active]
+  const heading = { overview: 'Vendor dashboard', businesses: 'My businesses', places: 'Map location', inventory: 'Inventory & pricing', reservations: 'Reservations' }[active]
   return <Workspace {...props} role="Vendor" nav={nav} active={active}>
     <Heading title={heading} hero={active === 'overview'}>{active === 'overview' ? 'Manage your island businesses and guest reservations.' : undefined}</Heading>
     {notice && <p role="status">{notice}</p>}
@@ -69,6 +70,7 @@ function VendorWorkspace(props) {
           {business.status === 'changes_requested' && <><h3>Correct your application</h3><Application business={business} done={done}/></>}
         </section>}
         <section className="ws-card"><h2>New business application</h2><Application done={done}/></section></>}
+      {active === 'places' && <VendorPlaces business={business} version={version} refresh={refresh} />}
       {['inventory','reservations'].includes(active) && (!business ? <section className="ws-card"><p>Register a business to get started.</p><a href={link('businesses')}>Open applications</a></section> :
         !info.data ? <Notice error={info.error} retry={refresh}/> :
         active === 'reservations' ? <Reservations key={business._id + '-' + version} business={business} items={info.data.items} initial={info.data.reservations} save={save}/> :
