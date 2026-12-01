@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const root = resolve(import.meta.dirname, '..')
-const geography = resolve(root, 'client/public/geography')
+const geography = resolve(root, 'src/client/public/geography')
 const bbox = [20.575, 92.314, 20.637, 92.339] // south, west, north, east
 const keys = ['tourism', 'amenity', 'shop', 'leisure', 'historic', 'natural', 'place', 'building', 'office', 'highway', 'public_transport', 'aeroway', 'railway']
 const names = ['name', 'name:en', 'name:bn']

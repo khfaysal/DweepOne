@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { validateGeoJson, validateGeographyManifest, loadGeoJsonLayer } from '../client/src/explorer/geographicData.js'
+import { validateGeoJson, validateGeographyManifest, loadGeoJsonLayer } from '../src/client/src/explorer/geographicData.js'
 
-const directory = resolve('client/public/geography')
+const directory = resolve('src/client/public/geography')
 
 test('published geographic layers have valid island GeoJSON and unique OSM IDs', async () => {
   const manifest = validateGeographyManifest(JSON.parse(await readFile(resolve(directory, 'manifest.json'), 'utf8')))

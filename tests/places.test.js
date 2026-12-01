@@ -5,8 +5,8 @@ import publicApi from '../api/places.js'
 import vendorApi from '../api/vendor-places.js'
 import adminApi from '../api/admin-places.js'
 import { permitBusinessPlaceCategory, permitPlaceOwner, permitPlaceReviewer, placeFields, pointGeometry,
-  publicPlaceDetails, publicPlaces, reviewPlace } from '../server/places.js'
-import { bookingAction } from '../client/src/explorer/locationData.js'
+  publicPlaceDetails, publicPlaces, reviewPlace } from '../src/server/places.js'
+import { bookingAction } from '../src/client/src/explorer/locationData.js'
 import { call, post } from './api-client.js'
 
 const businessId = new ObjectId()

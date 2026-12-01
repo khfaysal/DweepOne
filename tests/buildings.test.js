@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import * as Cesium from 'cesium'
-import { buildingHeight, metres, prepareBuildings, replacedByModel } from '../client/src/explorer/buildingData.js'
-import { eligibleLandmarks, validateLandmarks, loadLandmarkModel } from '../client/src/explorer/landmarkModels.js'
-import { createBuildingLayers } from '../client/src/explorer/buildingLayers.js'
+import { buildingHeight, metres, prepareBuildings, replacedByModel } from '../src/client/src/explorer/buildingData.js'
+import { eligibleLandmarks, validateLandmarks, loadLandmarkModel } from '../src/client/src/explorer/landmarkModels.js'
+import { createBuildingLayers } from '../src/client/src/explorer/buildingLayers.js'
 
 const ring = [[92.32, 20.62], [92.3201, 20.62], [92.3201, 20.6201], [92.32, 20.6201], [92.32, 20.62]]
 const feature = (id = 'way/1', coordinates = [ring]) => ({ type: 'Feature', id, properties: { osmId: id }, geometry: { type: 'Polygon', coordinates } })
@@ -65,11 +65,11 @@ test('replacement bounds hide overlapping footprints even when OSM IDs differ', 
 })
 
 test('published snapshot has 1245 estimated buildings; production has no invented landmark models', async () => {
-  const data = JSON.parse(await readFile('client/public/geography/buildings.geojson', 'utf8'))
+  const data = JSON.parse(await readFile('src/client/public/geography/buildings.geojson', 'utf8'))
   const buildings = prepareBuildings(data)
   assert.equal(buildings.length, 1245)
   assert.ok(buildings.every(building => building.heightInfo.kind === 'estimated'))
-  const manifest = JSON.parse(await readFile('client/public/models/landmarks.json', 'utf8'))
+  const manifest = JSON.parse(await readFile('src/client/public/models/landmarks.json', 'utf8'))
   assert.deepEqual(eligibleLandmarks(manifest, false), [])
   assert.equal(eligibleLandmarks(manifest, true).length, 1)
 })

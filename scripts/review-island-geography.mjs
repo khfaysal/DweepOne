@@ -2,7 +2,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 
 const inputDir = resolve(process.argv[2] || 'geography-candidates')
-const outputDir = resolve(process.argv[3] || 'client/public/geography')
+const outputDir = resolve(process.argv[3] || 'src/client/public/geography')
 const categories = ['boundaries', 'roads', 'footpaths', 'buildings', 'beaches', 'lodging', 'restaurants', 'ferries', 'attractions', 'emergency']
 
 // Review of the 2026-11-25 OSM API extract: one ferry node belongs to the

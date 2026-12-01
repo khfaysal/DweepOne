@@ -24,20 +24,20 @@ The older capstone proposal describes a **selected-region** 3D scene. This reque
 
 ## 1. Current repository architecture
 
-There is **no README file** in this checkout. The current-code guide is `docs/project-map.md`; `docs/SRS.md` is the requirements baseline. I also reviewed `docs/accounts.md`, `docs/panels.md`, `docs/image-backend.md`, `docs/ship-passenger-tracking.md`, `docs/plasticloop-geography.md`, `docs/work-tracker.md`, contributor notes, the two root implementation briefs, and `client/frontend-documentation.md`. The last document is an older proposal: its Next.js/FastAPI/PostGIS stack is **not** the implemented stack. The inspected installation reports Node 24.14.1, React 19.3.1, Vite 8.3.8 and MongoDB driver 6.22.0; root `package.json` uses `latest` for React/Vite and the lockfile fixes the installed versions.
+There is **no README file** in this checkout. The current-code guide is `docs/project-map.md`; `docs/SRS.md` is the requirements baseline. I also reviewed `docs/accounts.md`, `docs/panels.md`, `docs/image-backend.md`, `docs/ship-passenger-tracking.md`, `docs/plasticloop-geography.md`, `docs/work-tracker.md`, contributor notes, the two root implementation briefs, and `docs/frontend-documentation.md`. The last document is an older proposal: its Next.js/FastAPI/PostGIS stack is **not** the implemented stack. The inspected installation reports Node 24.14.1, React 19.3.1, Vite 8.3.8 and MongoDB driver 6.22.0; root `package.json` uses `latest` for React/Vite and the lockfile fixes the installed versions.
 
 | Layer | Implemented structure and behavior |
 | --- | --- |
 | Build/runtime | Node.js 24, one root `package.json` and lockfile, React and Vite. Root `npm run build` builds three panels into `dist/`. Child panel packages have their own Vite scripts. |
-| Visitor | `client/`, chiefly `src/main.jsx`, `src/styles.css`, `src/providerData.js`; landing page, service categories, static contact directory, login/register/account, emergency dialog. |
-| Vendor | `vendor/`; business applications, approved-business inventory, date pricing/capacity, images, direct/manual reservations and cancellation. |
-| Administrator | `super-admin/`; business review, account/team access, reservation lookup and audit history. |
-| Shared UI | `shared/`; branding, panel links, request helper, account screens, workspace widgets and styles. |
-| API and rules | `api/` has auth, businesses, vendor, admin and image handlers. `server/` has MongoDB, sessions, authorization, business/booking rules, HTTP helpers and Cloudinary image support. Vite serves these handlers locally through `scripts/local-api.js`; deployment uses Vercel functions. |
+| Visitor | `src/client/`, chiefly `src/main.jsx`, `src/styles.css`, `src/providerData.js`; landing page, service categories, static contact directory, login/register/account, emergency dialog. |
+| Vendor | `src/vendor/`; business applications, approved-business inventory, date pricing/capacity, images, direct/manual reservations and cancellation. |
+| Administrator | `src/super-admin/`; business review, account/team access, reservation lookup and audit history. |
+| Shared UI | `src/shared/`; branding, panel links, request helper, account screens, workspace widgets and styles. |
+| API and rules | `api/` has auth, businesses, vendor, admin and image handlers. `src/server/` has MongoDB, sessions, authorization, business/booking rules, HTTP helpers and Cloudinary image support. Vite serves these handlers locally through `scripts/local-api.js`; deployment uses Vercel functions. |
 | Database | MongoDB collections used in code: `users`, `sessions`, `authAttempts`, `businesses`, `inventory`, `bookings`, `adminAuditLogs`, `images`. There is no POI/geography collection or `2dsphere` index. |
 | Deployment | `vite.config.js`, `scripts/panel-config.js`, `scripts/build-panels.js`, and `vercel.json` build/route the three panels. Local ports are 5173 (visitor), 5174 (vendor), and 5175 (admin). Vercel serves staff HTML at `/vendor` and `/admin`. |
 
-`client/src/main.jsx` uses a small **hash router**, not React Router. Existing routes include `/#/service/stay`, login/register and account. The homepage globe button opens `explorer-preview`, whose text states that a 3D model is unavailable; it then sends users to “Explore & Enjoy.” The globe is a visual entry point, not a GIS renderer. No Cesium, Three.js, map component, GeoJSON, terrain, imagery, or glTF asset exists in source. `client/src/styles.css` includes the globe's glass/glow styling, responsive rules, and reduced-motion rules. Both visitor and staff panels already have mobile layout styles; a full-screen map needs its own small-screen layout and keyboard alternative.
+`src/client/src/main.jsx` uses a small **hash router**, not React Router. Existing routes include `/#/service/stay`, login/register and account. The homepage globe button opens `explorer-preview`, whose text states that a 3D model is unavailable; it then sends users to “Explore & Enjoy.” The globe is a visual entry point, not a GIS renderer. No Cesium, Three.js, map component, GeoJSON, terrain, imagery, or glTF asset exists in source. `src/client/src/styles.css` includes the globe's glass/glow styling, responsive rules, and reduced-motion rules. Both visitor and staff panels already have mobile layout styles; a full-screen map needs its own small-screen layout and keyboard alternative.
 
 Authentication uses server-checked sessions, role checks, business ownership, and administrator grants. `GET /api/businesses` is **vendor-owned**, not a public catalog endpoint; `/api/vendor` is also protected. Business applications store a text `location`, not verified coordinates. An approved business therefore cannot safely appear on a map merely by reusing the existing string. The visitor service directory in `providerData.js` is static and is not joined to MongoDB listings. The visitor UI does not yet create customer bookings, despite FR-05 in the SRS.
 
@@ -47,7 +47,7 @@ FR-07 is **planned** and requires at least ten curated POIs, relevant listing li
 
 - Keep the current globe CTA and visual treatment, replacing its preview action with navigation after the explorer works. Keep the visitor header/brand, service pages and account routes intact.
 - Add one hash route such as `/#/island-explorer` to the existing route parser. Use an ordinary link/button for back navigation and deep links; preserve browser back/forward behavior and avoid replaying the welcome animation on a direct explorer link.
-- Use `shared/request.js` for API calls and `shared/Brand.jsx` for branding/icons where suitable. Use the current CSS tokens, focus styles and reduced-motion conventions; give the map controls their own scoped styles.
+- Use `src/shared/request.js` for API calls and `src/shared/Brand.jsx` for branding/icons where suitable. Use the current CSS tokens, focus styles and reduced-motion conventions; give the map controls their own scoped styles.
 - Use the existing MongoDB connection helper, HTTP wrapper and admin session/role checks for curated geography endpoints. Reuse business IDs and approved status for listing links, without exposing vendor-only records or bookings.
 - Use the current Node test harness, routing test, and root build scripts. Add focused tests when implementation begins.
 
@@ -60,14 +60,14 @@ FR-07 is **planned** and requires at least ten curated POIs, relevant listing li
 | Existing `react`, `vite`, `mongodb` | Already installed and suitable for the first release. | Reuse |
 | Optional imagery/terrain/model provider | Geographic content, subject to coverage, license and budget checks. | Data decision before release |
 
-Cesium's [official Vite guide](https://cesium.com/blog/2024/02/13/configuring-vite-or-webpack-for-cesiumjs/) requires the Widgets CSS, those four static directories, and a matching `CESIUM_BASE_URL`. Add the copy plugin to the **client** Vite build path in `scripts/panel-config.js` (and root config as needed), merging with its existing `define` and plugins so vendor/admin builds still work. Verify root build and Vercel preview: the worker URLs must resolve from the visitor origin. Lazy-load the Cesium route so the large engine is absent from the homepage's initial JavaScript. A second React wrapper library is unnecessary unless the direct integration becomes hard to maintain. Do not install any package during this planning phase.
+Cesium's [official Vite guide](https://cesium.com/blog/2024/02/13/configuring-vite-or-webpack-for-cesiumjs/) requires the Widgets CSS, those four static directories, and a matching `CESIUM_BASE_URL`. Add the copy plugin to the **client** Vite build path in `scripts/panel-config.js` (and root config as needed), merging with its existing `define` and plugins so src/vendor/admin builds still work. Verify root build and Vercel preview: the worker URLs must resolve from the visitor origin. Lazy-load the Cesium route so the large engine is absent from the homepage's initial JavaScript. A second React wrapper library is unnecessary unless the direct integration becomes hard to maintain. Do not install any package during this planning phase.
 
 ## 4. Proposed files and folders
 
 The following are **proposed**, not present now. Keep the three-panel structure.
 
 ```text
-client/src/
+src/client/src/
   explorer/
     IslandExplorer.jsx        # route, loading/error states, map + list layout
     CesiumScene.jsx           # viewer setup, camera, lifecycle, WebGL handling
@@ -75,14 +75,14 @@ client/src/
     placeLayers.js            # POI styling and selection, no private data
     explorer.css              # scoped desktop/mobile/control styles
   main.jsx                    # add route and wire existing globe CTA
-shared/
+src/shared/
   ...                         # reuse request/brand; change only if justified
 api/
   places.js                   # public, approved, bounded POI read
   admin-places.js             # authorized curation later; optional first release
-server/
+src/server/
   places.js                   # validation, projections, indexes, approval rules
-client/public/ or curated asset host/
+src/client/public/ or curated asset host/
   explorer/                   # only licensed, versioned small GeoJSON/GLB assets
 tests/
   places.test.js              # API permissions/validation, if DB implementation
@@ -154,7 +154,7 @@ Cesium's [OSM Buildings example](https://cesium.com/learn/cesiumjs-learn/cesiumj
 | 4. Visual depth | Add only useful licensed models, terrain/buildings/imagery after coverage and accuracy review. | GIS owner, frontend integration review |
 | 5. Integration/release | Cross-panel routing/build checks, tests, accessibility/performance review, provenance audit and preview demo. Consider future PlasticLoop layer only as a separate task. | Both; one integration owner |
 
-The current `docs/work-tracker.md` asks each person to reserve exact paths and work on separate branches/worktrees. Before implementation, add task rows with owners. **High-conflict files:** `client/src/main.jsx`, `client/src/styles.css`, `package.json`, `package-lock.json`, `scripts/panel-config.js`, `.env.example`, and admin/API permission files. Give those files one owner per phase; the other person can concurrently prepare reviewed geographic data and the API in separate paths. Merge and test each shared-file change before the next edit. This document does not assign permanent ownership.
+The current `docs/work-tracker.md` asks each person to reserve exact paths and work on separate branches/worktrees. Before implementation, add task rows with owners. **High-conflict files:** `src/client/src/main.jsx`, `src/client/src/styles.css`, `package.json`, `package-lock.json`, `scripts/panel-config.js`, `.env.example`, and admin/API permission files. Give those files one owner per phase; the other person can concurrently prepare reviewed geographic data and the API in separate paths. Merge and test each shared-file change before the next edit. This document does not assign permanent ownership.
 
 ## 10. Tests and acceptance criteria
 
@@ -163,7 +163,7 @@ The current `docs/work-tracker.md` asks each person to reserve exact paths and w
 | Geographic scope | A reviewed area definition encloses the main island, Chera Dwip and the agreed coastal buffer. The reset camera shows both islands; a reviewer checks scene alignment against source imagery. |
 | FR-07 POIs | At least 10 distinct, approved, selectable POIs; at least one on Chera Dwip. Every POI shows source, date and positional/model confidence. Relevant approved business links open; missing links are described honestly. |
 | Data integrity/security | Public endpoint returns only approved, bounded fields and enforces limits; unapproved/suspended business links are hidden; unauthorized edits fail. Coordinate order/ranges and source metadata are tested. |
-| Routing/build | Direct `/#/island-explorer` load, back/forward, existing service/account routes, client root build, vendor/admin builds, and Vercel preview assets all pass. No broken Cesium worker requests. |
+| Routing/build | Direct `/#/island-explorer` load, back/forward, existing service/account routes, client root build, src/vendor/admin builds, and Vercel preview assets all pass. No broken Cesium worker requests. |
 | Accessibility | Keyboard can enter, select and leave places via list; screen reader labels convey the same POI facts; reduced motion works; WebGL-disabled mode provides a usable list. |
 | Mobile/performance | Test a documented midrange mobile device and desktop on a documented network profile. Record first useful scene time, transferred bytes and interaction responsiveness; agree numeric release budgets after the phase-1 spike, then meet them or reduce asset weight. No blocking blank screen; optional models may load later. |
 | Failure and licensing | Simulate ion/imagery/API failure; list and source information remain available. Credits are visible on mobile and desktop, and each published dataset/model has recorded rights and review date. |
