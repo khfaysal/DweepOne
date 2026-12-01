@@ -17,6 +17,8 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 
 | T-007 | Consolidate application code under src and update imports, tooling and documentation | Codex | `dev` (local) | `src/`, `api/`, `scripts/`, `tests/`, `docs/`, `package.json`, `vite.config.js` | Review; not committed | 2026-11-25 | — |
 
+| T-019 | Space-to-island arrival camera animation | Codex | `feat/island-arrival-flight` | `src/client/src/explorer/`, `tests/arrival-flight.test.js`, `docs/work-tracker.md` | Review; 35 tests passed, 2 skipped; production build passed; browser animation not visually verified; not committed | 2026-12-01 | — |
+
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
 ## Daily coordination

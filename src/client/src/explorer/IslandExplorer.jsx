@@ -10,8 +10,8 @@ export default function IslandExplorer() {
       <a href="#/" className="island-explorer-back">← Back to island</a>
     </header>
     <div className="island-explorer-intro">
-      <p>Move, zoom and tilt the globe to look around. This first version uses a bundled world overview. Detailed island places and models will be added in later phases.</p>
-      <span>3D GLOBE · BASIC VIEW</span>
+      <p>Travel from space to Saint Martin, then move, zoom and tilt the map to explore the island.</p>
+      <span>SPACE TO SAINT MARTIN</span>
     </div>
     <CesiumViewer />
   </section>

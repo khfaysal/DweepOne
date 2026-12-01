@@ -17,3 +17,8 @@
 .explorer-notice{position:absolute;left:1rem;top:1rem;max-width:min(400px,calc(100% - 2rem));padding:.7rem .9rem;border-radius:8px;background:rgba(5,36,42,.9);color:#f7f3e8;font-size:.75rem;line-height:1.4;pointer-events:none}
 .explorer-viewer-shell .cesium-viewer-bottom{left:auto;right:8px;max-width:calc(100% - 16px)}
 @media(max-width:700px){.island-explorer-header{flex-wrap:wrap;gap:.75rem}.island-explorer-header>div{flex-basis:calc(100% - 110px)}.island-explorer-back{margin-left:auto}.island-explorer-intro{display:block}.island-explorer-intro span{margin-top:1rem}.explorer-viewer-shell{height:68vh;min-height:380px}}
+
+.explorer-arrival{position:absolute;bottom:3rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:1rem;width:max-content;max-width:calc(100% - 2rem);padding:.65rem .75rem .65rem 1rem;border:1px solid rgba(244,203,120,.35);border-radius:18px;background:rgba(5,36,42,.88);backdrop-filter:blur(12px);color:#f7f3e8;font-size:.9rem;box-sizing:border-box}
+.explorer-arrival button{flex-shrink:0;min-height:44px;border:1px solid #f4cb78;border-radius:999px;padding:.5rem .9rem;background:#f4cb78;color:#062e34;font:inherit;cursor:pointer}
+.explorer-arrival button:focus-visible{outline:3px solid white;outline-offset:3px}
+@media(max-width:420px){.explorer-arrival{gap:.5rem;font-size:.8rem;padding:.5rem .65rem}}
