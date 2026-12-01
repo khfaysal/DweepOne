@@ -23,6 +23,7 @@ import { providerDirectory } from './providerData'
 import manifest from './image-manifest.json'
 import './styles.css'
 import { Account, accountRoutes } from '../../shared/panels/Account'
+import { PlasticLoopHistory } from './PlasticLoopHistory'
 
 const IslandExplorer = lazy(() => import('./explorer/IslandExplorer'))
 const BusinessDetails = lazy(() => import('./explorer/BusinessDetails'))
@@ -267,10 +268,7 @@ function Dashboard({ activeCategory, setActiveCategory, onReplay }) {
 function HomeSections({ onCategory, onReplay }) {
   const primaryServices = primaryServiceIds.map((id) => categories.find((category) => category.id === id))
   return <>
-    <section className="home-process" id="how-it-works">
-      <div className="home-section-heading"><div><p className="dash-kicker">HOW DWEEP ONE SERVES YOU</p><h2>One request.<br /><em>The right island owner.</em></h2></div><p>Choose what you need, share the essential details, and let a verified local provider respond. Each service keeps its own focused page, policies and availability.</p></div>
-      <div className="process-cards"><article><span>01</span><Icon name="explore" size={34} /><h3>Choose a service</h3><p>Open Stay, Food & Drinks, Rides, Sea Experiences or Explore & Enjoy from the banner.</p></article><article><span>02</span><Icon name="notice" size={34} /><h3>Send one clear request</h3><p>Select an option and provide the date, group size and preferences the owner actually needs.</p></article><article><span>03</span><Icon name="essential" size={34} /><h3>Owner confirms</h3><p>The relevant local owner reviews availability, conditions and safety before confirming.</p></article></div>
-    </section>
+    <PlasticLoopHistory />
     <section className="service-network" id="provider-network">
       <div className="network-copy"><p className="dash-kicker">A CONNECTED ISLAND NETWORK</p><h2>Local businesses.<br />One visitor experience.</h2><p>Every category leads to its own service page. The public experience stays simple while hotels, kitchens, vehicle owners and activity operators manage only their part.</p><div className="network-note" id="travel-guidance"><span className="status-light" /><div><b>Travel-aware by design</b><small>Seasonal access, weather and operator verification remain visible before any request.</small></div></div></div>
       <div className="network-services">{primaryServices.map((service) => <button type="button" key={service.id} onClick={() => onCategory(service.id)}><Icon name={service.icon} size={25} /><span><b>{serviceNames[service.id]}</b><small>{service.items.length} service options</small></span><strong>↗</strong></button>)}</div>

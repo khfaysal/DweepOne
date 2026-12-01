@@ -70,3 +70,10 @@ export async function uploadAsset(bytes, format, name, publicId, folder) {
       !(asset.width > 0 && asset.height > 0)) throw new Error('Invalid upload response')
   return { cloudinaryPublicId: publicId, url: asset.secure_url, width: asset.width, height: asset.height }
 }
+
+export async function destroyPlasticLoopAsset(publicId) {
+  if (typeof publicId !== 'string' || !/^dweep\/plasticloop\/history\/[a-f0-9-]{36}$/.test(publicId)) throw new InputError('Invalid PlasticLoop asset ID')
+  cloudinary.config({ cloud_name: required('CLOUDINARY_CLOUD_NAME'), api_key: required('CLOUDINARY_API_KEY'), api_secret: required('CLOUDINARY_API_SECRET'), secure: true })
+  const result = await cloudinary.uploader.destroy(publicId, { resource_type: 'image', invalidate: true })
+  if (!['ok', 'not found'].includes(result.result)) throw new Error('Asset cleanup failed')
+}

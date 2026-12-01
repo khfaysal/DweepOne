@@ -11,6 +11,8 @@ const handlers = {
   '/api/admin-places': () => import('../src/server/routes/admin-places.js'),
   '/api/waste-map': () => import('../src/server/routes/waste-map.js'),
   '/api/admin-waste-map': () => import('../src/server/routes/admin-waste-map.js'),
+  '/api/plasticloop-history': () => import('../src/server/routes/plasticloop-history.js'),
+  '/api/admin-plasticloop-history': () => import('../src/server/routes/admin-plasticloop-history.js'),
 }
 
 export function localApi() {
