@@ -66,16 +66,36 @@ export function SeaRouteContent() {
   const scanUrl = `${window.location.origin}${window.location.pathname}#/service/transfer?scan=incoming`
 
   const loadVisitorCount = useCallback(() => {
-    setVisitorStatus('loading')
     setVisitorError('')
     return request('sea-route-visitors').then(data => {
-      setVisitorData({ count: data.count, date: data.date })
+      setVisitorData(data)
       setVisitorStatus('ready')
     }).catch(error => {
       setVisitorError(error.message || 'Unable to load today’s visitor count.')
       setVisitorStatus('error')
     })
   }, [])
+
+  useEffect(() => {
+    const interval = window.setInterval(loadVisitorCount, 30_000)
+    const refreshOnReturn = () => {
+      if (document.visibilityState === 'visible') loadVisitorCount()
+    }
+    document.addEventListener('visibilitychange', refreshOnReturn)
+    return () => {
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', refreshOnReturn)
+    }
+  }, [loadVisitorCount])
+
+  useEffect(() => {
+    if (!visitorData.nextUpdateAt) return
+    const timer = window.setTimeout(() => {
+      setWelcomeScan(null)
+      loadVisitorCount()
+    }, Math.max(1000, Date.parse(visitorData.nextUpdateAt) - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [visitorData.nextUpdateAt, loadVisitorCount])
 
   const recordIncomingScan = useCallback(() => {
     setScanning(true)
@@ -85,9 +105,10 @@ export function SeaRouteContent() {
       direction: 'incoming',
       scanId: crypto.randomUUID(),
     }).then(data => {
-      setVisitorData({ count: data.count, date: data.date })
+      setVisitorData(data)
       setVisitorStatus('ready')
       if (data.counted) setWelcomeScan({ count: data.count, date: data.date })
+      if (data.reason === 'outside-hours') setVisitorError('Arrival scans are accepted only from 6 AM to 6 PM Bangladesh time. Your scan was not counted.')
     }).catch(error => {
       setVisitorError(error.message || 'Could not record the QR scan.')
       setVisitorStatus('error')
@@ -112,9 +133,10 @@ export function SeaRouteContent() {
         setVisitorError('')
         scanPromise.then(data => {
           if (!active) return
-          setVisitorData({ count: data.count, date: data.date })
+          setVisitorData(data)
           setVisitorStatus('ready')
           if (data.counted) setWelcomeScan({ count: data.count, date: data.date })
+          if (data.reason === 'outside-hours') setVisitorError('Arrival scans are accepted only from 6 AM to 6 PM Bangladesh time. Your scan was not counted.')
         }).catch(error => {
           if (!active) return
           setVisitorError(error.message || 'Could not record the QR scan.')
@@ -123,7 +145,7 @@ export function SeaRouteContent() {
         return
       }
       request('sea-route-visitors').then(data => {
-        if (active) { setVisitorData({ count: data.count, date: data.date }); setVisitorStatus('ready') }
+        if (active) { setVisitorData(data); setVisitorStatus('ready') }
       }).catch(error => {
         if (active) {
           setVisitorError(error.message || 'Unable to load today’s visitor count.')
@@ -170,16 +192,15 @@ export function SeaRouteContent() {
               <strong>{visitorStatus === 'ready' ? visitorData.count : '—'}</strong>
               <span>
                 {visitorData.count === 1 ? 'visitor today' : 'visitors today'}
-                {visitorData.date && <small>{visitorData.date} · Asia/Dhaka</small>}
+                {visitorData.date && <small>Day starting {visitorData.date} at 6 AM · Bangladesh time</small>}
               </span>
             </div>
             <p>Each passenger boarding a ship to Saint Martin scans the entry QR code once — no login required. Outgoing departures from the island do not add to today’s visitor count.</p>
+            <p>Scans count from 6 AM to 6 PM Bangladesh time. The saved total stays visible overnight and resets automatically at 6 AM the next day.</p>
+            {visitorData.acceptingScans === false && <p role="status">Scanning is closed until 6 AM. The saved total is shown above.</p>}
             <div className="searoute-arrival-actions">
-              <button type="button" onClick={recordIncomingScan} disabled={scanning}>
+              <button type="button" onClick={recordIncomingScan} disabled={scanning || visitorData.acceptingScans === false}>
                 {scanning ? 'Recording scan…' : 'Record 1 incoming QR scan'}
-              </button>
-              <button type="button" className="secondary" onClick={loadVisitorCount} disabled={visitorStatus === 'loading' || scanning}>
-                Refresh count
               </button>
             </div>
             {visitorError && <p className="searoute-scan-error" role="alert">{visitorError}</p>}
