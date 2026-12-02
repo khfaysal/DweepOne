@@ -1,4 +1,3 @@
-import { ClientPicture } from './ClientPicture'
 import { useEffect, useState } from 'react'
 import { passwordLimits } from '../password-policy.js'
 import { request } from '../request'
@@ -12,8 +11,7 @@ const isAdmin = panel === 'super-admin'
 const isPortal = isAdmin || panel === 'vendor'
 
 const signInTitle = { client: 'Sign in', vendor: 'Vendor sign in', 'super-admin': 'Super admin sign in' }
-const home = { customer: 'account', vendor: 'vendor/dashboard', super_admin: 'admin/dashboard' }
-export const accountRoutes = ['login', 'register', 'account']
+const home = { vendor: 'vendor/dashboard', super_admin: 'admin/dashboard' }
 
 function Credentials({ registrationRole, onLogin }) {
   const [created, setCreated] = useState(false)
@@ -115,7 +113,6 @@ export function Account({ route, registrationRole, workspace: Workspace }) {
   else if (dashboard === route && Workspace) return <Workspace user={user} logout={logout} signingOut={busy} />
   else content = <>
     <h1>Your account</h1>
-    {user.role === 'customer' && <ClientPicture/>}
     <p>Signed in as <strong>{user.name}</strong><br />{user.email}</p>
     {dashboard !== route && <p><a href={accountLink(dashboard)}>Open your {user.role === 'super_admin' ? 'admin' : user.role} account</a></p>}
     <button type="button" className="account-signout" onClick={logout} disabled={busy}>Sign out</button>

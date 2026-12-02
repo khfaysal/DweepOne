@@ -1,5 +1,8 @@
 import { collection } from './database.js'
-import { HttpError } from './http.js'
+import { HttpError, textField } from './http.js'
+import { ObjectId } from 'mongodb'
+import { accounts } from './account-storage.js'
+import { currentLocationLink, parseGoogleMapsLink, validWasteCoordinates } from '../shared/waste-location.js'
 
 const BOUNDS = { west: 92.30, east: 92.35, south: 20.56, north: 20.65 }
 const categories = new Set(['plastic', 'glass', 'metal', 'mixed', 'other'])
@@ -8,11 +11,51 @@ const cellSize = 0.01 // Approximately one kilometre; public points never use re
 export const wasteReports = () => collection('wasteReports', [
   { key: { status: 1, publicMapConsent: 1, 'review.status': 1 } },
   { key: { geometry: '2dsphere' } },
+  { key: { assignedCollectorId: 1, createdAt: -1 } },
 ])
 
 export function permitPreciseWaste(user) {
-  // No collector role or assignment model exists yet. Keep precise access owner-only.
-  if (user?.role !== 'super_admin' || user.access !== 'owner') throw new HttpError(403, 'Waste map review permission required.')
+  if (user?.role !== 'super_admin' || !['owner', 'collector'].includes(user.access)) throw new HttpError(403, 'Waste map review permission required.')
+}
+
+export function wasteLocationInput(input) {
+  const gps = input?.currentLocation
+  const validGps = gps && validWasteCoordinates(gps.latitude, gps.longitude) &&
+    Number.isFinite(gps.accuracy) && gps.accuracy >= 0 && gps.accuracy <= 100000
+  const linked = input?.googleMapsUrl ? parseGoogleMapsLink(input.googleMapsUrl) : null
+  if (input?.googleMapsUrl && !linked) throw new HttpError(400, 'Enter a supported Google Maps location link.')
+  if (gps && !validGps) throw new HttpError(400, 'Capture a valid current location and accuracy.')
+  if (!validGps && !linked) throw new HttpError(400, 'Capture your location or enter a Google Maps link.')
+  const coordinates = validGps ? { latitude: gps.latitude, longitude: gps.longitude } : linked.coordinates
+  return {
+    locationSource: validGps ? 'current_location' : 'google_maps_link',
+    googleMapsUrl: validGps ? currentLocationLink(gps.latitude, gps.longitude) : linked.url,
+    ...(validGps ? { accuracyMetres: gps.accuracy } : {}),
+    ...(coordinates ? { geometry: { type: 'Point', coordinates: [coordinates.longitude, coordinates.latitude] } } : {}),
+  }
+}
+
+export async function submitWasteReport(input, table = null) {
+  if (!categories.has(input?.category)) throw new HttpError(400, 'Choose a waste category.')
+  const reporterName = textField(input.reporterName, 'name', 100)
+  const reporterContact = textField(input.reporterContact, 'contact number', 40)
+  const digits = reporterContact.replace(/\D/g, '')
+  if (!/^[+()\d][\d\s()+.\-]*$/.test(reporterContact) || digits.length < 6 || digits.length > 20) {
+    throw new HttpError(400, 'Enter a valid contact number.')
+  }
+  const reporterEmail = input.reporterEmail == null ? '' : input.reporterEmail
+  if (typeof reporterEmail !== 'string' || reporterEmail.length > 254 ||
+      (reporterEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reporterEmail.trim()))) {
+    throw new HttpError(400, 'Enter a valid email address or leave it blank.')
+  }
+  const location = wasteLocationInput(input)
+  const record = { ...location, category: input.category, reporterName, reporterContact,
+    ...(reporterEmail.trim() ? { reporterEmail: reporterEmail.trim().toLowerCase() } : {}), status: 'pending',
+    publicMapConsent: input.publicMapConsent === true && !!location.geometry,
+    review: { status: 'pending' }, createdAt: new Date() }
+  table ||= await wasteReports()
+  const result = await table.insertOne(record)
+  return { id: result.insertedId.toString(), status: record.status, reportedAt: record.createdAt.toISOString() }
 }
 
 function safeReport(report) {
@@ -58,8 +101,51 @@ export async function publicWasteMap(table = null) {
 export async function preciseWasteMap(user, table = null) {
   permitPreciseWaste(user)
   table ||= await wasteReports()
-  const reports = await table.find({ status: { $in: ['pending', 'approved', 'completed'] } },
-    { projection: { geometry: 1, category: 1, status: 1, review: 1, createdAt: 1 } })
+  const filter = { status: { $in: ['pending', 'approved', 'completed'] },
+    ...(user.access === 'collector' ? { assignedCollectorId: user.id } : {}) }
+  const reports = await table.find(filter,
+    { projection: { geometry: 1, googleMapsUrl: 1, accuracyMetres: 1, locationSource: 1,
+      reporterName: 1, reporterContact: 1, reporterEmail: 1, assignedCollectorId: 1,
+      category: 1, status: 1, review: 1, createdAt: 1 } })
     .sort({ _id: -1 }).limit(100).toArray()
   return { reports }
+}
+
+export async function assignWasteCollector(user, input, table = null) {
+  if (user?.role !== 'super_admin' || user.access !== 'owner') throw new HttpError(403, 'Owner access required.')
+  if (!ObjectId.isValid(input?.reportId) || typeof input?.collectorId !== 'string' || !ObjectId.isValid(input.collectorId)) {
+    throw new HttpError(400, 'Choose a valid report and collector.')
+  }
+  const collector = await (await accounts('super_admin')).findOne({ _id: new ObjectId(input.collectorId), access: 'collector', disabled: { $ne: true } })
+  if (!collector) throw new HttpError(400, 'Choose an active collector account.')
+  table ||= await wasteReports()
+  const result = await table.updateOne({ _id: new ObjectId(input.reportId) }, { $set: { assignedCollectorId: input.collectorId } })
+  if (!result.matchedCount) throw new HttpError(404, 'Waste report not found.')
+  return { saved: true }
+}
+
+export async function wasteCollectors(user) {
+  if (user?.role !== 'super_admin' || user.access !== 'owner') throw new HttpError(403, 'Owner access required.')
+  const rows = await (await accounts('super_admin')).find({ access: 'collector', disabled: { $ne: true } },
+    { projection: { name: 1 } }).sort({ name: 1 }).toArray()
+  return { collectors: rows.map(row => ({ id: row._id.toString(), name: row.name })) }
+}
+
+export async function approveWasteReport(user, input, table = null) {
+  if (user?.role !== 'super_admin' || user.access !== 'owner') throw new HttpError(403, 'Owner access required.')
+  if (typeof input?.reportId !== 'string' || !/^[a-f0-9]{24}$/i.test(input.reportId)) throw new HttpError(400, 'Choose a valid report.')
+  table ||= await wasteReports()
+  const report = await table.findOne({ _id: new ObjectId(input.reportId), status: 'pending' })
+  if (!report) throw new HttpError(404, 'Pending report not found.')
+  const pair = report.geometry?.coordinates
+  if (!report.publicMapConsent || !categories.has(report.category) || !Array.isArray(pair) || pair.length !== 2 ||
+      !validWasteCoordinates(pair[1], pair[0]) || pair[0] < BOUNDS.west || pair[0] > BOUNDS.east ||
+      pair[1] < BOUNDS.south || pair[1] > BOUNDS.north) {
+    throw new HttpError(400, 'Only consented island reports with coordinates can be published.')
+  }
+  const result = await table.updateOne({ _id: report._id, status: 'pending' }, { $set: {
+    status: 'approved', review: { status: 'approved', reviewedAt: new Date().toISOString().slice(0, 10), reviewerId: user.id },
+  } })
+  if (!result.matchedCount) throw new HttpError(409, 'Report changed. Refresh and retry.')
+  return { saved: true }
 }

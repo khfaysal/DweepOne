@@ -34,7 +34,7 @@ Keep application code in `src/`. Shared browser code must not import server modu
 
 | Path | Responsibility | Main files |
 | --- | --- | --- |
-| `src/client/` | Visitor landing page, service categories, contact directory, emergency dialog, customer sign-in and account page | `src/main.jsx`, `src/styles.css`, `src/providerData.js` |
+| `src/client/` | Visitor landing page, service categories, public PlasticLoop report form, contact directory and emergency dialog | `src/main.jsx`, `src/styles.css`, `src/providerData.js` |
 | `src/vendor/` | Vendor registration, business applications, approved-business inventory, date pricing, photos and manual reservations | `VendorPanel.jsx`, `Inventory.jsx`, `Reservations.jsx` |
 | `src/super-admin/` | Business review, account/team management, reservation lookup and audit history | `SuperAdminPanel.jsx` |
 | `src/shared/` | Shared sign-in UI, workspace widgets, request helper, branding, cross-panel links and styles | `panels/Account.jsx`, `panels/Workspace.jsx`, `request.js`, `links.js` |
@@ -48,7 +48,7 @@ Keep application code in `src/`. Shared browser code must not import server modu
 ## Main flows
 
 1. A visitor browses categories and a public contact directory in `src/client/`. Most category cards are descriptive content; the visitor site does not yet submit bookings to the API.
-2. A customer or vendor registers through `src/shared/panels/Account.jsx` and `/api/auth`. A vendor can submit multiple business applications through `/api/businesses`.
+2. Visitors can submit PlasticLoop reports without an account. A vendor registers through `src/shared/panels/Account.jsx` and `/api/auth`, then can submit multiple business applications through `/api/businesses`.
 3. An admin provisioned with `npm run admin:create` uses `src/super-admin/` and `/api/admin` to approve, request corrections, reject, suspend or reactivate businesses. Admin roles include owner, reviewer and support, with different access.
 4. An approved vendor uses `src/vendor/` and `/api/vendor` to manage room types, restaurant menu/seating, or other services; set availability and date-specific price/capacity; upload photos; record and cancel direct reservations. Reservation writes use MongoDB transactions and a common business revision lock to guard capacity.
 5. `/api/images` manages general image records. Images are stored in Cloudinary and metadata in MongoDB. The homepage hero and ferry use `src/client/src/image-manifest.json` when populated, with bundled PNG fallback. The manifest is currently empty (`{}`).
@@ -60,7 +60,7 @@ MongoDB collections in current code: `users`, `sessions`, `authAttempts`, `busin
 | Area | Current state |
 | --- | --- |
 | Visitor service browsing and contact directory | Approved vendor service catalogs and contact directory are implemented; public booking is not implemented |
-| Customer account | Registration, sign-in and basic account page; no customer reservation workflow |
+| Customer account | Visitor portal removed; existing account records and API retained for compatibility |
 | Vendor and admin panels | Implemented for business applications, review, inventory and manual reservations; live database use needs configured services |
 | 3D GIS explorer | Cesium Island Explorer is implemented; reviewed public POIs use the Phase 7 API, but ten verified records remain unavailable. |
 | PlasticLoop waste workflow and historical geography | Phase 8 provides a privacy-safe read layer and reviewed-snapshot gate; no report workflow or approved historical assets are available. See `docs/environment-sos-integration.md`. |

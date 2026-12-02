@@ -8,6 +8,7 @@ import { BusinessVisual } from '../shared/panels/WorkspaceVisuals'
 import { ReviewFeedback } from '../shared/panels/ReviewFeedback'
 import { AdminPlaces } from './Places'
 import { AdminPlasticLoopHistory } from './PlasticLoopHistory'
+import { AdminWasteReports } from './WasteReports'
 import { request } from '../shared/request'
 import { ActionForm, Field, Heading, Notice, Stats, Status, Workspace, dayLabel, money, useData, usePanelLocation } from '../shared/panels/Workspace'
 
@@ -91,7 +92,7 @@ function TeamForm({ save }) {
     <ActionForm reset label="Create teammate" submit={values => save({ ...values, action: 'teammate' })}>
       <Field label="Full name" name="name" maxLength="100"/><Field label="Email" type="email" name="email" maxLength="254" />
       <Field label={`Account password (${min}–${max} characters)`} name="password" type="password" minLength={min} maxLength={max} autoComplete="new-password"/>
-      <Field label="Permissions"><select name="access"><option value="reviewer">Business reviews and audit history</option><option value="support">Account and booking lookup</option></select></Field>
+      <Field label="Permissions"><select name="access"><option value="reviewer">Business reviews and audit history</option><option value="support">Account and booking lookup</option><option value="collector">Assigned waste reports</option></select></Field>
     </ActionForm></details>
 }
 function Directory({ view, owner, save, version }) {
@@ -128,7 +129,7 @@ function Directory({ view, owner, save, version }) {
             {row.note && <p>{row.note}</p>}</div></article> : <article key={row._id}><div><h3>{row.name}</h3><p>{row.email}</p>
             <p>{row.role === 'super_admin' ? row.access || 'owner' : row.role} · Joined {dayLabel(row.createdAt)}</p></div>
             <div><Status value={row.disabled ? 'suspended' : 'active'}/>
-              {owner && (row.role !== 'super_admin' || ['reviewer','support'].includes(row.access)) && <details><summary>Manage access</summary>
+              {owner && (row.role !== 'super_admin' || ['reviewer','support','collector'].includes(row.access)) && <details><summary>Manage access</summary>
                 <ActionForm label={row.disabled ? 'Reactivate account' : 'Suspend account'} submit={() => save({ action: row.disabled ? 'enable' : 'disable', id: row._id })}/></details>}</div></article>)}
         </div>}
       <div className="ws-actions">{cursor.length > 1 && <button onClick={() => setCursor(current => current.slice(0,-1))}>Previous page</button>}
@@ -167,8 +168,9 @@ function AdminWorkspace(props) {
       <div className="admin-shortcuts">{nav.filter(([key]) => ['reviews', 'businesses', 'activity'].includes(key)).map(([key, label, icon, href]) => <a key={key} href={href}><Icon name={icon} size={24}/><div><strong>{label}</strong><span>{{ reviews: 'Approve, return or decline applications', businesses: 'Browse providers and their individual services', activity: 'Trace decisions and account changes' }[key]}</span></div></a>)}</div>
       {data.views.includes('businesses') ? <section className="ws-card"><div className="ws-section-title"><h2>Next applications to review</h2><a href={link('reviews')}>Open review queue</a></div>
         {data.latest.length ? <BusinessList rows={data.latest} save={save}/> : <p className="ws-empty">The review queue is clear.</p>}</section> :
+        props.user.access === 'collector' ? <section className="ws-card"><h2>Assigned waste reports</h2><a href={link('plasticloop')}>Open locations</a></section> :
         <section className="ws-card"><h2>Guest support</h2><a href={link('reservations')}>Find a reservation</a></section>}
-    </> : active === 'places' ? <AdminPlaces version={version} refresh={refresh}/> : active === 'plasticloop' ? <AdminPlasticLoopHistory version={version} refresh={refresh}/> : <Directory key={active} view={active} owner={props.user.access === 'owner'} version={version} save={save}/>}
+    </> : active === 'places' ? <AdminPlaces version={version} refresh={refresh}/> : active === 'plasticloop' ? <><AdminWasteReports owner={props.user.access === 'owner'} version={version}/>{props.user.access === 'owner' && <AdminPlasticLoopHistory version={version} refresh={refresh}/>}</> : <Directory key={active} view={active} owner={props.user.access === 'owner'} version={version} save={save}/>}
     <button onClick={refresh}>Refresh workspace</button>
   </Workspace>
 }

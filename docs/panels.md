@@ -4,7 +4,7 @@ The repository contains three React/Vite apps. The root build packages each app 
 
 | Panel | Entry URL | Other entry points |
 | --- | --- | --- |
-| Client | `/` | Existing links such as `/#/account` and `/#/service/stay` |
+| Client | `/` | Visitor links such as `/#/service/stay` and `/#waste-report`; customer account pages are not exposed |
 | Vendor | `/vendor` | `/vendor/dashboard`, `/vendor/register` |
 | Super Admin | `/admin` | `/admin/dashboard` |
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { WasteReportForm } from './WasteReportForm'
 
 export function PlasticLoopHistory() {
   const [result, setResult] = useState({ status: 'loading', entries: [] })
@@ -34,5 +35,6 @@ export function PlasticLoopHistory() {
         {!!entries.length && <><div className="plasticloop-window"><div className="plasticloop-track" style={{ transform: `translateY(-${active * 100}%)` }}>{entries.map(entry => <article className="plasticloop-slide" key={entry._id}><img src={entry.url} alt={entry.description} loading="lazy"/><div className="plasticloop-caption"><span>{entry.year} · Acquired {entry.acquisitionDate}</span><h4>{entry.title}</h4><p>{entry.description}</p><small>Source: {entry.source}</small></div></article>)}</div></div>
           <div className="plasticloop-controls"><div className="plasticloop-years" aria-label="Select image year">{entries.map((entry, index) => <button type="button" key={entry._id} aria-current={active === index ? 'true' : undefined} onClick={() => setActive(index)}>{entry.year}</button>)}</div><div><button type="button" aria-label="Previous historical image" onClick={() => move(-1)} disabled={entries.length < 2}>↑</button><button type="button" aria-label="Next historical image" onClick={() => move(1)} disabled={entries.length < 2}>↓</button><button type="button" onClick={() => setPaused(value => !value)}>{paused ? 'Play' : 'Pause'}</button></div></div></>}
       </div></div>
+    <WasteReportForm />
   </section>
 }

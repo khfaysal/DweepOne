@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
-import { permitPreciseWaste, preciseWasteMap, publicWasteGroups, publicWasteMap } from '../src/server/wasteMap.js'
+import { approveWasteReport, permitPreciseWaste, preciseWasteMap, publicWasteGroups, publicWasteMap, submitWasteReport, wasteLocationInput } from '../src/server/wasteMap.js'
+import { parseGoogleMapsLink } from '../src/shared/waste-location.js'
 import wasteApi from '../api/waste-map.js'
 import adminWasteApi from '../api/admin-waste-map.js'
 import { canShowWasteDensity, filterWasteAreas, validatePublicWaste } from '../src/client/src/explorer/wasteMapData.js'
@@ -25,8 +26,13 @@ test('public waste areas require consent, approval and three reports per coarse 
   assert.notDeepEqual(result.areas[0].coordinates, { longitude: 92.321, latitude: 20.621 })
   assert.equal(JSON.stringify(result).includes('reporterName'), false)
   assert.equal(result.densityEligible, false)
-  const table = { find: () => ({ limit: () => ({ toArray: async () => reports }) }) }
+  let publicProjection
+  const table = { find: (_filter, options) => { publicProjection = options.projection
+    return { limit: () => ({ toArray: async () => reports }) } } }
   assert.deepEqual((await publicWasteMap(table)).areas, result.areas)
+  assert.equal(publicProjection.reporterName, undefined)
+  assert.equal(publicProjection.reporterContact, undefined)
+  assert.equal(publicProjection.reporterEmail, undefined)
   assert.equal(filterWasteAreas(result.areas, 'plastic', 'approved').length, 1)
   assert.equal(filterWasteAreas(result.areas, 'glass', 'all').length, 0)
   assert.doesNotThrow(() => validatePublicWaste(result))
@@ -54,11 +60,80 @@ test('precise waste locations require owner access and never use the public proj
     assert.throws(() => permitPreciseWaste(user), { status: 403 })
   }
   const owner = { role: 'super_admin', access: 'owner' }
-  const table = { find: () => ({ sort: () => ({ limit: () => ({ toArray: async () => [report(92.321, 20.621)] }) }) }) }
+  let preciseProjection
+  const table = { find: (_filter, options) => { preciseProjection = options.projection
+    return { sort: () => ({ limit: () => ({ toArray: async () => [report(92.321, 20.621)] }) }) } } }
   const result = await preciseWasteMap(owner, table)
   assert.deepEqual(result.reports[0].geometry.coordinates, [92.321, 20.621])
+  assert.equal(preciseProjection.reporterContact, 1)
+  assert.equal(preciseProjection.reporterEmail, 1)
   assert.equal((await call(adminWasteApi)).code, 401)
   assert.equal((await post(wasteApi, {})).code, 405)
+})
+
+test('Maps links are validated, parsed only when coordinates are explicit, and retained otherwise', () => {
+  assert.deepEqual(parseGoogleMapsLink('https://www.google.com/maps/@20.6201,92.3201,16z')?.coordinates,
+    { latitude: 20.6201, longitude: 92.3201 })
+  assert.deepEqual(parseGoogleMapsLink('https://www.google.com/maps/dir/?api=1&destination=20.62%2C92.32')?.coordinates,
+    { latitude: 20.62, longitude: 92.32 })
+  assert.deepEqual(parseGoogleMapsLink('https://www.google.com/maps/place/Beach/data=!3d20.62!4d92.32')?.coordinates,
+    { latitude: 20.62, longitude: 92.32 })
+  assert.equal(parseGoogleMapsLink('https://maps.app.goo.gl/example')?.coordinates, null)
+  assert.equal(parseGoogleMapsLink('https://www.google.com/maps/place/Saint+Martin')?.coordinates, null)
+  for (const value of ['https://evil.example/maps/@20,92', 'javascript:alert(1)', 'https://goo.gl/other',
+    'https://www.google.com/maps', 'https://maps.app.goo.gl/']) {
+    assert.equal(parseGoogleMapsLink(value), null)
+  }
+})
+
+test('report submissions require a usable location and only coordinate reports can reach public grouping', async () => {
+  const reporter = { reporterName: 'Amina Rahman', reporterContact: '+880 1712 345678' }
+  assert.throws(() => wasteLocationInput({}), { status: 400 })
+  assert.throws(() => wasteLocationInput({ googleMapsUrl: 'https://example.com/place' }), { status: 400 })
+  await assert.rejects(submitWasteReport({ category: 'plastic', googleMapsUrl: 'https://maps.app.goo.gl/example' }), { status: 400 })
+  for (const invalid of [{ reporterContact: 'abc' }, { reporterEmail: 'not-an-email' }]) {
+    await assert.rejects(submitWasteReport({ category: 'plastic', googleMapsUrl: 'https://maps.app.goo.gl/example', ...reporter, ...invalid }), { status: 400 })
+  }
+  const inserted = []
+  const table = { insertOne: async record => { inserted.push(record); return { insertedId: { toString: () => 'report-id' } } } }
+  const first = await submitWasteReport({ category: 'plastic', googleMapsUrl: 'https://maps.app.goo.gl/example', publicMapConsent: true, ...reporter }, table)
+  assert.equal(inserted[0].geometry, undefined)
+  assert.equal(inserted[0].publicMapConsent, false)
+  assert.equal(inserted[0].reporterName, reporter.reporterName)
+  assert.equal(inserted[0].reporterContact, reporter.reporterContact)
+  assert.equal(inserted[0].reporterEmail, undefined)
+  assert.equal(first.reportedAt, inserted[0].createdAt.toISOString())
+  await submitWasteReport({ category: 'glass', currentLocation: { latitude: 20.62, longitude: 92.32, accuracy: 8 },
+    publicMapConsent: true, ...reporter, reporterEmail: 'AMINA@example.com' }, table)
+  assert.deepEqual(inserted[1].geometry.coordinates, [92.32, 20.62])
+  assert.equal(inserted[1].accuracyMetres, 8)
+  assert.match(inserted[1].googleMapsUrl, /destination=20.62%2C92.32/)
+  assert.equal(inserted[1].locationSource, 'current_location')
+  assert.equal(inserted[1].publicMapConsent, true)
+  assert.equal(inserted[1].reporterEmail, 'amina@example.com')
+  assert.equal(publicWasteGroups(inserted).areas.length, 0)
+})
+
+test('collectors see only assigned exact reports', async () => {
+  const collector = { role: 'super_admin', access: 'collector', id: 'collector-id' }
+  let filter
+  const table = { find: condition => { filter = condition; return { sort: () => ({ limit: () => ({ toArray: async () => [] }) }) } } }
+  await preciseWasteMap(collector, table)
+  assert.equal(filter.assignedCollectorId, collector.id)
+  assert.throws(() => permitPreciseWaste({ role: 'super_admin', access: 'reviewer' }), { status: 403 })
+})
+
+test('only owner approval can make a consented coordinate report map eligible', async () => {
+  const owner = { role: 'super_admin', access: 'owner', id: 'owner-id' }
+  const reportId = '507f1f77bcf86cd799439011'
+  let saved
+  const table = { findOne: async () => ({ _id: reportId, ...report(92.321, 20.621, { status: 'pending', review: { status: 'pending' } }) }),
+    updateOne: async (_filter, update) => { saved = update.$set; return { matchedCount: 1 } } }
+  await assert.rejects(approveWasteReport({ role: 'super_admin', access: 'collector' }, { reportId }, table), { status: 403 })
+  await approveWasteReport(owner, { reportId }, table)
+  assert.equal(saved.status, 'approved')
+  assert.equal(saved.review.status, 'approved')
+  assert.match(saved.review.reviewedAt, /^\d{4}-\d{2}-\d{2}$/)
 })
 
 const historyItem = (id, date) => ({ id, acquiredAt: date, resolutionMetres: 10,
