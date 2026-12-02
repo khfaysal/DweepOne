@@ -54,6 +54,8 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 
 | T-032 | Shorten 3D island arrival from 12 to 3.5 seconds (revised user preference) | Codex | `fix/island-arrival-speed` | `src/client/src/explorer/arrivalFlight.js`, `tests/arrival-flight.test.js`, `docs/island-explorer.md`, `docs/work-tracker.md` | Review; 2 targeted tests and all-panel production build passed; browser visual check pending; remote fetched, PR inspection unavailable (`gh` missing); not committed | 2026-12-02 | — |
 
+| T-033 | Save QR arrivals from 6 AM–6 PM, retain totals until next 6 AM; automatic refresh | Codex | `fix/island-arrival-speed` (existing branch, per user) | `src/server/sea-route-visitors.js`, `src/server/routes/sea-route-visitors.js`, `src/client/src/SeaRoutePage.jsx`, `tests/sea-route-visitors.test.js`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; 4 targeted tests, all-panel production build and routing test passed; live database/browser checks pending; remote fetched; PR inspection unavailable (`gh` missing); not committed | 2026-12-02 | — |
+
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
 ## Daily coordination

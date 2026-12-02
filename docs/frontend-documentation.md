@@ -174,6 +174,8 @@ MVP — basic
 
 SeaRoute
 
+The public visitor QR counter accepts incoming scans from 6:00 AM (inclusive) to 6:00 PM (exclusive), Bangladesh time. MongoDB saves each reporting day's total until the next 6:00 AM; the API then selects a new daily record without deleting historical totals. Scans outside the window are not counted. The page updates automatically at opening/closing time, every 30 seconds, and when returning to the tab; there is no manual refresh/reset button or reset endpoint. A live database is required. Existing daily records are preserved; the rollout day's pre-existing total is not reclassified retroactively.
+
 Admin-curated notices, source, timestamp, validity
 
 MVP — basic

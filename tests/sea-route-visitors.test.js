@@ -73,7 +73,10 @@ test('incoming ship QR scans increment today count, ignore outgoing departures a
   const dayOne = Date.parse('2026-12-02T09:00:00+06:00')
   const dayTwo = Date.parse('2026-12-03T09:00:00+06:00')
 
-  assert.deepEqual(await getDailyVisitorCount(countsTable, dayOne), { date: '2026-12-02', count: 0, updatedAt: null })
+  assert.deepEqual(await getDailyVisitorCount(countsTable, dayOne), {
+    date: '2026-12-02', count: 0, updatedAt: null, acceptingScans: true,
+    nextUpdateAt: '2026-12-02T12:00:00.000Z',
+  })
 
   const first = await recordVisitorScan(countsTable, scansTable, { direction: 'incoming', scanId: 'scan-passenger-001' }, dayOne)
   assert.equal(first.counted, true)
@@ -99,6 +102,42 @@ test('incoming ship QR scans increment today count, ignore outgoing departures a
   assert.equal(nextDay.date, '2026-12-03')
   assert.equal(nextDay.count, 1)
   assert.equal((await getDailyVisitorCount(countsTable, dayOne)).count, 2)
+})
+
+test('scans open at 6 AM, close at 6 PM and saved totals roll over only at next 6 AM Bangladesh time', async () => {
+  const { countsTable, scansTable } = mockDailyStores()
+  const at = time => Date.parse(time + '+06:00')
+  const scan = (time, scanId) => recordVisitorScan(countsTable, scansTable, { scanId }, at(time))
+  const first = await scan('2026-12-02T06:00:00', 'morning-scan')
+  assert.equal(first.count, 1)
+  assert.equal(first.counted, true)
+  const last = await scan('2026-12-02T17:59:59.999', 'evening-scan')
+  assert.equal(last.count, 2)
+  assert.equal(last.counted, true)
+
+  for (const time of ['2026-12-02T18:00:00', '2026-12-02T23:59:59', '2026-12-03T00:00:00', '2026-12-03T05:59:59.999']) {
+    const saved = await getDailyVisitorCount(countsTable, at(time))
+    assert.equal(saved.date, '2026-12-02')
+    assert.equal(saved.count, 2)
+    assert.equal(saved.acceptingScans, false)
+    assert.equal(saved.nextUpdateAt, '2026-12-03T00:00:00.000Z')
+    const rejected = await scan(time, 'outside-hours-scan')
+    assert.equal(rejected.counted, false)
+    assert.equal(rejected.reason, 'outside-hours')
+    assert.equal(rejected.count, 2)
+  }
+
+  const nextMorning = await getDailyVisitorCount(countsTable, at('2026-12-03T06:00:00'))
+  assert.equal(nextMorning.count, 0)
+  assert.equal(nextMorning.date, '2026-12-03')
+  assert.equal(nextMorning.acceptingScans, true)
+  // A rejected scan did not reserve the ID or alter the stored count.
+  const accepted = await scan('2026-12-03T06:00:00', 'outside-hours-scan')
+  assert.equal(accepted.counted, true)
+  assert.equal(accepted.count, 1)
+  assert.equal((await getDailyVisitorCount(countsTable, at('2026-12-02T12:00:00'))).count, 2)
+  assert.equal((await getDailyVisitorCount(countsTable, at('2027-01-01T05:59:59'))).date, '2026-12-31')
+  assert.equal((await getDailyVisitorCount(countsTable, at('2027-01-01T06:00:00'))).date, '2027-01-01')
 })
 
 test('scanPayload and sea-route-visitors route validate inputs and methods', async () => {

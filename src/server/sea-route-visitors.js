@@ -7,6 +7,16 @@ export const seaRouteVisitorScans = () => collection('seaRouteVisitorScans', [
   { key: { date: 1, createdAt: 1 } },
 ])
 
+function visitorPeriod(now) {
+  // The reporting day begins at 06:00 Bangladesh time (UTC+06:00).
+  const date = dhakaDate(now - 6 * 3600000)
+  const startsAt = Date.parse(`${date}T06:00:00+06:00`)
+  const closesAt = startsAt + 12 * 3600000
+  const resetsAt = startsAt + 24 * 3600000
+  const acceptingScans = now < closesAt
+  return { date, acceptingScans, nextUpdateAt: new Date(acceptingScans ? closesAt : resetsAt).toISOString() }
+}
+
 export function scanPayload(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw new HttpError(400, 'Expected a JSON object.')
@@ -26,17 +36,19 @@ export function scanPayload(input) {
 }
 
 export async function getDailyVisitorCount(countsTable, now = Date.now()) {
-  const date = dhakaDate(now)
+  const period = visitorPeriod(now)
+  const { date } = period
   const doc = await countsTable.findOne({ _id: date })
-  return { date, count: doc?.count ?? 0, updatedAt: doc?.updatedAt ?? null }
+  return { ...period, count: doc?.count ?? 0, updatedAt: doc?.updatedAt ?? null }
 }
 
 export async function recordVisitorScan(countsTable, scansTable, input, now = Date.now()) {
   const { direction, scanId } = scanPayload(input)
-  const date = dhakaDate(now)
-  if (direction !== 'incoming') {
+  const period = visitorPeriod(now)
+  const { date, acceptingScans } = period
+  if (direction !== 'incoming' || !acceptingScans) {
     const current = await getDailyVisitorCount(countsTable, now)
-    return { ...current, counted: false, duplicate: false, direction }
+    return { ...current, counted: false, duplicate: false, direction, ...(!acceptingScans && { reason: 'outside-hours' }) }
   }
   if (scanId) {
     try {
@@ -55,7 +67,7 @@ export async function recordVisitorScan(countsTable, scansTable, input, now = Da
     { upsert: true, returnDocument: 'after' },
   )
   return {
-    date,
+    ...period,
     count: updated.count,
     updatedAt: updated.updatedAt,
     counted: true,
