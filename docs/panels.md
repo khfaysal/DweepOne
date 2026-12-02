@@ -17,6 +17,8 @@ The repository contains three React/Vite apps. The root build packages each app 
 
 The host-wide session cookie works across all three panels. The server checks the session, role, business ownership and admin permissions on protected API requests. Administrator provisioning is described in [Accounts and business ownership](accounts.md).
 
+On Vercel Hobby, the five public and protected PlasticLoop URLs rewrite to one `api/plasticloop.js` function. The original URLs remain stable and each route keeps its existing method and authorization checks. This keeps the project at 10 API functions, below the 12-function deployment limit shown by Vercel for this project.
+
 ## Verify locally
 
 From the repository root, run `npm ci`, `npm run build`, `npm run test:routing`, and `npm test`. Set `TEST_MONGO_URI` to a disposable loopback replica set to include the database integration tests. Run `npm run preview` to open the combined build and shared API on one origin. Use development service settings in the root `.env.local` for local sign-ins.

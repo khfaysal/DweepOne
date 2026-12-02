@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { historyFields, imageBytes, publishedHistory } from '../src/server/plasticloop-history.js'
-import publicApi from '../api/plasticloop-history.js'
-import adminApi from '../api/admin-plasticloop-history.js'
+import publicApi from '../src/server/routes/plasticloop-history.js'
+import adminApi from '../src/server/routes/admin-plasticloop-history.js'
 import { call, post } from './api-client.js'
 
 const fields = { year: 1998, acquisitionDate: '1998-04-12', title: 'Archival shoreline',
