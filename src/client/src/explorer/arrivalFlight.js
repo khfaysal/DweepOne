@@ -1,7 +1,7 @@
 // A logarithmic descent keeps the island approach visible across vast distances.
 const START_HEIGHT = 384_400_000
 const END_HEIGHT = 8_000
-const DURATION_MS = 12_000
+const DURATION_MS = 3_500
 
 export function arrivalHeight(progress) {
   const t = Math.max(0, Math.min(1, progress))

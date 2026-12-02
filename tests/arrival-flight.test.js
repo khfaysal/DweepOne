@@ -13,7 +13,7 @@ test('arrival continuously descends from space to an island-scale view', () => {
   }
 })
 
-test('arrival completes, skips, and disposes without leaving navigation locked', t => {
+test('arrival completes in 3.5 seconds, skips, and disposes without leaving navigation locked', t => {
   let callback
   let cancelled = 0
   const originalRequest = globalThis.requestAnimationFrame
@@ -39,10 +39,14 @@ test('arrival completes, skips, and disposes without leaving navigation locked',
   start()
   assert.equal(controller.enableInputs, false)
   callback(100)
-  callback(6_100)
+  callback(1_850)
   assert.ok(view.destination[2] < 384_400_000 && view.destination[2] > 8_000)
-  callback(12_100)
+  callback(3_599)
+  assert.equal(completions, 0)
+  assert.equal(controller.enableInputs, false)
+  callback(3_600)
   assert.equal(view.destination[2], 8_000)
+  assert.deepEqual(view.destination.slice(0, 2), [92.3226, 20.6275])
   assert.equal(controller.enableInputs, true)
   assert.equal(completions, 1)
   const skipped = start()
