@@ -1,0 +1,39 @@
+.restaurant-reservations button{border:0;border-radius:12px;padding:.75rem 1rem;min-height:44px;background:#174b3d;color:white;font:inherit;cursor:pointer}
+.restaurant-reservations button:disabled{opacity:.6;cursor:wait}
+.restaurant-reservations button:focus-visible{outline:3px solid #cf9a34;outline-offset:3px}
+.restaurant-booking-form{margin-top:1.25rem}
+.restaurant-booking-form fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;border:0;padding:0;margin:1rem 0;min-width:0}
+.restaurant-booking-form label{display:flex;flex-direction:column;gap:.4rem;font-size:.95rem}
+.restaurant-booking-form input{min-width:0;width:100%;box-sizing:border-box;border:1px solid #b5cdc4;border-radius:10px;padding:.65rem;font:inherit;color:#173f37;background:white;min-height:44px}
+.restaurant-booking-summary{padding:1rem;background:#edf5ef;border-radius:12px}
+.restaurant-my-bookings{margin-top:2rem}
+.restaurant-my-bookings article{border:1px solid #c6d9cf;border-radius:16px;padding:1rem;margin:.75rem 0;background:white;overflow-wrap:anywhere}
+.restaurant-my-bookings button{margin:.5rem}
+.restaurant-booking-form [role=status] button{display:block;margin-top:.75rem}
+@media(max-width:420px){.restaurant-booking-form fieldset{grid-template-columns:1fr}}
+
+.restaurant-compact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:.8rem}
+.restaurant-compact-card{display:block;padding:1rem 1.2rem;border:1px solid #c6d9cf;border-radius:14px;background:#fff;color:#173f37;text-decoration:none;overflow-wrap:anywhere;transition:background .15s}
+.restaurant-compact-card:hover{background:#edf5ef}
+.restaurant-compact-card:focus-visible{outline:3px solid #cf9a34;outline-offset:3px}
+.restaurant-compact-card h3{font-size:1.05rem;font-weight:600;line-height:1.4;margin:0 0 .35rem}
+.restaurant-compact-card p{font-size:.85rem;line-height:1.5;margin:0;color:#55716a}
+.restaurant-detail-page{min-height:100vh;background:#f5f7f2;padding:clamp(1rem,4vw,3rem);color:#173f37}
+.restaurant-detail-page>nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;max-width:1150px;margin:0 auto 2rem}
+.restaurant-detail-page>nav>a:last-child{color:inherit}
+.restaurant-detail-page>.restaurant-reservations{max-width:1150px;margin:0 auto}
+.restaurant-detail-content h1{font:400 clamp(2rem,4vw,3rem)/1.2 Georgia,serif;overflow-wrap:anywhere}
+.restaurant-detail-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1rem;margin:1.5rem 0}
+.restaurant-detail-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px}
+.restaurant-detail-columns{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.restaurant-detail-columns>section{min-width:0;padding:clamp(1rem,3vw,2rem);background:white;border:1px solid #c6d9cf;border-radius:18px;overflow-wrap:anywhere}
+.restaurant-detail-columns dt{font-weight:600;margin-top:1rem}
+.restaurant-detail-columns dd{margin:.35rem 0 0;line-height:1.6}
+@media(max-width:760px){.restaurant-detail-columns{grid-template-columns:1fr}}
+
+.restaurant-table-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:.75rem;margin:1rem 0}
+.restaurant-table-grid .restaurant-table{display:flex;flex-direction:column;align-items:center;gap:.35rem;border:2px solid #b6cec3;background:#f2f7f3;color:#173f37;padding:.75rem .4rem;min-height:100px}
+.restaurant-table-grid .restaurant-table[aria-pressed=true]{background:#174b3d;color:white;border-color:#174b3d}
+.restaurant-table-grid .restaurant-table:disabled{background:#eee;color:#747474;border-color:#ddd;cursor:not-allowed;opacity:1}
+.restaurant-table small{font-size:.75rem}
+.restaurant-table-picker>button{margin:0 0 1rem}

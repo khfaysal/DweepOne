@@ -1,3 +1,4 @@
+import { HttpError } from './http.js'
 import { createHash } from 'node:crypto'
 import { collection, closeDatabase } from './database.js'
 import { v2 as cloudinary } from 'cloudinary'
@@ -7,8 +8,8 @@ export const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 export class InputError extends Error {}
 
 function required(key) {
-  if (!process.env[key]) throw new Error('Missing service configuration')
-  return process.env[key]
+  if (!process.env[key]?.trim()) throw new HttpError(503, 'Image uploads are not configured on this server. Please contact support.')
+  return process.env[key].trim()
 }
 
 export function images() {
@@ -60,14 +61,24 @@ export async function uploadAsset(bytes, format, name, publicId, folder) {
     api_secret: required('CLOUDINARY_API_SECRET'),
     secure: true,
   })
-  const asset = await new Promise((resolve, reject) => {
-    cloudinary.uploader.upload_stream({
-      public_id: publicId, overwrite: false, resource_type: 'image',
-      allowed_formats: [format], asset_folder: folder, display_name: name,
-    }, (error, result) => error ? reject(error) : resolve(result)).end(bytes)
-  })
-  if (asset.public_id !== publicId || !asset.secure_url?.startsWith('https://res.cloudinary.com/') ||
-      !(asset.width > 0 && asset.height > 0)) throw new Error('Invalid upload response')
+  let asset
+  try {
+    asset = await new Promise((resolve, reject) => {
+      cloudinary.uploader.upload_stream({
+        public_id: publicId, overwrite: false, resource_type: 'image',
+        allowed_formats: [format], asset_folder: folder, display_name: name,
+      }, (error, result) => error ? reject(error) : resolve(result)).end(bytes)
+    })
+  } catch (error) {
+    const status = Number(error?.http_code || error?.error?.http_code)
+    // Only log the provider and status, never raw errors containing signed requests or credentials.
+    console.error('Image storage upload failed', { provider: 'cloudinary', status: Number.isInteger(status) ? status : 'unknown' })
+    if ([401, 403].includes(status)) throw new HttpError(503, 'Image storage authentication failed. Please contact support.')
+    if ([420, 429].includes(status)) throw new HttpError(503, 'Image storage is temporarily at capacity. Please try again later.')
+    throw new HttpError(502, 'Image storage could not complete the upload. Please try again or choose another picture.')
+  }
+  if (!asset || asset.public_id !== publicId || !asset.secure_url?.startsWith('https://res.cloudinary.com/') ||
+      !(asset.width > 0 && asset.height > 0)) throw new HttpError(502, 'Image storage returned an invalid upload response. Please try again.')
   return { cloudinaryPublicId: publicId, url: asset.secure_url, width: asset.width, height: asset.height }
 }
 

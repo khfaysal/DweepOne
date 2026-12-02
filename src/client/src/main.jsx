@@ -1,14 +1,13 @@
-import { SeaRouteContent, SeaRouteArt } from './SeaRoutePage'
-import { seaRouteCategories } from '../../shared/searoute-categories'
+import './service-dock.css'
+import VisitorCount from './VisitorCount'
+import { RestaurantPage } from './RestaurantReservations'
+import { SeaRouteContent, SeaRouteArt, clientSeaRouteCategories } from './SeaRoutePage'
 import seaRouteBanner from './assets/searoute-banner.jpg'
-import { SeaContent, SeaArt } from './SeaPage'
-import { seaCategories } from '../../shared/sea-categories'
+import { SeaContent, SeaArt, clientSeaCategories } from './SeaPage'
 import seaBanner from './assets/sea-banner.jpg'
-import { RideContent, RideArt } from './RidePage'
-import { rideCategories } from '../../shared/ride-categories'
+import { RideContent, RideArt, clientRideCategories } from './RidePage'
 import rideBanner from './assets/ride-banner.jpg'
-import { FoodContent, FoodArt } from './FoodPage'
-import { foodCategories } from '../../shared/food-categories'
+import { FoodContent, FoodArt, clientFoodCategories } from './FoodPage'
 import foodBanner from './assets/food-banner.webp'
 import stayBanner from './assets/stay-banner.jpeg'
 import { StayContent, StayArt } from './StayPage'
@@ -45,7 +44,7 @@ const categories = [
     id: 'ride', number: '01', eyebrow: 'GET AROUND', title: 'Island rides', icon: 'ride',
     description: 'Choose a simple way to move around the island. Availability and road suitability are confirmed by the owner.',
     accent: '#e8a84a',
-    items: rideCategories,
+    items: clientRideCategories,
   },
   {
     id: 'stay', number: '02', eyebrow: 'REST BY THE SEA', title: 'Stay', icon: 'stay',
@@ -57,13 +56,13 @@ const categories = [
     id: 'eat', number: '03', eyebrow: 'TASTE THE ISLAND', title: 'Food & Drinks', icon: 'food',
     description: 'Explore island flavours, discover local food spots, and see what vendors are serving before you visit.',
     accent: '#dc7358',
-    items: foodCategories,
+    items: clientFoodCategories,
   },
   {
     id: 'water', number: '04', eyebrow: 'INTO THE BLUE', title: 'Sea experiences', icon: 'water',
     description: 'Discover snorkeling, diving and boat experiences shared by island operators. Availability is confirmed by the operator and depends on weather and sea conditions.',
     accent: '#4aaab3',
-    items: seaCategories,
+    items: clientSeaCategories,
   },
   {
     id: 'explore', number: '05', eyebrow: 'MAKE A MEMORY', title: 'Explore & enjoy', icon: 'explore',
@@ -81,7 +80,7 @@ const categories = [
     id: 'transfer', number: '06', eyebrow: 'ARRIVE INFORMED', title: 'SeaRoute', icon: 'transfer',
     description: 'Discover passenger ships, ticket assistance and jetty transfers. Confirm sailing schedules and availability directly with your provider.',
     accent: '#758dc0',
-    items: seaRouteCategories,
+    items: clientSeaRouteCategories,
   },
   {
     id: 'essential', number: '07', eyebrow: 'HERE WHEN NEEDED', title: 'Island essentials', icon: 'essential',
@@ -215,6 +214,7 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
         ? Math.min(height, window.innerHeight - top)
         : 0
       root.style.setProperty('--service-clearance', `${clearance}px`)
+
     }
     const observer = new ResizeObserver(updateClearance)
     observer.observe(services)
@@ -231,16 +231,32 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
     }
   }, [])
   const dock = primaryServiceIds.map((id) => categories.find((category) => category.id === id))
+  const dockDetails = {
+    stay: { detail: 'Rooms & places to stay', action: 'Find a stay' },
+    eat: { detail: 'Meals & restaurants', action: 'Explore food' },
+    ride: { detail: 'Transport around the island', action: 'Find a ride' },
+    water: { detail: 'Activities on the water', action: 'Explore activities' },
+    transfer: { detail: 'Boat travel & visitor arrivals', action: 'Open SeaRoute' },
+  }
   return <section ref={bannerRef} className={`landing ${loaded ? 'is-loaded' : ''}`} id="home">
     <img className="scene-photo" {...heroSource} alt="Aerial view of Saint Martin's Island, Bangladesh at golden hour" onLoad={() => setLoaded(true)} /><div className="scene-grade" /><img className="scene-foreground" {...heroSource} alt="" aria-hidden="true" /><div className="scene-vignette" /><div className="grain" />
-    <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#/island-explorer" onClick={() => setMenuOpen(false)}>Island Explorer</a><a href="#provider-network" onClick={() => setMenuOpen(false)}>For owners</a><a href="#waste-report" onClick={() => setMenuOpen(false)}>PlasticLoop</a><a href="#travel-guidance" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><button className="language" type="button" aria-label="Switch to Bangla">বাং</button><button className="portal-button" type="button" onClick={() => document.querySelector('#how-it-works')?.scrollIntoView({ behavior: 'smooth' })}>How we serve <span>↗</span></button><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
-    <section className="hero-copy"><p className="eyebrow hero-name"><span /> DWEEP ONE</p><h1>Your island,<br /><em>beautifully connected.</em></h1><p className="intro">Stay, move, eat, explore and care for Saint Martin—through one calm, trusted place.</p><button className="explore-button" type="button" onClick={() => document.querySelector('#how-it-works')?.scrollIntoView({ behavior: 'smooth' })}><span>See how it works</span><i>↓</i></button></section>
+    <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#/island-explorer" onClick={() => setMenuOpen(false)}>Island Explorer</a><a href="#provider-network" onClick={() => setMenuOpen(false)}>For owners</a><a href="#waste-report" onClick={() => setMenuOpen(false)}>PlasticLoop</a><a href="#travel-guidance" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
+    <section className="hero-copy"><h1>Your island,<br /><em>beautifully connected.</em></h1></section>
+    <div className="hero-explorer-stack">
     <a className="globe-entry" href="#/island-explorer" aria-label="Open the 3D Island Explorer">
       <span className="globe-visual" aria-hidden="true"><span className="globe-orbit" /><span className="globe-core"><svg viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="1.15"><circle cx="48" cy="48" r="34" /><g className="globe-grid"><ellipse cx="48" cy="48" rx="15" ry="34" /><path d="M14 48h68M21 29c17 8 37 8 54 0M21 67c17-8 37-8 54 0" /></g></svg><span className="globe-marker" /></span></span>
       <span className="globe-entry-copy"><small><span /> 3D EXPLORER</small><strong>See the whole island</strong><em>Open the globe ↗</em></span>
     </a>
-    <aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside>
-    <section className="service-dock" aria-label="Featured island services"><div className="dock-label"><span>START HERE</span><small>Choose a service</small></div><div className="services">{dock.map((service) => <button key={service.id} type="button" onClick={() => onCategory(service.id)}><small>{service.number}</small><Icon name={service.icon} size={20} /><span><strong>{serviceNames[service.id]}</strong><em>{service.eyebrow.toLowerCase()}</em></span><b>↗</b></button>)}</div></section>
+    <VisitorCount />
+    </div>
+    <section className="service-dock" aria-label="Featured island services">
+      <div className="dock-label"><span>START HERE</span><strong>What would you like to do?</strong><small>Choose a service to explore.</small><span className="dock-swipe-hint">Swipe to see more</span></div>
+      <div className="services">{dock.map((service, index) => <button key={service.id} data-service={service.id} style={{ '--dock-order': index }} type="button" onClick={() => onCategory(service.id)}>
+        <span className="dock-service-icon" aria-hidden="true"><Icon name={service.icon} size={26} /></span>
+        <span className="dock-service-copy"><strong>{serviceNames[service.id]}</strong><em>{dockDetails[service.id].detail}</em></span>
+        <span className="dock-service-action">{dockDetails[service.id].action}</span>
+      </button>)}</div>
+    </section>
   </section>
 }
 
@@ -267,6 +283,10 @@ function Dashboard({ activeCategory, setActiveCategory, onReplay }) {
 function HomeSections({ onCategory, onReplay }) {
   const primaryServices = primaryServiceIds.map((id) => categories.find((category) => category.id === id))
   return <>
+    <section className="home-process" id="how-it-works">
+      <div className="home-section-heading"><div><p className="dash-kicker">HOW DWEEP ONE SERVES YOU</p><h2>One request.<br /><em>The right island owner.</em></h2></div><p>Choose what you need, share the essential details, and let a verified local provider respond. Each service keeps its own focused page, policies and availability.</p></div>
+      <div className="process-cards"><article><span>01</span><Icon name="explore" size={34} /><h3>Choose a service</h3><p>Open Stay, Food & Drinks, Rides, Sea Experiences or Explore & Enjoy from the banner.</p></article><article><span>02</span><Icon name="notice" size={34} /><h3>Send one clear request</h3><p>Select an option and provide the date, group size and preferences the owner actually needs.</p></article><article><span>03</span><Icon name="essential" size={34} /><h3>Owner confirms</h3><p>The relevant local owner reviews availability, conditions and safety before confirming.</p></article></div>
+    </section>
     <PlasticLoopHistory />
     <section className="service-network" id="provider-network">
       <div className="network-copy"><p className="dash-kicker">A CONNECTED ISLAND NETWORK</p><h2>Local businesses.<br />One visitor experience.</h2><p>Every category leads to its own service page. The public experience stays simple while hotels, kitchens, vehicle owners and activity operators manage only their part.</p><div className="network-note" id="travel-guidance"><span className="status-light" /><div><b>Travel-aware by design</b><small>Seasonal access, weather and operator verification remain visible before any request.</small></div></div></div>
@@ -300,8 +320,8 @@ function ServicePage({ categoryId, onBack, onCategory }) {
   const active = categories.find((category) => category.id === categoryId) || categories[0]
   return <section className="service-page" style={{ '--category-accent': active.accent }}>
     <header className="service-page-header"><Mark /><button type="button" onClick={onBack}>← Back to island</button><span>DWEEP ONE · SERVICES</span></header>
+    <nav className="service-page-tabs" aria-label="Service pages">{primaryServiceIds.map((id) => { const category = categories.find((item) => item.id === id); return <button type="button" className={id === active.id ? 'active' : ''} aria-current={id === active.id ? 'page' : undefined} key={id} onClick={() => onCategory(id)}><Icon name={category.icon} size={22} /><span>{serviceNames[id]}</span></button> })}</nav>
     <div className={`service-page-hero ${['stay', 'eat', 'ride', 'water', 'transfer'].includes(active.id) ? 'stay-hero' : ''} ${active.id === 'eat' ? 'food-hero' : active.id === 'ride' ? 'ride-hero' : active.id === 'water' ? 'sea-hero' : active.id === 'transfer' ? 'searoute-hero' : ''}`}>{['stay', 'eat', 'ride', 'water', 'transfer'].includes(active.id) && <img className="stay-hero-photo" src={active.id === 'transfer' ? seaRouteBanner : active.id === 'water' ? seaBanner : active.id === 'ride' ? rideBanner : active.id === 'eat' ? foodBanner : stayBanner} alt="" />}<div className="service-breadcrumb">ISLAND SERVICES / {serviceNames[active.id].toUpperCase()}</div><div className="service-page-title"><div><p>{active.eyebrow}</p><h1>{serviceNames[active.id]}</h1><span>{active.description}</span></div>{active.id === 'stay' ? <StayArt /> : active.id === 'eat' ? <FoodArt /> : active.id === 'ride' ? <RideArt /> : active.id === 'water' ? <SeaArt /> : active.id === 'transfer' ? <SeaRouteArt /> : <div className="service-page-art"><Icon name={active.icon} size={112} /></div>}</div></div>
-    <nav className="service-page-tabs" aria-label="Service pages">{primaryServiceIds.map((id) => { const category = categories.find((item) => item.id === id); return <button type="button" className={id === active.id ? 'active' : ''} key={id} onClick={() => onCategory(id)}><Icon name={category.icon} size={18} /><span>{serviceNames[id]}</span></button> })}</nav>
     {active.id === 'stay' ? <StayContent /> : active.id === 'eat' ? <FoodContent /> : active.id === 'ride' ? <RideContent /> : active.id === 'water' ? <SeaContent /> : active.id === 'transfer' ? <SeaRouteContent /> : <>
     <main className="service-options"><div className="service-options-heading"><div><p className="dash-kicker">AVAILABLE OPTIONS</p><h2>Choose what fits<br /><em>your island plan.</em></h2></div><p>These are presentation-stage service options. Live prices, owner availability and requests will be connected in the next functional phase.</p></div><div className="option-grid">{active.items.map((item, index) => <article className={`option-card ${item.image ? 'has-image' : ''}`} key={item.title}>{item.image && <img className="option-card-image" src={item.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(event) => event.currentTarget.classList.add('load-failed')} />}<div className="option-icon"><Icon name={item.icon} size={29} /></div><div className="option-index">{String(index + 1).padStart(2, '0')}</div><h4>{item.title}</h4><p>{item.subtitle}</p><div className="option-foot"><span>{item.meta}</span><small>{item.status}</small></div><button type="button"><span>View service details</span> ↗</button></article>)}</div></main>
     <ProviderDirectory categoryId={active.id} />
@@ -315,6 +335,7 @@ function currentRoute() {
   const path = window.location.hash.slice(2).split('?')[0]
   if (window.location.hash.startsWith('#/')) {
     if (path === 'island-explorer') return path
+    if (/^restaurant\/[a-f0-9]{24}$/i.test(path)) return path
     if (path === 'island-sos') return path
     if (/^business\/[0-9a-f]{24}$/i.test(path)) return path
     if (path.startsWith('service/')) {
@@ -375,6 +396,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'auto' })
     setWelcomeStage('arriving')
   }
+  if (currentPage.startsWith('restaurant/')) return <RestaurantPage restaurantId={currentPage.slice('restaurant/'.length)}/>
   if (currentPage === 'island-explorer') {
     return <Suspense fallback={<main className="island-explorer-loading" role="status">Loading Island Explorer…</main>}><IslandExplorer /></Suspense>
   }

@@ -8,7 +8,7 @@ const endpoints = ['waste-map', 'waste-reports', 'admin-waste-map', 'plasticloop
 
 test('Hobby deployment groups PlasticLoop routes without changing their public URLs or permission boundaries', async () => {
   const files = (await readdir('api')).filter(name => name.endsWith('.js'))
-  assert.equal(files.length, 10)
+  assert.ok(files.length <= 12, `${files.length} API functions exceed the Vercel Hobby limit`)
   const config = JSON.parse(await readFile('vercel.json', 'utf8'))
   for (const route of endpoints) {
     assert.ok(config.rewrites.some(rule => rule.source === `/api/${route}` &&

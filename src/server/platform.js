@@ -31,7 +31,7 @@ export function mapLocationFields(input) {
 export function application(input) {
   if (!['hotel', 'restaurant', 'other'].includes(input.category)) throw new HttpError(400, 'Choose a business category.')
   if (input.category === 'hotel' && !stayCategories.some(category => category.id === input.stayCategory)) throw new HttpError(400, 'Choose a stay category.')
-  if (input.category === 'restaurant' && !foodCategories.some(category => category.id === input.foodCategory)) throw new HttpError(400, 'Choose a food category.')
+  if (input.category === 'restaurant' && input.foodCategory !== 'custom' && !foodCategories.some(category => category.id === input.foodCategory)) throw new HttpError(400, 'Choose a food category.')
   if (input.serviceType !== undefined && !['ride', 'sea', 'searoute', 'other'].includes(input.serviceType)) throw new HttpError(400, 'Choose a service type.')
   if (input.category === 'other' && input.serviceType === 'ride' && !rideCategories.some(type => type.id === input.rideCategory)) throw new HttpError(400, 'Choose a ride category.')
   if (input.category === 'other' && input.serviceType === 'sea' && !seaCategories.some(type => type.id === input.seaCategory)) throw new HttpError(400, 'Choose a sea experience category.')
@@ -39,7 +39,11 @@ export function application(input) {
   return {
     ...(input.category === 'other' ? { serviceType: input.serviceType || 'other', rideCategory: input.serviceType === 'ride' ? input.rideCategory : null, seaCategory: input.serviceType === 'sea' ? input.seaCategory : null, seaRouteCategory: input.serviceType === 'searoute' ? input.seaRouteCategory : null } : {}),
     ...mapLocationFields(input),
-    ...(input.category === 'restaurant' ? { foodCategory: input.foodCategory } : {}),
+    ...(input.category === 'restaurant' ? {
+      foodCategory: input.foodCategory,
+      foodCategoryLabel: input.foodCategory === 'custom' ? textField(input.foodCategoryLabel, 'food category', 60).replace(/\s+/g, ' ') : '',
+      ...(input.dishName !== undefined ? { dishName: textField(input.dishName, 'dish name', 120) } : {}),
+    } : {}),
     ...(input.category === 'hotel' ? { stayCategory: input.stayCategory } : {}),
     category: input.category, name: textField(input.name, 'business name', 120),
     location: input.location ? textField(input.location, 'location', 200) : '',

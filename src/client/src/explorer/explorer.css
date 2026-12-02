@@ -42,7 +42,6 @@
 .explorer-categories button{display:flex;align-items:center;gap:.35rem;padding:.4rem .65rem;border:1px solid #4a7171;border-radius:24px;background:transparent;color:var(--island-text);font-size:.875rem;white-space:nowrap}
 .explorer-categories button[aria-pressed=true]{background:var(--island-gold);border-color:var(--island-gold);color:#123c3d}
 .explorer-categories button:hover{border-color:var(--island-gold)}
-.explorer-language-toggle{margin-top:.45rem}
 .explorer-categories small{font-size:.75rem;opacity:.8}
 .explorer-discovery:has(.explorer-location-details) .explorer-categories{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;padding-bottom:.4rem}
 .explorer-discovery:has(.explorer-location-details) .explorer-categories button{flex:none}
@@ -81,11 +80,6 @@
 .explorer-location-details div.explorer-image-missing{display:flex;align-items:center;gap:.75rem;min-height:112px;margin:1rem 0;padding:1rem;border:1px solid var(--island-border);border-radius:10px;background:#16464a;color:var(--island-muted);font-size:.875rem}
 .explorer-location-details figcaption,.explorer-location-details .explorer-image-missing{font-size:.75rem;color:var(--island-muted);margin-top:.4rem}
 .explorer-location-actions{display:grid;gap:.6rem}
-.explorer-coordinate-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:1rem 0}
-.explorer-coordinate-actions button{min-height:44px;padding:.5rem;border:1px solid #809a9a;border-radius:8px;background:#16464a;color:var(--island-text);font-size:.8125rem}
-.explorer-coordinate-actions button:hover,.explorer-coordinate-actions button:focus-visible{border-color:var(--island-gold)}
-.explorer-coordinate-actions [role=status]{grid-column:1/-1;color:var(--island-gold);font-size:.8125rem}
-@media(max-width:700px){.explorer-discovery.is-expanded:has(.explorer-location-details) .explorer-results-content{max-height:min(65svh,600px)}}
 .explorer-location-actions a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:.7rem;border:1px solid #809a9a;border-radius:8px;color:var(--island-text);text-decoration:none;font-size:.875rem}
 .explorer-location-actions .explorer-booking{background:var(--island-gold);color:#103d40;border-color:var(--island-gold)}
 .explorer-location-details .explorer-location-source{font-size:.75rem}
@@ -178,3 +172,14 @@
 @media(max-width:700px){.island-explorer{padding:.75rem .75rem 1.5rem}.island-explorer-header{flex-wrap:wrap;gap:.65rem;padding-bottom:.75rem}.island-explorer-header>.brand{flex:1}.island-explorer-header>div{order:3;flex-basis:100%;border:0;padding:0}.island-explorer-header>div>span{display:none}.island-explorer-header h1{font-size:1.7rem}.island-explorer-back{font-size:.8125rem;padding:.5rem .75rem}.island-explorer-intro{padding:.75rem 0}.island-explorer-intro>span{display:none}.island-explorer-intro p{font-size:.875rem}.explorer-viewer-shell,.explorer-viewer-shell.is-sidebar-collapsed{grid-template-columns:1fr;grid-template-rows:auto minmax(500px,65svh);height:auto;border-radius:12px}.explorer-discovery{border-right:0;border-bottom:1px solid var(--island-border)}.explorer-discovery-top{padding:.85rem}.explorer-eyebrow{display:none}.explorer-discovery-top h2{font-size:1.4rem;margin:0 0 .75rem}.explorer-categories{flex-wrap:nowrap;overflow-x:auto;padding:3px 3px 8px;margin-top:.7rem;scrollbar-width:thin}.explorer-categories button{flex:none}.explorer-preview-note{margin:.4rem 0 0}.explorer-results-header{padding:.35rem .85rem;min-height:48px}.explorer-mobile-results{display:block;background:transparent;border:0;color:var(--island-gold);font-size:.875rem}.explorer-results-content{display:none;max-height:320px;flex:0 1 auto}.explorer-discovery.is-expanded .explorer-results-content{display:block}.explorer-discovery-footer{display:none}.explorer-map-badge{top:.65rem;left:.65rem;padding:.65rem;max-width:calc(100% - 138px)}.explorer-map-badge strong{font-size:1.15rem}.explorer-map-badge span{font-size:.625rem}.explorer-map-badge small{font-size:.75rem}.explorer-controls{top:.65rem;right:.65rem;width:112px;max-height:calc(100% - 120px);gap:.25rem;padding:.35rem}.explorer-layer-panel,.explorer-source-panel{left:.65rem;right:auto;max-width:calc(100% - 1.3rem);max-height:calc(100% - 155px)}.explorer-layer-panel{bottom:82px}.explorer-source-panel{bottom:134px}.explorer-layer-panel[open],.explorer-source-panel[open]{z-index:6;bottom:82px;width:calc(100% - 1.3rem)}.explorer-data-credit{padding:.5rem .65rem;font-size:.75rem}.explorer-viewer-shell .cesium-viewer-bottom{bottom:57px}.explorer-sources{grid-template-columns:1fr;gap:1rem;padding:1rem}.explorer-viewer-shell:fullscreen{overflow:auto;grid-template-rows:auto minmax(500px,1fr);min-height:100dvh}.explorer-location-details h2{font-size:1.6rem}}
 @media(prefers-reduced-motion:reduce){.island-explorer *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @media(max-width:700px){.explorer-map-badge strong{display:none}.explorer-map-badge{gap:.3rem}.explorer-map-badge small{font-size:.6875rem}.explorer-controls{max-height:calc(100% - 185px)}}
+
+.explorer-arrival{position:absolute;bottom:3rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:1rem;width:max-content;max-width:calc(100% - 2rem);padding:.65rem .75rem .65rem 1rem;border:1px solid rgba(244,203,120,.35);border-radius:18px;background:rgba(5,36,42,.88);backdrop-filter:blur(12px);color:#f7f3e8;font-size:.9rem;box-sizing:border-box}
+.explorer-arrival button{flex-shrink:0;min-height:44px;border:1px solid #f4cb78;border-radius:999px;padding:.5rem .9rem;background:#f4cb78;color:#062e34;font:inherit;cursor:pointer}
+.explorer-arrival button:focus-visible{outline:3px solid white;outline-offset:3px}
+@media(max-width:420px){.explorer-arrival{gap:.5rem;font-size:.8rem;padding:.5rem .65rem}}
+.explorer-language-toggle{margin-top:.45rem}
+.explorer-coordinate-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:1rem 0}
+.explorer-coordinate-actions button{min-height:44px;padding:.5rem;border:1px solid #809a9a;border-radius:8px;background:#16464a;color:var(--island-text);font-size:.8125rem}
+.explorer-coordinate-actions button:hover,.explorer-coordinate-actions button:focus-visible{border-color:var(--island-gold)}
+.explorer-coordinate-actions [role=status]{grid-column:1/-1;color:var(--island-gold);font-size:.8125rem}
+@media(max-width:700px){.explorer-discovery.is-expanded:has(.explorer-location-details) .explorer-results-content{max-height:min(65svh,600px)}}

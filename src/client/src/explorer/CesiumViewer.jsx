@@ -1,3 +1,4 @@
+import { startArrivalFlight } from './arrivalFlight'
 import { useEffect, useRef, useState } from 'react'
 import { ISLAND_MAP } from './islandMapConfig'
 import { loadGeographyManifest, loadGeoJsonLayer } from './geographicData'
@@ -36,6 +37,9 @@ export default function CesiumViewer() {
   const shellRef = useRef(null)
   const containerRef = useRef(null)
   const viewerRef = useRef(null)
+  const flightRef = useRef(null)
+  const arrivingRef = useRef(false)
+  const [flying, setFlying] = useState(false)
   const cesiumRef = useRef(null)
   const geographicSourcesRef = useRef(new Map())
   const morphCleanupRef = useRef(null)
@@ -164,9 +168,27 @@ export default function CesiumViewer() {
         viewer.scene.screenSpaceCameraController.maximumZoomDistance = ISLAND_MAP.maxZoomMeters
         viewer.camera.percentageChanged = 0.02
 
+        for (const [text, location, side] of [
+          ["Saint Martin's Island", ISLAND_MAP.mainIsland, 'right'],
+          ['Chera Dwip', ISLAND_MAP.cheraDwip, 'left'],
+        ]) {
+          viewer.entities.add({
+            position: Cesium.Cartesian3.fromDegrees(location.longitude, location.latitude),
+            label: {
+              text, font: '600 14px sans-serif', fillColor: Cesium.Color.WHITE,
+              outlineColor: Cesium.Color.fromCssColorString('#073b43'), outlineWidth: 4,
+              style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+              pixelOffset: new Cesium.Cartesian2(side === 'right' ? -6 : 6, -12),
+              horizontalOrigin: side === 'right' ? Cesium.HorizontalOrigin.RIGHT : Cesium.HorizontalOrigin.LEFT,
+              heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+              disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            },
+          })
+        }
+
         let guardingCamera = false
         removeCameraChanged = viewer.camera.changed.addEventListener(() => {
-          if (cancelled || guardingCamera) return
+          if (cancelled || guardingCamera || arrivingRef.current) return
           renderUntilSettled()
           if (viewer.scene.mode !== Cesium.SceneMode.SCENE3D) return
           const camera = viewer.camera
@@ -188,14 +210,28 @@ export default function CesiumViewer() {
           setHeading(Math.round(Cesium.Math.toDegrees(camera.heading)))
         })
         removeRenderError = viewer.scene.renderError.addEventListener(() => {
-          if (!cancelled) { setStatus('error'); warn('The globe could not render on this device. Check WebGL support and try again.') }
+          if (!cancelled) { flightRef.current?.dispose(); arrivingRef.current = false; setFlying(false); setStatus('error'); warn('The globe could not render on this device. Check WebGL support and try again.') }
         })
         removeFirstRender = viewer.scene.postRender.addEventListener(() => {
           removeFirstRender?.()
           removeFirstRender = undefined
-          if (!cancelled) setStatus('ready')
+          if (!cancelled) {
+            setStatus('ready')
+            setFlying(true)
+            flightRef.current = startArrivalFlight(viewer, Cesium, {
+              reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+              onComplete: () => {
+                arrivingRef.current = false
+                viewer.scene.screenSpaceCameraController.maximumZoomDistance = ISLAND_MAP.maxZoomMeters
+                if (!cancelled) setFlying(false)
+              },
+            })
+          }
         })
-        frameIsland(viewer, Cesium)
+        arrivingRef.current = true
+        viewer.scene.screenSpaceCameraController.maximumZoomDistance = 384_400_000
+        viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(92.3226, 20.6275, 384_400_000) })
+        viewer.scene.requestRender()
         void loadGeography(viewer, Cesium)
 
         function useOsmFallback() {
@@ -301,6 +337,9 @@ export default function CesiumViewer() {
     initialize()
     return () => {
       cancelled = true
+      flightRef.current?.dispose()
+      flightRef.current = null
+      arrivingRef.current = false
       geographyAbort.abort()
       clearTimeout(renderIdleTimer)
       resizeObserver?.disconnect()
@@ -333,6 +372,7 @@ export default function CesiumViewer() {
     const viewer = viewerRef.current
     const Cesium = cesiumRef.current
     if (!viewer || !Cesium || viewer.isDestroyed()) return
+    if (arrivingRef.current) flightRef.current?.skip()
     action(viewer, Cesium)
     viewer.scene.requestRender()
   }
@@ -466,7 +506,7 @@ export default function CesiumViewer() {
     }
   }
 
-  const isReady = status === 'ready'
+  const isReady = status === 'ready' && !flying
   return <div className={`explorer-viewer-shell ${sidebarCollapsed && status !== 'error' ? 'is-sidebar-collapsed' : ''} ${photorealistic.active ? 'is-photorealistic' : ''}`} ref={shellRef}>
     <LocationExplorer viewer={viewerRef.current} Cesium={cesiumRef.current} mapReady={isReady} markersVisible={markersVisible} collapsed={sidebarCollapsed && status !== 'error'} onToggleSidebar={() => setSidebarCollapsed(value => !value)} onOpenSidebar={() => setSidebarCollapsed(false)} />
     <div className="explorer-map-stage">
@@ -513,6 +553,10 @@ export default function CesiumViewer() {
       <details className="explorer-source-panel" name="explorer-map-tools"><summary>Map sources &amp; help</summary><div><p>{imagerySource} · {terrainSource}</p>{warnings.length > 0 && <p>{warnings.join(' ')}</p>}<p id="explorer-map-keyboard">Keyboard: focus the map, use arrow keys to pan, + / − to zoom, N for north and Home to reset. Search and the place list offer keyboard access to every location.</p><p>Touch: drag to pan, pinch to zoom. Use the controls to tilt and rotate.</p><p>Building heights may be illustrative. This preview is not a navigation chart.</p></div></details>
       <div className="explorer-data-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL</a>{geographyMeta ? ` · Extracted ${geographyMeta.retrievedAt}` : ''}</div>
     </>}
+    {status === 'ready' && flying && <div className="explorer-arrival">
+      <span role="status">Arriving at Saint Martin…</span>
+      <button type="button" onClick={() => flightRef.current?.skip()}>Skip flight</button>
+    </div>}
     {status === 'loading' && <div className="explorer-status" role="status"><span className="explorer-spinner" />Preparing your island view…<small>You can browse places while the map loads.</small></div>}
     {status === 'error' && <div className="explorer-status explorer-status-error" role="alert">
       <p>{warnings.at(-1)}</p><button type="button" onClick={() => setAttempt(value => value + 1)}>Retry map</button>

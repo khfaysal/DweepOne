@@ -17,7 +17,7 @@ The repository contains three React/Vite apps. The root build packages each app 
 
 The host-wide session cookie works across all three panels. The server checks the session, role, business ownership and admin permissions on protected API requests. Administrator provisioning is described in [Accounts and business ownership](accounts.md).
 
-On Vercel Hobby, the five public and protected PlasticLoop URLs rewrite to one `api/plasticloop.js` function. The original URLs remain stable and each route keeps its existing method and authorization checks. This keeps the project at 10 API functions, below the 12-function deployment limit shown by Vercel for this project.
+On Vercel Hobby, the five public and protected PlasticLoop URLs rewrite to one `api/plasticloop.js` function. The original URLs remain stable and each route keeps its existing method and authorization checks. With the SeaRoute visitor and table reservation endpoints, the project has 12 API functions, at the Hobby deployment limit shown by Vercel for this project.
 
 ## Verify locally
 
