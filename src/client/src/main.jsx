@@ -1,3 +1,5 @@
+import './service-dock.css'
+import VisitorCount from './VisitorCount'
 import { RestaurantPage } from './RestaurantReservations'
 import { SeaRouteContent, SeaRouteArt, clientSeaRouteCategories } from './SeaRoutePage'
 import seaRouteBanner from './assets/searoute-banner.jpg'
@@ -212,6 +214,7 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
         ? Math.min(height, window.innerHeight - top)
         : 0
       root.style.setProperty('--service-clearance', `${clearance}px`)
+
     }
     const observer = new ResizeObserver(updateClearance)
     observer.observe(services)
@@ -228,16 +231,32 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
     }
   }, [])
   const dock = primaryServiceIds.map((id) => categories.find((category) => category.id === id))
+  const dockDetails = {
+    stay: { detail: 'Rooms & places to stay', action: 'Find a stay' },
+    eat: { detail: 'Meals & restaurants', action: 'Explore food' },
+    ride: { detail: 'Transport around the island', action: 'Find a ride' },
+    water: { detail: 'Activities on the water', action: 'Explore activities' },
+    transfer: { detail: 'Boat travel & visitor arrivals', action: 'Open SeaRoute' },
+  }
   return <section ref={bannerRef} className={`landing ${loaded ? 'is-loaded' : ''}`} id="home">
     <img className="scene-photo" {...heroSource} alt="Aerial view of Saint Martin's Island, Bangladesh at golden hour" onLoad={() => setLoaded(true)} /><div className="scene-grade" /><img className="scene-foreground" {...heroSource} alt="" aria-hidden="true" /><div className="scene-vignette" /><div className="grain" />
-    <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#/island-explorer" onClick={() => setMenuOpen(false)}>Island Explorer</a><a href="#provider-network" onClick={() => setMenuOpen(false)}>For owners</a><a href="#/account" onClick={() => setMenuOpen(false)}>My account</a><a href="#travel-guidance" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><button className="language" type="button" aria-label="Switch to Bangla">বাং</button><button className="portal-button" type="button" onClick={() => document.querySelector('#how-it-works')?.scrollIntoView({ behavior: 'smooth' })}>How we serve <span>↗</span></button><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
-    <section className="hero-copy"><p className="eyebrow hero-name"><span /> DWEEP ONE</p><h1>Your island,<br /><em>beautifully connected.</em></h1><p className="intro">Stay, move, eat, explore and care for Saint Martin—through one calm, trusted place.</p><button className="explore-button" type="button" onClick={() => document.querySelector('#how-it-works')?.scrollIntoView({ behavior: 'smooth' })}><span>See how it works</span><i>↓</i></button></section>
+    <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#travel-guidance" onClick={() => setMenuOpen(false)}>Travel notice <i /></a><a href="#/account" onClick={() => setMenuOpen(false)}>My account</a></nav><div className="nav-actions"><aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
+    <section className="hero-copy"><h1>Your island,<br /><em>beautifully connected.</em></h1></section>
+    <div className="hero-explorer-stack">
     <a className="globe-entry" href="#/island-explorer" aria-label="Open the 3D Island Explorer">
       <span className="globe-visual" aria-hidden="true"><span className="globe-orbit" /><span className="globe-core"><svg viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="1.15"><circle cx="48" cy="48" r="34" /><g className="globe-grid"><ellipse cx="48" cy="48" rx="15" ry="34" /><path d="M14 48h68M21 29c17 8 37 8 54 0M21 67c17-8 37-8 54 0" /></g></svg><span className="globe-marker" /></span></span>
       <span className="globe-entry-copy"><small><span /> 3D EXPLORER</small><strong>See the whole island</strong><em>Open the globe ↗</em></span>
     </a>
-    <aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside>
-    <section className="service-dock" aria-label="Featured island services"><div className="dock-label"><span>START HERE</span><small>Choose a service</small></div><div className="services">{dock.map((service) => <button key={service.id} type="button" onClick={() => onCategory(service.id)}><small>{service.number}</small><Icon name={service.icon} size={20} /><span><strong>{serviceNames[service.id]}</strong><em>{service.eyebrow.toLowerCase()}</em></span><b>↗</b></button>)}</div></section>
+    <VisitorCount />
+    </div>
+    <section className="service-dock" aria-label="Featured island services">
+      <div className="dock-label"><span>START HERE</span><strong>What would you like to do?</strong><small>Choose a service to explore.</small><span className="dock-swipe-hint">Swipe to see more</span></div>
+      <div className="services">{dock.map((service, index) => <button key={service.id} data-service={service.id} style={{ '--dock-order': index }} type="button" onClick={() => onCategory(service.id)}>
+        <span className="dock-service-icon" aria-hidden="true"><Icon name={service.icon} size={26} /></span>
+        <span className="dock-service-copy"><strong>{serviceNames[service.id]}</strong><em>{dockDetails[service.id].detail}</em></span>
+        <span className="dock-service-action">{dockDetails[service.id].action}</span>
+      </button>)}</div>
+    </section>
   </section>
 }
 

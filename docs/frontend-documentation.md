@@ -174,6 +174,14 @@ MVP — basic
 
 SeaRoute
 
+The banner introduction shows only the larger, responsive “Your island, beautifully connected.” headline, positioned higher in the banner with space reserved for navigation and service cards. The small brand label, supporting paragraph and hero “See how it works” action have been removed.
+
+The coordinates and Bay of Bengal note occupy the upper-right header area (just below the header on smaller screens). The Bangla and How we serve buttons are removed. The visitor card sits 32px below the Explorer card. The top navigation places Travel notice before My account and omits the Island Explorer and For owners links; the globe entry and owner section remain available.
+
+The main banner service strip uses clean teal backgrounds without photographs and raised icon cards with readable service descriptions and explicit actions. Hover lifts the card and briefly animates its icon; pressing gives tap feedback. Keyboard focus is visible, mobile cards scroll with a swipe hint, and reduced-motion preferences disable these animations. Existing service navigation is unchanged.
+
+The main visitor banner displays the saved arrival total in a compact 160px frosted card with the same padding and type sizes as the 3D Explorer caption, placed directly beneath the 3D Explorer entry in a shared vertical stack. On phones, the stack follows the headline in normal page flow. The card links to SeaRoute. Its visual size is increased by 1.15% and then another 1.25%; backpacked visitor silhouettes with alternating arm/leg movements and subtle body motion pass behind the text at 24% opacity. Animation pauses on hover/focus and is disabled for reduced motion. Both views share count loading and automatic refresh logic. SeaRoute presents one arrival button, QR instructions, scan hours and a confirmation; loading/error states never show a fabricated zero.
+
 The public visitor QR counter accepts incoming scans from 6:00 AM (inclusive) to 6:00 PM (exclusive), Bangladesh time. MongoDB saves each reporting day's total until the next 6:00 AM; the API then selects a new daily record without deleting historical totals. Scans outside the window are not counted. The page updates automatically at opening/closing time, every 30 seconds, and when returning to the tab; there is no manual refresh/reset button or reset endpoint. A live database is required. Existing daily records are preserved; the rollout day's pre-existing total is not reclassified retroactively.
 
 Admin-curated notices, source, timestamp, validity

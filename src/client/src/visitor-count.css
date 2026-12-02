@@ -1,0 +1,97 @@
+.visitor-count-summary { display: flex; align-items: center; gap: 20px; flex: 1; min-width: 0; margin: 16px 0; }
+.visitor-count-summary strong { font: 400 clamp(2.5rem, 5vw, 4rem)/1 Georgia, serif; color: #174536; overflow-wrap: anywhere; }
+.visitor-count-summary p { margin: 0 0 6px; font-size: 1.1rem; line-height: 1.5; color: #174536; }
+.visitor-count-summary small { font-size: .875rem; color: #49635b; line-height: 1.5; }
+.searoute-arrival-summary > p { font-size: 1rem; line-height: 1.6; }
+@media (max-width: 640px) {
+  .visitor-count-summary { gap: 14px; }
+}
+
+/* Keep the visitor total below the explorer with room between the cards. */
+.landing .hero-explorer-stack {
+  position: absolute;
+  z-index: 8;
+  top: clamp(155px, 21vh, 220px);
+  right: clamp(1.5rem, 7vw, 7rem);
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+.landing .hero-explorer-stack .globe-entry { position: relative; top: auto; right: auto; width: 180px; }
+.landing .topbar .island-note { position: static; display: flex; width: max-content; margin: 0; }
+.landing .topbar .nav-actions { min-width: 0; }
+@media (max-width: 1000px) {
+  .landing .topbar .island-note { position: absolute; top: calc(100% + 16px); right: 24px; }
+  .landing .topbar:has(nav.open) .island-note { visibility: hidden; }
+}
+@media (max-width: 720px) {
+  .landing .hero-explorer-stack { position: relative; top: auto; right: auto; margin: 24px 24px 32px auto; }
+}
+
+.landing .hero-visitor-count {
+  position: relative;
+  z-index: 8;
+  transform: scale(1.02414375);
+  transform-origin: bottom center;
+  isolation: isolate;
+  overflow: hidden;
+  width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .22rem;
+  padding: .55rem .72rem;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 12px;
+  background: rgba(5, 48, 51, .55);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  box-shadow: 0 10px 30px rgba(3, 35, 36, .18);
+  color: #f9f8ef;
+  text-align: center;
+  text-decoration: none;
+  text-shadow: 0 2px 14px rgba(3, 35, 36, .7);
+}
+.hero-visitor-label { color: #f7d68f; font-size: .51rem; font-weight: 700; letter-spacing: .16em; }
+.hero-visitor-total { font: 400 .91rem/1.2 Georgia, serif; overflow-wrap: anywhere; }
+.hero-visitor-link { font-size: .52rem; color: rgba(255, 255, 255, .7); }
+.landing .hero-visitor-count:hover { background: rgba(5, 48, 51, .75); }
+.landing .hero-visitor-count:focus-visible { outline: 2px solid #f7d68f; outline-offset: 5px; }
+@media (max-width: 1000px) {
+  .landing { padding-bottom: 220px; }
+  .landing .hero-copy { position: relative; left: auto; right: auto; top: auto; transform: none; width: auto; max-width: 510px; margin: 100px 24px 28px; }
+  .landing .island-note { display: none; }
+}
+
+/* Decorative arriving visitors stay behind the live total. */
+.hero-visitor-count > :not(.visitor-walkers) { position: relative; z-index: 1; }
+.visitor-walkers { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .24; color: #f7d68f; }
+.visitor-walker { position: absolute; left: 0; bottom: 4px; width: 32px; height: 43px; animation: visitor-arrive 10s linear infinite; animation-delay: calc(var(--walker-index) * -3.33s); }
+.visitor-walker:nth-child(2) { width: 28px; height: 38px; bottom: 7px; opacity: .7; }
+.visitor-walker:nth-child(3) { width: 30px; height: 40px; bottom: 5px; opacity: .85; }
+.visitor-body { animation: visitor-bob .6s ease-in-out infinite alternate; }
+.visitor-leg { transform-origin: 17px 28px; animation: visitor-stride .6s ease-in-out infinite alternate; }
+.visitor-arm { transform-origin: 18px 17px; animation: visitor-stride .6s ease-in-out infinite alternate-reverse; }
+.visitor-limb-back { animation-delay: -.6s; }
+@keyframes visitor-arrive {
+  from { transform: translateX(-36px); }
+  to { transform: translateX(170px); }
+}
+@keyframes visitor-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1px); }
+}
+@keyframes visitor-stride {
+  from { transform: rotate(-23deg); }
+  to { transform: rotate(23deg); }
+}
+.hero-visitor-count:hover .visitor-walker,
+.hero-visitor-count:focus-visible .visitor-walker,
+.hero-visitor-count:hover .visitor-walker *,
+.hero-visitor-count:focus-visible .visitor-walker * { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .visitor-walker { animation: none; transform: translateX(calc(12px + var(--walker-index) * 48px)); }
+  .visitor-walker * { animation: none; }
+}

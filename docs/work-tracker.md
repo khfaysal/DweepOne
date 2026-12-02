@@ -56,6 +56,26 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 
 | T-033 | Save QR arrivals from 6 AM–6 PM, retain totals until next 6 AM; automatic refresh | Codex | `fix/island-arrival-speed` (existing branch, per user) | `src/server/sea-route-visitors.js`, `src/server/routes/sea-route-visitors.js`, `src/client/src/SeaRoutePage.jsx`, `tests/sea-route-visitors.test.js`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; 4 targeted tests, all-panel production build and routing test passed; live database/browser checks pending; remote fetched; PR inspection unavailable (`gh` missing); not committed | 2026-12-02 | — |
 
+| T-034 | Visitor total in an Explorer-style hero card and simpler SeaRoute arrival UI | Codex | `master` (existing branch, per user) | `src/client/src/useVisitorCount.js`, `src/client/src/VisitorCount.jsx`, `src/client/src/visitor-count.css`, `src/client/src/SeaRoutePage.jsx`, `src/client/src/main.jsx`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; compact visitor card above Food & Drinks follows responsive dock layout; 4 counter tests and production build passed; browser visual check pending; no new branch; not committed | 2026-12-02 | — |
+
+| T-035 | Clarify and animate main service dock | Codex | `master` (existing branch, per user) | `src/client/src/main.jsx`, `src/client/src/service-dock.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; 4 counter tests, production build and routing passed; browser visual review pending; no new branch; not committed | 2026-12-02 | — |
+
+| T-036 | Enlarge and raise hero headline; remove eyebrow, description and hero action | Codex | `master` (existing branch) | `src/client/src/main.jsx`, `src/client/src/styles.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; homepage composition reviewed; headline enlarged and raised; production build and routing passed; browser visual review pending; not committed | 2026-12-02 | — |
+
+| T-037 | Enlarge visitor card by 1.15% and add subtle walking visitors | Codex | `master` (existing branch) | `src/client/src/VisitorCount.jsx`, `src/client/src/visitor-count.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; 4 counter tests and production build passed; reduced-motion styling included; browser visual review pending; not committed | 2026-12-02 | — |
+
+| T-038 | Enlarge visitor card another 1.25%, improve walking animation and remove two top navigation links | Codex | `master` (existing branch) | `src/client/src/main.jsx`, `src/client/src/VisitorCount.jsx`, `src/client/src/visitor-count.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; 4 counter tests, production build and routing passed; browser visual review pending; not committed | 2026-12-02 | — |
+
+| T-039 | Swap Travel notice and My account navigation positions | Codex | `master` | `src/client/src/main.jsx`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; production build and routing passed; not committed | 2026-12-02 | — |
+
+| T-040 | Move visitor count directly below 3D Explorer | Codex | `master` | `src/client/src/main.jsx`, `src/client/src/visitor-count.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; production build and routing passed; browser visual review pending; not committed | 2026-12-02 | — |
+
+| T-041 | Move location note to upper right, remove Bangla/How we serve buttons and increase count-card spacing | Codex | `master` | `src/client/src/main.jsx`, `src/client/src/visitor-count.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; production build and routing passed; browser visual review pending; not committed | 2026-12-02 | — |
+
+| T-042 | Add relevant background photos to all five service cards (40% opacity) | Codex | `master` | `src/client/src/main.jsx`, `src/client/src/service-dock.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; production build and routing passed; browser visual review pending; not committed | 2026-12-02 | — |
+
+| T-043 | Remove service-card background photographs to restore readability | Codex | `master` | `src/client/src/main.jsx`, `src/client/src/service-dock.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; production build and routing passed; not committed | 2026-12-02 | — |
+
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
 ## Daily coordination

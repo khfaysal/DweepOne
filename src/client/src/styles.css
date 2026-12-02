@@ -451,3 +451,17 @@ body:not(.welcome-locked) .emergency-trigger {
 @media (prefers-reduced-motion: reduce) {
   .service-page-tabs button { transition: none; }
 }
+
+/* Give the headline more presence above the visitor card and service dock. */
+.landing .hero-copy h1 { font-size: clamp(3.6rem, 6.6vw, 7.5rem); line-height: .95; }
+@media (min-width: 1001px) {
+  .landing { min-height: max(100svh, 760px); }
+  .landing .hero-copy { top: 40%; width: min(640px, 48vw); }
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+  .landing .hero-copy { max-width: 620px; margin-top: 64px; }
+}
+@media (max-width: 720px) {
+  .landing .hero-copy { margin-top: 92px; }
+  .landing .hero-copy h1 { font-size: clamp(3.2rem, 16.2vw, 5.3rem); }
+}
