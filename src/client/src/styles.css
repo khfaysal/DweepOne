@@ -261,6 +261,16 @@ body:not(.welcome-locked) .emergency-trigger {
 .searoute-hero .stay-art, .searoute-hero .service-page-title p { color: #c5d9f3; }
 .searoute-content .stay-category-icon { background: #e0e7f0; color: #4c668b; }
 .searoute-content .stay-collection { background: #e2e9ef; margin-bottom: 0; }
+
+.waste-report-form { max-width: 920px; margin: 3rem auto; padding: clamp(1.5rem, 5vw, 3rem); background: #fcfbf6; border: 1px solid #d1ddd4; border-radius: 20px; }
+.waste-report-form h2 { font: 400 clamp(2rem, 4vw, 3rem) Georgia, serif; margin: 0 0 .6rem; }
+.waste-report-form form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.waste-report-form label { display: grid; gap: .45rem; font-size: .85rem; }
+.waste-report-form label:has(input[type="checkbox"]) { display: flex; align-items: start; }
+.waste-report-form input[type="text"], .waste-report-form input[type="tel"], .waste-report-form input[type="email"], .waste-report-form input[type="url"], .waste-report-form select { width: 100%; min-height: 42px; padding: .6rem; border: 1px solid #aebfb5; border-radius: 8px; background: white; font: inherit; }
+.waste-report-form button { justify-self: start; padding: .75rem 1rem; border: 0; border-radius: 8px; background: #245c4d; color: white; cursor: pointer; }
+.waste-report-form button:disabled { opacity: .5; cursor: default; }
+.waste-report-form [role="alert"] { color: #a23528; }
 .searoute-welcome-banner {
   display: flex;
   align-items: center;

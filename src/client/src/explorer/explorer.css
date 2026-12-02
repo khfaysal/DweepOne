@@ -177,3 +177,9 @@
 .explorer-arrival button{flex-shrink:0;min-height:44px;border:1px solid #f4cb78;border-radius:999px;padding:.5rem .9rem;background:#f4cb78;color:#062e34;font:inherit;cursor:pointer}
 .explorer-arrival button:focus-visible{outline:3px solid white;outline-offset:3px}
 @media(max-width:420px){.explorer-arrival{gap:.5rem;font-size:.8rem;padding:.5rem .65rem}}
+.explorer-language-toggle{margin-top:.45rem}
+.explorer-coordinate-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:1rem 0}
+.explorer-coordinate-actions button{min-height:44px;padding:.5rem;border:1px solid #809a9a;border-radius:8px;background:#16464a;color:var(--island-text);font-size:.8125rem}
+.explorer-coordinate-actions button:hover,.explorer-coordinate-actions button:focus-visible{border-color:var(--island-gold)}
+.explorer-coordinate-actions [role=status]{grid-column:1/-1;color:var(--island-gold);font-size:.8125rem}
+@media(max-width:700px){.explorer-discovery.is-expanded:has(.explorer-location-details) .explorer-results-content{max-height:min(65svh,600px)}}

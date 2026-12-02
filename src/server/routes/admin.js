@@ -11,6 +11,7 @@ const grants = {
   owner: ['overview', 'businesses', 'accounts', 'reservations', 'activity', 'team'],
   reviewer: ['overview', 'businesses', 'activity'],
   support: ['overview', 'accounts', 'reservations'],
+  collector: ['overview'],
 }
 const transitions = {
   approve: ['pending', 'approved'], reject: ['pending', 'rejected'], correct: [['pending', 'approved'], 'changes_requested'],
@@ -116,7 +117,7 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
     })
   } else if (input.action === 'teammate') {
     permit(user, 'team')
-    if (!['reviewer', 'support'].includes(input.access)) throw new HttpError(400, 'Choose a team permission.')
+    if (!['reviewer', 'support', 'collector'].includes(input.access)) throw new HttpError(400, 'Choose a team permission.')
     await prepareAccounts()
     await transaction(async session => {
       const member = await createUser(input, 'super_admin', { access: input.access, session })
@@ -128,7 +129,7 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
     const disabled = input.action === 'disable'
     await transaction(async session => {
       const target = await updateAccount({ _id: id(input.id), disabled: disabled ? { $ne: true } : true,
-        $or: [{ role: { $in: ['vendor', 'customer'] } }, { role: 'super_admin', access: { $in: ['reviewer', 'support'] } }] },
+        $or: [{ role: { $in: ['vendor', 'customer'] } }, { role: 'super_admin', access: { $in: ['reviewer', 'support', 'collector'] } }] },
         { $set: { disabled }, $inc: { epoch: 1 } }, { session, returnDocument: 'after' })
       if (!target) throw new HttpError(409, 'This account cannot be changed.')
       await recordAudit(logs, user, input.action, target.email, '', session)

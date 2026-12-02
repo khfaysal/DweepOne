@@ -1,6 +1,10 @@
 # PlasticLoop historical geography view
 
-Status: proposal with [Phase 8 map integration boundaries](environment-sos-integration.md). No reviewed historical imagery, shoreline analysis, or PlasticLoop report submission/tracking workflow is implemented.
+## Phase 1 homepage carousel (2 December 2026)
+
+The homepage now reads `GET /api/plasticloop-history` and displays up to three published historical images in slots 1–3. Super Admin manages drafts, metadata, image replacement, publication and deletion at `GET/POST /api/admin-plasticloop-history`. Records live in MongoDB `plasticLoopHistory`; image files use dedicated Cloudinary IDs. Year, acquisition date, caption and source are required. There are no seeded images: the carousel stays empty until an authorized admin uploads sourced material. This visual comparison does not support claims about plastic-related causation. The geographic comparison and waste workflows below remain future work.
+
+Status: the historical carousel and public location reporting are implemented, with the [Phase 8 map privacy boundaries](environment-sos-integration.md). No reviewed historical imagery or shoreline analysis is published; collection tracking remains pending.
 
 ## Purpose
 

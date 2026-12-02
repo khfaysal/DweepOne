@@ -64,9 +64,9 @@ export default function WasteMapLayer({ viewer, Cesium }) {
       <label>Report status<select value={status} onChange={event => setStatus(event.target.value)}><option value="all">Approved and completed</option>{WASTE_STATUSES.map(item => <option key={item} value={item}>{item}</option>)}</select></label>
       <label><input type="checkbox" checked={density && densityAllowed} disabled={!densityAllowed} onChange={event => setDensity(event.target.checked)} />Density view {densityAllowed ? '' : '(requires sufficient approved data)'}</label>
       {data.status === 'loading' && <p role="status">Loading approved waste areas…</p>}
-      {data.status === 'error' && <p role="alert">Waste reports are unavailable. The reporting and tracking workflow is pending.</p>}
+      {data.status === 'error' && <p role="alert">Waste areas are unavailable. Try again later.</p>}
       {data.status === 'ready' && <p role="status">{filtered.length} generalized areas. Each represents at least three consented, approved reports; markers never show an exact report location.</p>}
     </>}
-    <p><a href="#/service/essential">PlasticLoop information</a> · Report submission and tracking are not available yet.</p>
+    <p><a href="#waste-report">Report island waste in PlasticLoop</a></p>
   </fieldset>
 }

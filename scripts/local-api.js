@@ -8,10 +8,15 @@ const handlers = {
   '/api/vendor': () => import('../src/server/routes/vendor.js'),
   '/api/images': () => import('../src/server/routes/images.js'),
   '/api/places': () => import('../src/server/routes/places.js'),
+  '/api/pois': () => import('../src/server/routes/pois.js'),
   '/api/vendor-places': () => import('../src/server/routes/vendor-places.js'),
   '/api/admin-places': () => import('../src/server/routes/admin-places.js'),
   '/api/waste-map': () => import('../src/server/routes/waste-map.js'),
+  '/api/plasticloop': () => import('../api/plasticloop.js'),
+  '/api/waste-reports': () => import('../src/server/routes/waste-reports.js'),
   '/api/admin-waste-map': () => import('../src/server/routes/admin-waste-map.js'),
+  '/api/plasticloop-history': () => import('../src/server/routes/plasticloop-history.js'),
+  '/api/admin-plasticloop-history': () => import('../src/server/routes/admin-plasticloop-history.js'),
 }
 
 export function localApi() {

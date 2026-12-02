@@ -5,6 +5,11 @@
   "outputDirectory": "dist",
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/api/waste-map", "destination": "/api/plasticloop?plasticloopRoute=waste-map" },
+    { "source": "/api/waste-reports", "destination": "/api/plasticloop?plasticloopRoute=waste-reports" },
+    { "source": "/api/admin-waste-map", "destination": "/api/plasticloop?plasticloopRoute=admin-waste-map" },
+    { "source": "/api/plasticloop-history", "destination": "/api/plasticloop?plasticloopRoute=plasticloop-history" },
+    { "source": "/api/admin-plasticloop-history", "destination": "/api/plasticloop?plasticloopRoute=admin-plasticloop-history" },
     { "source": "/vendor", "destination": "/vendor/index.html" },
     { "source": "/vendor/dashboard", "destination": "/vendor/index.html" },
     { "source": "/vendor/register", "destination": "/vendor/index.html" },

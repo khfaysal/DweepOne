@@ -4,7 +4,7 @@ The repository contains three React/Vite apps. The root build packages each app 
 
 | Panel | Entry URL | Other entry points |
 | --- | --- | --- |
-| Client | `/` | Existing links such as `/#/account` and `/#/service/stay` |
+| Client | `/` | Visitor links such as `/#/service/stay` and `/#waste-report`; customer account pages are not exposed |
 | Vendor | `/vendor` | `/vendor/dashboard`, `/vendor/register` |
 | Super Admin | `/admin` | `/admin/dashboard` |
 
@@ -16,6 +16,8 @@ The repository contains three React/Vite apps. The root build packages each app 
 4. Open a Preview deployment and refresh each staff dashboard URL. A signed-out visitor should see that panel’s sign-in form. Check the authorized workspaces with test accounts in the Preview database, then deploy the tested revision to the production branch or promote a deployment built with the intended production settings.
 
 The host-wide session cookie works across all three panels. The server checks the session, role, business ownership and admin permissions on protected API requests. Administrator provisioning is described in [Accounts and business ownership](accounts.md).
+
+On Vercel Hobby, the five public and protected PlasticLoop URLs rewrite to one `api/plasticloop.js` function. The original URLs remain stable and each route keeps its existing method and authorization checks. With the SeaRoute visitor and table reservation endpoints, the project has 12 API functions, at the Hobby deployment limit shown by Vercel for this project.
 
 ## Verify locally
 

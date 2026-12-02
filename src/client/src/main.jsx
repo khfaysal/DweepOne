@@ -21,7 +21,7 @@ import ferryImage from './assets/passenger-ferry.png'
 import { providerDirectory } from './providerData'
 import manifest from './image-manifest.json'
 import './styles.css'
-import { Account, accountRoutes } from '../../shared/panels/Account'
+import { PlasticLoopHistory } from './PlasticLoopHistory'
 
 const IslandExplorer = lazy(() => import('./explorer/IslandExplorer'))
 const BusinessDetails = lazy(() => import('./explorer/BusinessDetails'))
@@ -240,7 +240,7 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
   }
   return <section ref={bannerRef} className={`landing ${loaded ? 'is-loaded' : ''}`} id="home">
     <img className="scene-photo" {...heroSource} alt="Aerial view of Saint Martin's Island, Bangladesh at golden hour" onLoad={() => setLoaded(true)} /><div className="scene-grade" /><img className="scene-foreground" {...heroSource} alt="" aria-hidden="true" /><div className="scene-vignette" /><div className="grain" />
-    <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#travel-guidance" onClick={() => setMenuOpen(false)}>Travel notice <i /></a><a href="#/account" onClick={() => setMenuOpen(false)}>My account</a></nav><div className="nav-actions"><aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
+    <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#/island-explorer" onClick={() => setMenuOpen(false)}>Island Explorer</a><a href="#provider-network" onClick={() => setMenuOpen(false)}>For owners</a><a href="#waste-report" onClick={() => setMenuOpen(false)}>PlasticLoop</a><a href="#travel-guidance" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
     <section className="hero-copy"><h1>Your island,<br /><em>beautifully connected.</em></h1></section>
     <div className="hero-explorer-stack">
     <a className="globe-entry" href="#/island-explorer" aria-label="Open the 3D Island Explorer">
@@ -287,6 +287,7 @@ function HomeSections({ onCategory, onReplay }) {
       <div className="home-section-heading"><div><p className="dash-kicker">HOW DWEEP ONE SERVES YOU</p><h2>One request.<br /><em>The right island owner.</em></h2></div><p>Choose what you need, share the essential details, and let a verified local provider respond. Each service keeps its own focused page, policies and availability.</p></div>
       <div className="process-cards"><article><span>01</span><Icon name="explore" size={34} /><h3>Choose a service</h3><p>Open Stay, Food & Drinks, Rides, Sea Experiences or Explore & Enjoy from the banner.</p></article><article><span>02</span><Icon name="notice" size={34} /><h3>Send one clear request</h3><p>Select an option and provide the date, group size and preferences the owner actually needs.</p></article><article><span>03</span><Icon name="essential" size={34} /><h3>Owner confirms</h3><p>The relevant local owner reviews availability, conditions and safety before confirming.</p></article></div>
     </section>
+    <PlasticLoopHistory />
     <section className="service-network" id="provider-network">
       <div className="network-copy"><p className="dash-kicker">A CONNECTED ISLAND NETWORK</p><h2>Local businesses.<br />One visitor experience.</h2><p>Every category leads to its own service page. The public experience stays simple while hotels, kitchens, vehicle owners and activity operators manage only their part.</p><div className="network-note" id="travel-guidance"><span className="status-light" /><div><b>Travel-aware by design</b><small>Seasonal access, weather and operator verification remain visible before any request.</small></div></div></div>
       <div className="network-services">{primaryServices.map((service) => <button type="button" key={service.id} onClick={() => onCategory(service.id)}><Icon name={service.icon} size={25} /><span><b>{serviceNames[service.id]}</b><small>{service.items.length} service options</small></span><strong>↗</strong></button>)}</div>
@@ -333,7 +334,6 @@ function ServicePage({ categoryId, onBack, onCategory }) {
 function currentRoute() {
   const path = window.location.hash.slice(2).split('?')[0]
   if (window.location.hash.startsWith('#/')) {
-    if (accountRoutes.includes(path)) return path
     if (path === 'island-explorer') return path
     if (/^restaurant\/[a-f0-9]{24}$/i.test(path)) return path
     if (path === 'island-sos') return path
@@ -351,7 +351,7 @@ function App() {
   const [loaded, setLoaded] = useState(false)
   const [activeCategory, setActiveCategory] = useState('ride')
   const [currentPage, setCurrentPage] = useState(currentRoute)
-  const [welcomeStage, setWelcomeStage] = useState(() => currentRoute() === 'home' ? 'arriving' : 'hidden')
+  const [welcomeStage, setWelcomeStage] = useState(() => currentRoute() === 'home' && window.location.hash !== '#waste-report' ? 'arriving' : 'hidden')
   useEffect(() => { const timer = window.setTimeout(() => setLoaded(true), 160); return () => window.clearTimeout(timer) }, [])
   useEffect(() => {
     document.body.classList.toggle('welcome-locked', welcomeStage !== 'hidden')
@@ -369,6 +369,11 @@ function App() {
     window.addEventListener('hashchange', handleHistory)
     return () => window.removeEventListener('hashchange', handleHistory)
   }, [])
+  useEffect(() => {
+    if (currentPage !== 'home' || window.location.hash !== '#waste-report') return
+    const frame = window.requestAnimationFrame(() => document.getElementById('waste-report')?.scrollIntoView())
+    return () => window.cancelAnimationFrame(frame)
+  }, [currentPage])
   const openCategory = (id) => {
     setActiveCategory(id)
     setCurrentPage(id)
@@ -390,9 +395,6 @@ function App() {
   const replayVoyage = () => {
     window.scrollTo({ top: 0, behavior: 'auto' })
     setWelcomeStage('arriving')
-  }
-  if (accountRoutes.includes(currentPage)) {
-    return <Account key={currentPage} route={currentPage} registrationRole={currentPage === 'register' ? 'customer' : undefined} />
   }
   if (currentPage.startsWith('restaurant/')) return <RestaurantPage restaurantId={currentPage.slice('restaurant/'.length)}/>
   if (currentPage === 'island-explorer') {

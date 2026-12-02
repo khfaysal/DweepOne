@@ -16,9 +16,10 @@ import { Inventory, PhotoForm } from './Inventory'
 import { BusinessVisual, ActionDialog, DeleteAction } from '../shared/panels/WorkspaceVisuals'
 import { ReviewFeedback } from '../shared/panels/ReviewFeedback'
 import { Reservations } from './Reservations'
+import { VendorPlaces } from './Places'
 
 const navigation = [['home', 'Home', 'explore'], ['businesses', 'My businesses', 'shop'],
-  ['inventory', 'Inventory & pricing', 'meal'], ['reservations', 'Reservations', 'ticket'], ['add-services', 'Add Services', 'shop']]
+  ['inventory', 'Inventory & pricing', 'meal'], ['reservations', 'Reservations', 'ticket'], ['places', 'Map location', 'island'], ['add-services', 'Add Services', 'shop']]
 
 export function VendorPanel({ route }) {
   return <Account route={route} workspace={VendorWorkspace} registrationRole={route === 'vendor/register' ? 'vendor' : undefined}/>
@@ -96,7 +97,7 @@ function VendorWorkspace(props) {
     return input.action === 'item' ? result : undefined
   }
   const done = row => { setNotice(row.status === 'pending' ? 'Application saved and awaiting admin review.' : 'Business changes saved.'); refresh(); window.location.hash = link('businesses', row._id) }
-  const heading = { profile: 'Business profile', home: 'Home', businesses: 'My businesses', inventory: 'Inventory & pricing', reservations: 'Reservations', 'add-services': 'Add Services' }[active]
+  const heading = { profile: 'Business profile', home: 'Home', businesses: 'My businesses', inventory: 'Inventory & pricing', reservations: 'Reservations', places: 'Map location', 'add-services': 'Add Services' }[active]
   return <Workspace {...props} role="Vendor" nav={nav} active={active} profileHref={link('profile', selected?._id)} profilePhoto={profile?.photo}>
     {active !== 'profile' && <Heading title={heading} hero={active === 'home'}>{active === 'home' ? 'Manage your island businesses and guest reservations.' : undefined}</Heading>}
     {notice && <p role="status">{notice}</p>}
@@ -106,7 +107,7 @@ function VendorWorkspace(props) {
       {active === 'home' && profileResult.data && !profileComplete(profile) && <section className="ws-card"><h2>Set up your business profile</h2><p>Reuse your business details and help super admins review your service requests.</p><a href={link('profile')}>Manage business profile</a></section>}
       {['home', 'businesses'].includes(active) && <Stats rows={[[ 'Service posts', rows.length ], ['Approved', rows.filter(row => row.status === 'approved').length],
         ['Awaiting review', rows.filter(row => row.status === 'pending').length], ['Need corrections', rows.filter(row => row.status === 'changes_requested').length]]}/>}
-      {selected && ['inventory', 'reservations'].includes(active) && <section className="ws-card ws-selection"><div className="ws-section-title"><Field label="Service for inventory / reservations"><select value={selected._id}
+      {selected && ['inventory', 'reservations', 'places'].includes(active) && <section className="ws-card ws-selection"><div className="ws-section-title"><Field label="Selected service"><select value={selected._id}
         onChange={event => { setNotice(''); window.location.hash = link(active, event.target.value) }}>{rows.map(row => <option value={row._id} key={row._id}>{foodListingTitle(row)}{row.dishName ? ' — ' + row.name : ''}</option>)}</select></Field>
         <Status value={business.status}/></div><p>{business.location || 'Location not added'} · {business.category}</p>
         <ReviewFeedback business={business}/></section>}
@@ -136,6 +137,7 @@ function VendorWorkspace(props) {
         </section>
       </>}
       {active === 'add-services' && <section className="ws-card ws-application-card"><span className="ws-kicker">GROW YOUR ISLAND BUSINESS</span><h2>Add a service</h2><p>Your saved profile fills in the details below. Adjust them for this service if needed. After approval, add inventory, availability, photos, and prices.</p><a href={link('profile')}>Edit your business profile</a>{!profileResult.data ? <Notice error={profileResult.error} retry={refresh}/> : <Application key={profile?.updatedAt || 'new'} profile={profile} done={done}/>}</section>}
+      {active === 'places' && <VendorPlaces business={business} version={version} refresh={refresh} />}
       {['inventory','reservations'].includes(active) && (!business ? <section className="ws-card"><p>Register a business to get started.</p><a href={link('add-services')}>Add Services</a></section> :
         !info.data ? <Notice error={info.error} retry={refresh}/> :
         active === 'reservations' ? <Reservations key={business._id + '-' + version} business={business} items={info.data.items} initial={info.data.reservations} save={save}/> :
