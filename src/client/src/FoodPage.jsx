@@ -1,3 +1,4 @@
+import { ServiceBooking } from './ServiceBooking'
 import { ServiceListingHeading } from '../../shared/ServiceListingHeading'
 import RestaurantReservations from './RestaurantReservations'
 import { listingPhotoUrls } from '../../shared/listing-photos'
@@ -20,6 +21,7 @@ function FoodCard({ property }) {
     {photos.length ? <img className="stay-cover" src={photos[0]} alt={`${foodListingTitle(property)} — owner photo`} loading="lazy" /> : <div className="stay-cover stay-no-photo"><Icon name="restaurant" size={36} /><span>Photos coming soon</span></div>}
     <div className="stay-property-body"><p className="dash-kicker">{foodCategoryTitle(property)}</p><ServiceListingHeading listing={property}/>{property.location && <p>{property.location}</p>}
       <details><summary>View food, menu & photos</summary><p>{property.description}</p><ListingLocation property={property} />{property.menu?.length > 0 && <div className="food-menu"><h4>Available menu</h4><ul>{property.menu.map(item => <li key={item._id}><span>{item.name}</span><strong>{new Intl.NumberFormat('en-BD', { style: 'currency', currency: 'BDT', maximumFractionDigits: 2 }).format(item.price)}</strong></li>)}</ul></div>}{photos.length > 0 && <div className="stay-photo-gallery">{photos.map((photo, index) => <a href={photo} key={photo} target="_blank" rel="noreferrer"><img src={photo} alt={`${foodListingTitle(property)} — food and venue photo ${index + 1}`} loading="lazy" /></a>)}</div>}<p className="stay-property-note">Details, menu prices and photographs are provided by the vendor. Confirm opening hours, availability and your final total before ordering.</p></details>
+      <ServiceBooking property={property} type="food"/>
     </div>
   </article>
 }

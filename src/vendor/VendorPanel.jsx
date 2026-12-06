@@ -1,3 +1,4 @@
+import { ServiceRequestInbox } from '../shared/ServiceRequestInbox'
 import { ServiceListingHeading } from '../shared/ServiceListingHeading'
 import { TableReservations } from './TableReservations'
 import { seaRouteCategories } from '../shared/searoute-categories'
@@ -101,6 +102,7 @@ function VendorWorkspace(props) {
   return <Workspace {...props} role="Vendor" nav={nav} active={active} profileHref={link('profile', selected?._id)} profilePhoto={profile?.photo}>
     {active !== 'profile' && <Heading title={heading} hero={active === 'home'}>{active === 'home' ? 'Manage your island businesses and guest reservations.' : undefined}</Heading>}
     {notice && <p role="status">{notice}</p>}
+    <ServiceRequestInbox vendor active={active === 'reservations'} href={link('reservations')}/>
     <TableReservations active={active === 'reservations'} link={link}/>
     {!list.data ? <Notice error={list.error} retry={refresh}/> : <>
       {active === 'profile' && (!profileResult.data ? <Notice error={profileResult.error} retry={refresh}/> : <Profile profile={profile} user={props.user} done={() => { setNotice('Business profile saved. New applications will use these details.'); refresh() }}/>) }

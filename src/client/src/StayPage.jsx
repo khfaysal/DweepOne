@@ -1,3 +1,4 @@
+import { ServiceBooking } from './ServiceBooking'
 import { listingPhotoUrls } from '../../shared/listing-photos'
 import { ListingLocation } from './ListingLocation'
 import { useEffect, useState } from 'react'
@@ -15,6 +16,7 @@ function PropertyCard({ property }) {
     {photos.length ? <img className="stay-cover" src={photos[0]} alt={`${property.name} — owner photo`} loading="lazy" /> : <div className="stay-cover stay-no-photo"><Icon name="hotel" size={36} /><span>Photos coming soon</span></div>}
     <div className="stay-property-body"><p className="dash-kicker">{stayCategories.find(type => type.id === property.stayCategory)?.title}</p><h3>{property.name}</h3>{property.location && <p>{property.location}</p>}
       <details><summary>View property & services</summary><p>{property.description}</p><ListingLocation property={property} />{photos.length > 0 && <div className="stay-photo-gallery">{photos.map((photo, index) => <a href={photo} key={photo} target="_blank" rel="noreferrer"><img src={photo} alt={`${property.name} — property view ${index + 1}`} loading="lazy" /></a>)}</div>}<p className="stay-property-note">Property details and photographs provided by the owner. Confirm dates, room availability and included services with the property before making plans.</p></details>
+      <ServiceBooking property={property} type="stay"/>
     </div>
   </article>
 }
@@ -58,7 +60,7 @@ export function StayContent() {
             <h3>Settle in</h3><p>Bring your confirmation.<br />Your host welcomes you and provides your stay.</p>
           </li>
         </ol>
-        <p className="stay-guide-note"><Icon name="notice" size={18} />Confirm cancellation terms and check-in details with your host. Online booking is not available here yet.</p>
+        <p className="stay-guide-note"><Icon name="notice" size={18} />Confirm cancellation terms and check-in details with your host. Send a booking request and wait for your host’s confirmation before making plans.</p>
       </section>
     </main>
   </>

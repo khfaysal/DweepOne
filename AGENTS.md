@@ -1,5 +1,7 @@
 # Project instructions
 
+- Work on the existing `dev` branch for all changes. Do not create task branches unless the user explicitly requests one. Leave committing and pushing to the user.
+
 ## Island Explorer phase work
 
 - Continue from the completed phases and implement only the phase requested in the current task.

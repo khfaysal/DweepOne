@@ -4,6 +4,7 @@ import { rideCategories } from '../../shared/ride-categories.js'
 import { foodCategories } from '../../shared/food-categories.js'
 import { stayCategories } from '../../shared/stay-categories.js'
 import { vendorProfile, profileApplication } from '../vendor-profile.js'
+import { serviceRequests } from '../service-requests.js'
 import { ObjectId } from 'mongodb'
 import { requireRole } from '../auth.js'
 import { transaction } from '../database.js'
@@ -22,7 +23,7 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
   const catalog = typeof req.query.view === 'string' && Object.hasOwn(publicCatalogs, req.query.view) ? publicCatalogs[req.query.view] : null
   if (req.method === 'GET' && catalog) {
     const rows = await (await businesses()).find({ category: catalog.category, ...(catalog.serviceType ? { serviceType: catalog.serviceType } : {}), status: 'approved', [catalog.field]: { $in: [...catalog.types.map(type => type.id), ...(catalog.category === 'restaurant' ? ['custom'] : [])] } },
-      { projection: { name: 1, ...(catalog.category === 'restaurant' ? { dishName: 1, foodCategoryLabel: 1, category: 1 } : {}), description: 1, location: 1, mapLocation: 1, [catalog.field]: 1, photo: 1, photos: 1 } }).sort({ name: 1 }).toArray()
+      { projection: { name: 1, ...(catalog.category === 'restaurant' ? { dishName: 1, foodCategoryLabel: 1, category: 1 } : {}), description: 1, ...(catalog.serviceType !== 'searoute' ? { contact: 1 } : {}), location: 1, mapLocation: 1, [catalog.field]: 1, photo: 1, photos: 1 } }).sort({ name: 1 }).toArray()
     if (catalog.kind && rows.length) {
       const items = await (await inventory()).find({ businessId: { $in: rows.map(row => row._id) }, kind: catalog.kind, available: true, deleted: { $ne: true } },
         { projection: { businessId: 1, name: 1, price: 1 } }).sort({ name: 1 }).toArray()
@@ -49,6 +50,9 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
         { $inc: { revision: 1 } }, { session, returnDocument: 'after' })
       if (!current) throw new HttpError(409, 'This business has changed or is not yours. Refresh and try again.')
       if (input.action === 'delete') {
+        if (await (await serviceRequests()).findOne({ businessId: current._id, status: 'confirmed', $or: [{ date: { $gte: new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10) } }, { endDate: { $gte: new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10) } }] }, { session })) {
+          throw new HttpError(409, 'Resolve confirmed client requests before deleting this business.')
+        }
         if (await reservations.findOne({ businessId: current._id, status: 'confirmed', days: { $gte: new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10) } }, { session })) {
           throw new HttpError(409, 'Resolve current or upcoming confirmed reservations before deleting this business.')
         }

@@ -102,7 +102,7 @@ test('two dashboards share review, operations, permissions and reservation histo
     const property = result.body.businesses[0]
     assert.equal(property._id, hotel)
     assert.equal(property.stayCategory, 'hotel-resort')
-    for (const key of Object.keys(property)) assert.ok(['_id', 'name', 'description', 'location', 'stayCategory', 'photo', 'photos'].includes(key))
+    for (const key of Object.keys(property)) assert.ok(['_id', 'name', 'description', 'contact', 'location', 'stayCategory', 'photo', 'photos'].includes(key))
   })
   await t.test('last room, replayed request, cancellation and suspension', async () => {
     const visit = { itemId: room, date:arrival, end:departure, quantity:1, guest:'Guest', contact:'Phone' }
@@ -146,7 +146,7 @@ test('two dashboards share review, operations, permissions and reservation histo
     const listing = result.body.businesses[0]
     assert.equal(listing._id, cafe)
     assert.equal(listing.foodCategory, 'restaurant')
-    for (const key of Object.keys(listing)) assert.ok(['_id', 'name', 'description', 'location', 'foodCategory', 'photo', 'photos', 'menu'].includes(key))
+    for (const key of Object.keys(listing)) assert.ok(['_id', 'name', 'description', 'contact', 'location', 'foodCategory', 'foodCategoryLabel', 'dishName', 'category', 'photo', 'photos', 'menu'].includes(key))
     assert.deepEqual(listing.menu, [{ _id: visible.body.itemId, name: 'Fish plate', price: 350 }])
     await edit('deleteItem', { itemId: visible.body.itemId }, cafe)
     await edit('deleteItem', { itemId: hidden.body.itemId }, cafe)
@@ -284,7 +284,7 @@ test('two dashboards share review, operations, permissions and reservation histo
     assert.equal(listing.rideCategory, 'cycle')
     assert.deepEqual(listing.mapLocation, { latitude: 20.6275, longitude: 92.3226 })
     assert.deepEqual(listing.services, [{ _id: service.body.itemId, name: 'Daily cycle hire', price: 300 }])
-    for (const key of Object.keys(listing)) assert.ok(['_id', 'name', 'description', 'location', 'mapLocation', 'rideCategory', 'photo', 'photos', 'services'].includes(key))
+    for (const key of Object.keys(listing)) assert.ok(['_id', 'name', 'description', 'contact', 'location', 'mapLocation', 'rideCategory', 'photo', 'photos', 'services'].includes(key))
     assert.equal((await review(businessId, 'suspend')).code, 200)
     assert.deepEqual((await publicRides()).body.businesses, [])
   })
@@ -305,7 +305,7 @@ test('two dashboards share review, operations, permissions and reservation histo
     assert.equal(listing.seaCategory, 'snorkeling')
     assert.deepEqual(listing.mapLocation, { latitude: 20.6275, longitude: 92.3226 })
     assert.deepEqual(listing.services, [{ _id: service.body.itemId, name: 'Guided snorkeling session', price: 300 }])
-    for (const key of Object.keys(listing)) assert.ok(['_id', 'name', 'description', 'location', 'mapLocation', 'seaCategory', 'photo', 'photos', 'services'].includes(key))
+    for (const key of Object.keys(listing)) assert.ok(['_id', 'name', 'description', 'contact', 'location', 'mapLocation', 'seaCategory', 'photo', 'photos', 'services'].includes(key))
     assert.equal((await review(businessId, 'suspend')).code, 200)
     assert.deepEqual((await publicSea()).body.businesses, [])
   })

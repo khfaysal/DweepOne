@@ -1,5 +1,6 @@
 // Adapt the Vercel handlers to Vite's local HTTP server. Production uses api/ directly.
 const handlers = {
+  '/api/service-requests': () => import('../src/server/routes/service-requests.js'),
   '/api/table-reservations': () => import('../src/server/routes/table-reservations.js'),
   '/api/sea-route-visitors': () => import('../src/server/routes/sea-route-visitors.js'),
   '/api/auth': () => import('../src/server/routes/auth.js'),
