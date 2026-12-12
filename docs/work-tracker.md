@@ -94,6 +94,12 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 
 | T-048 | Transfer all pending changes to dev and record branch preference | Codex | `dev` | `AGENTS.md`, `docs/work-tracker.md` | Done; all 30 modified/new files verified byte-for-byte after switching; branch rules corrected; no commit or push | 2026-12-06 | — |
 
+| T-049 | Expose client sign-in, add Google authentication and investigate deployed contact visibility | Codex | `dev` | `src/client/src/ClientAccountLink.jsx`, `src/client/src/main.jsx`, `src/client/src/visitor-count.css`, `src/shared/panels/`, `src/server/google-auth.js`, `src/server/routes/auth.js`, `package.json`, `package-lock.json`, `.env.example`, `tests/google-auth*`, `docs/panels.md`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | In progress | 2026-12-06 | — |
+
+| T-050 | Public Travel Notice board and super admin publishing; simplify hero navigation | Codex | `dev` | `src/client/src/TravelNotices.*`, `src/client/src/main.jsx` (navigation/import/render only; preserve T-049), `src/super-admin/TravelNotices.jsx`, `src/super-admin/SuperAdminPanel.jsx`, `src/server/travel-notices.js`, `src/server/routes/*travel-notices.js`, `api/admin.js`, `scripts/local-api.js`, `vercel.json`, `tests/travel-notices.test.js`, `tests/panel-routing.js`, `docs/travel-notices.md`, `docs/work-tracker.md` | Review; 5 notice tests, all-panel production build and routing passed; full suite 116 passed / 5 database skips; live database and browser review pending; remote fetch blocked by filesystem permissions, gh unavailable; preserves T-049 edits; uncommitted | 2026-12-12 | — |
+
+| T-051 | Move admin Travel Notice immediately before PlasticLoop; client unchanged | Codex | `dev` | `src/super-admin/SuperAdminPanel.jsx` (navigation order only, following T-050), `docs/travel-notices.md`, `docs/work-tracker.md` | Review; 5 notice tests and all-panel production build passed; client unchanged; uncommitted | 2026-12-12 | — |
+
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
 ## Daily coordination

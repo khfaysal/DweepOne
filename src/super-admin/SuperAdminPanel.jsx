@@ -1,3 +1,4 @@
+import { AdminTravelNotices } from './TravelNotices'
 import { ServiceListingHeading } from '../shared/ServiceListingHeading'
 import { AdminProfile } from './AdminProfile'
 import { Icon } from '../shared/Brand'
@@ -16,7 +17,7 @@ import { ActionForm, Field, Heading, Notice, Stats, Status, Workspace, dayLabel,
 const navigation = [
   ['overview', 'Home', 'explore'], ['reviews', 'Service approvals', 'notice'], ['businesses', 'Businesses', 'shop'],
   ['accounts', 'Account directory', 'group'], ['reservations', 'Reservations', 'ticket'],
-  ['activity', 'Audit history', 'guide'], ['team', 'Admin team', 'essential'], ['places', 'Island POIs', 'island'], ['plasticloop', 'PlasticLoop', 'recycle'],
+  ['activity', 'Audit history', 'guide'], ['team', 'Admin team', 'essential'], ['places', 'Island POIs', 'island'], ['travel-notices', 'Travel Notice', 'notice'], ['plasticloop', 'PlasticLoop', 'recycle'],
 ]
 const decisions = {
   pending: [['approve', 'Approve'], ['correct', 'Request corrections'], ['reject', 'Reject']],
@@ -148,7 +149,7 @@ function AdminWorkspace(props) {
   const [savedProfile, setSavedProfile] = useState(null)
   const profile = savedProfile || profileResult.data?.profile
   const data = overview.data
-  const nav = navigation.filter(([key]) => key === 'plasticloop' || (key === 'places' ? ['owner', 'reviewer'].includes(props.user.access) : (data?.views || ['overview']).includes(key === 'reviews' ? 'businesses' : key)))
+  const nav = navigation.filter(([key]) => (key === 'travel-notices' && props.user.access === 'owner') || key === 'plasticloop' || (key === 'places' ? ['owner', 'reviewer'].includes(props.user.access) : (data?.views || ['overview']).includes(key === 'reviews' ? 'businesses' : key)))
     .map(([key, label, icon]) => [key, label, icon, link(key, null)])
   const active = view === 'profile' || nav.some(([key]) => key === view) ? view : 'overview'
   const counts = data?.counts || {}
@@ -171,7 +172,7 @@ function AdminWorkspace(props) {
         {data.latest.length ? <BusinessList rows={data.latest} save={save}/> : <p className="ws-empty">The review queue is clear.</p>}</section> :
         props.user.access === 'collector' ? <section className="ws-card"><h2>Assigned waste reports</h2><a href={link('plasticloop')}>Open locations</a></section> :
         <section className="ws-card"><h2>Guest support</h2><a href={link('reservations')}>Find a reservation</a></section>}
-    </> : active === 'places' ? <AdminPlaces version={version} refresh={refresh}/> : active === 'plasticloop' ? <><AdminWasteReports owner={props.user.access === 'owner'} version={version}/>{props.user.access === 'owner' && <AdminPlasticLoopHistory version={version} refresh={refresh}/>}</> : <Directory key={active} view={active} owner={props.user.access === 'owner'} version={version} save={save}/>}
+    </> : active === 'travel-notices' ? <AdminTravelNotices version={version} refresh={refresh}/> : active === 'places' ? <AdminPlaces version={version} refresh={refresh}/> : active === 'plasticloop' ? <><AdminWasteReports owner={props.user.access === 'owner'} version={version}/>{props.user.access === 'owner' && <AdminPlasticLoopHistory version={version} refresh={refresh}/>}</> : <Directory key={active} view={active} owner={props.user.access === 'owner'} version={version} save={save}/>}
     <button onClick={refresh}>Refresh workspace</button>
   </Workspace>
 }

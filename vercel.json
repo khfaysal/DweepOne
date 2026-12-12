@@ -5,6 +5,8 @@
   "outputDirectory": "dist",
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/api/travel-notices", "destination": "/api/admin?travelNotices=public" },
+    { "source": "/api/admin-travel-notices", "destination": "/api/admin?travelNotices=manage" },
     { "source": "/api/service-requests", "destination": "/api/table-reservations?serviceRequests=1" },
     { "source": "/api/waste-map", "destination": "/api/plasticloop?plasticloopRoute=waste-map" },
     { "source": "/api/waste-reports", "destination": "/api/plasticloop?plasticloopRoute=waste-reports" },

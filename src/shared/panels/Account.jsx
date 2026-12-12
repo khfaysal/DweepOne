@@ -1,3 +1,4 @@
+import GoogleSignIn from './GoogleSignIn'
 import { useEffect, useState } from 'react'
 import { passwordLimits } from '../password-policy.js'
 import { request } from '../request'
@@ -47,6 +48,7 @@ function Credentials({ registrationRole, onLogin }) {
     <h1>{signingUp ? (registrationRole === 'vendor' ? 'Create a vendor account' : 'Create an account') : signInTitle[import.meta.env.PANEL]}</h1>
     {isPortal && <p className="portal-intro">{isAdmin ? 'Welcome back. Sign in to manage your island community.' : signingUp ? 'Join the island’s business community. Business listings are reviewed by an administrator before approval.' : 'Welcome back. Your business on the island starts here.'}</p>}
     {created && <p role="status">Your account is ready. Sign in to continue.</p>}
+    {!isPortal && <><GoogleSignIn onLogin={onLogin}/><p className="account-divider">Or use email and password</p></>}
     <form onSubmit={submit}>
       {signingUp && <label>Your name<input name="name" autoComplete="name" required maxLength="100" /></label>}
       <label>Email address<input name="email" type="email" autoComplete="email" required maxLength="254" /></label>
@@ -115,7 +117,7 @@ export function Account({ route, registrationRole, workspace: Workspace, childre
     <h1>Your account</h1>
     <p>Signed in as <strong>{user.name}</strong><br />{user.email}</p>
     {dashboard !== route && <p><a href={accountLink(dashboard)}>Open your {user.role === 'super_admin' ? 'admin' : user.role} account</a></p>}
-    {user.role === 'customer' && children?.(user)}
+    {user.role === 'customer' && <><GoogleSignIn link/>{children?.(user)}</>}
     <button type="button" className="account-signout" onClick={logout} disabled={busy}>Sign out</button>
   </>
 

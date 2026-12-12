@@ -1,3 +1,5 @@
+import { TravelNotices } from './TravelNotices'
+import ClientAccountLink from './ClientAccountLink'
 import { Account } from '../../shared/panels/Account'
 import { ServiceRequestInbox } from '../../shared/ServiceRequestInbox'
 import './service-dock.css'
@@ -242,7 +244,7 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
   }
   return <section ref={bannerRef} className={`landing ${loaded ? 'is-loaded' : ''}`} id="home">
     <img className="scene-photo" {...heroSource} alt="Aerial view of Saint Martin's Island, Bangladesh at golden hour" onLoad={() => setLoaded(true)} /><div className="scene-grade" /><img className="scene-foreground" {...heroSource} alt="" aria-hidden="true" /><div className="scene-vignette" /><div className="grain" />
-    <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#/island-explorer" onClick={() => setMenuOpen(false)}>Island Explorer</a><a href="#provider-network" onClick={() => setMenuOpen(false)}>For owners</a><a href="#waste-report" onClick={() => setMenuOpen(false)}>PlasticLoop</a><a href="#/account" onClick={() => setMenuOpen(false)}>My bookings</a><a href="#travel-guidance" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
+    <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#/island-explorer" onClick={() => setMenuOpen(false)}>Island Explorer</a><a href="#waste-report" onClick={() => setMenuOpen(false)}>Plastic Loop</a><a href="#/account" onClick={() => setMenuOpen(false)}>My bookings</a><a href="#/travel-notices" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><ClientAccountLink/><aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
     <section className="hero-copy"><h1>Your island,<br /><em>beautifully connected.</em></h1></section>
     <div className="hero-explorer-stack">
     <a className="globe-entry" href="#/island-explorer" aria-label="Open the 3D Island Explorer">
@@ -337,7 +339,7 @@ function currentRoute() {
   const path = window.location.hash.slice(2).split('?')[0]
   if (window.location.hash.startsWith('#/')) {
     if (['account', 'login', 'register'].includes(path)) return path
-    if (path === 'island-explorer') return path
+    if (path === 'island-explorer' || path === 'travel-notices') return path
     if (/^restaurant\/[a-f0-9]{24}$/i.test(path)) return path
     if (path === 'island-sos') return path
     if (/^business\/[0-9a-f]{24}$/i.test(path)) return path
@@ -400,6 +402,7 @@ function App() {
     setWelcomeStage('arriving')
   }
   if (['account', 'login', 'register'].includes(currentPage)) return <Account route={currentPage} registrationRole={currentPage === 'register' ? 'customer' : undefined}>{() => <><ServiceRequestInbox/><RestaurantReservations historyOnly/></>}</Account>
+  if (currentPage === 'travel-notices') return <TravelNotices page/>
   if (currentPage.startsWith('restaurant/')) return <RestaurantPage restaurantId={currentPage.slice('restaurant/'.length)}/>
   if (currentPage === 'island-explorer') {
     return <Suspense fallback={<main className="island-explorer-loading" role="status">Loading Island Explorer…</main>}><IslandExplorer /></Suspense>

@@ -737,3 +737,7 @@ SMART SAINT MARTIN  |  REVISED CAPSTONE DOCUMENTATION
 ### Service booking requests (2026-12-06)
 
 Stay, Food & Drinks, Rides and Sea Experiences expose public listing contacts and a Contact & book request form. Client accounts now open My bookings; vendors receive requests and send decisions/replies in Reservations. Named table bookings also require vendor confirmation. See [service booking requests](service-booking-requests.md) for availability rules, persistence and verification.
+
+### Client account entry (2026-12-06)
+
+The dashboard now has a visible Sign in link at the top right, with the Bay of Bengal note moved below the header. Signed-in customers see My account, which opens their booking requests and owner replies. The existing email/password login accepts Gmail addresses. Continue with Google is implemented for clients and requires a configured GOOGLE_CLIENT_ID; existing accounts can connect Google explicitly from My account. See [panel deployment troubleshooting](panels.md#client-sign-in-and-missing-contact-controls) for local/production differences.
