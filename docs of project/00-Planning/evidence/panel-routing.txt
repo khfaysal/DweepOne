@@ -1,0 +1,13 @@
+
+> smart-saint-martin@0.1.0 test:routing
+> node --test tests/panel-routing.js
+
+✔ built panels serve direct links, panel assets and the shared API on one origin (149.76225ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 220.387708

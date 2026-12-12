@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "markdownFiles": 84,
+  "relativeLinks": 2316,
+  "sourceLinks": 795,
+  "markdownAnchors": 793,
+  "features": 20,
+  "diagrams": 17,
+  "existingCases": 123,
+  "testResults": {
+    "PASS": 118,
+    "FAIL": 0,
+    "NOT RUN": 5,
+    "BLOCKED": 0
+  },
+  "branch": "dev",
+  "sourceCommit": "6fcffe6085d65be37264d572ea2608a310d0faae",
+  "trackedChanges": [],
+  "outsideScopeChanges": [],
+  "errors": []
+}

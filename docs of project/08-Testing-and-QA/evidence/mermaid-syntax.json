@@ -1,0 +1,77 @@
+{
+  "tool": "mermaid.parse",
+  "version": "11.17.2",
+  "scope": "Syntax parsing only; no SVG rendering or visual inspection",
+  "total": 17,
+  "passed": 17,
+  "results": [
+    {
+      "file": "D01-system-architecture.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D02-frontend-components.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D03-actors-and-use-cases.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D04-identity-and-commerce-erd.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D05-geography-content-and-media-erd.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D06-data-flow-and-trust-boundaries.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D07-password-login-and-session-sequence.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D08-google-login-and-linking-sequence.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D09-business-review-state-machine.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D10-service-request-activity.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D11-table-reservation-sequence.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D12-place-import-and-review-activity.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D13-waste-privacy-and-assignment-flow.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D14-content-publication-sequence.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D15-build-and-deployment-architecture.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D16-map-provider-and-data-fallback-flow.md",
+      "status": "PASS"
+    },
+    {
+      "file": "D17-arrival-reporting-state-machine.md",
+      "status": "PASS"
+    }
+  ]
+}

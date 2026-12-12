@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../../shared/Brand'
-import { historySlideInterval } from '../../shared/island-history.js'
+import { historySlideInterval, historyPhotoDate } from '../../shared/island-history.js'
 import './island-history.css'
 
 export function PlasticLoopHistory() {
@@ -64,9 +64,9 @@ export function PlasticLoopHistory() {
       {result.status === 'ready' && !entries.length && <div className="island-history-empty"><Icon name="island" size={48}/><h3>A window into the island’s past</h3><p>Our photo archive is taking shape. Published photographs will appear here, one chapter at a time.</p></div>}
       {selected && <>
         <figure className="island-history-slide" aria-roledescription="slide" aria-label={`${active + 1} of ${entries.length}`}>
-          <div className="island-history-photo">{failedImage === selected.url ? <p role="status">This photograph couldn’t load. Please try another image.</p> : <img key={selected.url} src={selected.url} alt={selected.description} decoding="async" onError={() => setFailedImage(selected.url)}/>}
-            <span className="island-history-year">{selected.year}</span></div>
-          <figcaption><div><p className="island-history-date">{selected.acquisitionDate ? `Photographed ${selected.acquisitionDate}` : `Photographed in ${selected.year}`}</p><h3>{selected.title}</h3><p>{selected.description}</p></div><small>Photo source<span>{selected.source}</span></small></figcaption>
+          <div className="island-history-photo">{failedImage === selected.url ? <p role="status">This photograph couldn’t load. Please try another image.</p> : <img key={selected.url} data-transition={['zoom', 'glide', 'rise'][active % 3]} src={selected.url} alt={selected.description} decoding="async" onError={() => setFailedImage(selected.url)}/>}
+            {selected.year && <span className="island-history-year">{selected.year}</span>}</div>
+          <figcaption><div>{selected.year && <p className="island-history-date">{`Photographed in ${historyPhotoDate(selected)}`}</p>}<h3>{selected.title}</h3>{selected.description !== selected.title && <p>{selected.description}</p>}</div>{selected.source && <small>Photo source<span>{selected.source}</span></small>}</figcaption>
         </figure>
         <div className="island-history-controls"><span>{String(active + 1).padStart(2, '0')} / {String(entries.length).padStart(2, '0')}</span><div>
           <button type="button" aria-label="Previous historical photograph" onClick={() => move(-1)} disabled={entries.length < 2}>←</button>
