@@ -120,6 +120,10 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 
 | T-061 | Edit published carousel photos from compact list | Codex | `dev` | Admin carousel UI/CSS, shared edit field helper, history tests and docs | Review; compact inline editor added using revision-checked save/replace; published status and legacy metadata preserved; eight carousel tests and all-panel build passed; live browser/upload check pending; no commit or push | 2026-12-12 | — |
 
+| T-062 | Automatic two-second carousel and PlasticLoop heading | Codex | `dev` | Client carousel, shared interval, homepage PlasticLoop heading, carousel CSS/docs | Review; control footer removed, stable two-second rotation with next-image preload, PlasticLoop title added; eight carousel tests and all-panel builds passed; browser verification pending; no commit or push | 2026-12-12 | — |
+
+| T-063 | Add optional carousel photo source in upload and edit | Codex | `dev` | Admin carousel, server upload metadata, shared edit helper, history tests/docs | Review; optional credits available in upload/edit and public display; nine carousel tests and all-panel builds passed; browser/live upload check pending; no commit or push | 2026-12-12 | — |
+
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
 ## Daily coordination

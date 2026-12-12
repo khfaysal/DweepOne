@@ -26,7 +26,7 @@ function PhotoEditor({ entry, refresh, close, setBusy }) {
       try {
         const dataUrl = await selectedImage(form.elements.photo.files?.[0])
         await request('admin-plasticloop-history', {
-          ...historyEditFields(entry, values), action: dataUrl ? 'replace' : 'save',
+          ...historyEditFields(entry, { ...values, source: values.source.trim() }), action: dataUrl ? 'replace' : 'save',
           id: entry._id, revision: entry.revision, ...(dataUrl ? { data: dataUrl.split(',')[1] } : {}),
         })
         refresh(); close()
@@ -34,6 +34,7 @@ function PhotoEditor({ entry, refresh, close, setBusy }) {
     }}>
       <div className="history-admin-upload"><div className="history-admin-preview"><img src={preview || entry.url} alt="Carousel photo preview"/></div><div>
         <Field label="Photo tagline" name="title" maxLength="120" defaultValue={entry.title}/>
+        <Field label="Photo source (optional)" name="source" maxLength="300" required={false} defaultValue={entry.source || ''} placeholder="Photographer, archive or website"/>
         <Field label="Photo month and year (optional)" name="acquisitionDate" type="month" min="1850-01" max={new Date().toISOString().slice(0, 7)} required={false} defaultValue={entry.acquisitionDate?.slice(0, 7) || ''}/>
         {entry.year && !entry.acquisitionDate && <small>Current date: {entry.year} (year only). Leave blank to keep it.</small>}
         <Field label="Replace photo (optional)"><input name="photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={async event => {
@@ -80,7 +81,7 @@ export function AdminPlasticLoopHistory({ version, refresh }) {
       <ActionForm label="Publish" reset submit={async (values, form) => {
         const dataUrl = await selectedImage(form.elements.photo.files?.[0])
         if (!dataUrl) throw new Error('Choose a photo.')
-        await request('admin-plasticloop-history', { action: 'upload-publish', title: values.title, acquisitionDate: values.acquisitionDate, data: dataUrl.split(',')[1] })
+        await request('admin-plasticloop-history', { action: 'upload-publish', title: values.title, source: values.source.trim(), acquisitionDate: values.acquisitionDate, data: dataUrl.split(',')[1] })
         selection.current++; setPreview(null); setError(''); refresh()
         return 'Published. Your photo is now available on the client homepage.'
       }}>
@@ -93,6 +94,7 @@ export function AdminPlasticLoopHistory({ version, refresh }) {
           }}/></Field>
           <small>JPEG, PNG or WebP · up to 3 MiB</small>
           <Field label="Photo tagline" name="title" maxLength="120" placeholder="A quiet afternoon on Saint Martin"/>
+          <Field label="Photo source (optional)" name="source" maxLength="300" required={false} placeholder="Photographer, archive or website"/>
           <Field label="Photo month and year (optional)" name="acquisitionDate" type="month" min="1850-01" max={new Date().toISOString().slice(0, 7)} required={false}/>
         </div></div>
       </ActionForm>
