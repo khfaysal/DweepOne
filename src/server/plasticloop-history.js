@@ -1,3 +1,4 @@
+import { historyPhotoLimit } from '../shared/island-history.js'
 import { randomUUID } from 'node:crypto'
 import { ObjectId } from 'mongodb'
 import { collection } from './database.js'
@@ -13,12 +14,12 @@ export function historyFields(input) {
   const year = Number(input.year)
   const displayOrder = Number(input.displayOrder)
   if (!Number.isInteger(year) || year < 1850 || year > new Date().getUTCFullYear()) throw new HttpError(400, 'Enter a valid image year.')
-  if (!Number.isInteger(displayOrder) || displayOrder < 1 || displayOrder > 3) throw new HttpError(400, 'Choose carousel slot 1, 2 or 3.')
-  const acquisitionDate = input.acquisitionDate
-  if (typeof acquisitionDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(acquisitionDate) ||
+  if (!Number.isInteger(displayOrder) || displayOrder < 1 || displayOrder > historyPhotoLimit) throw new HttpError(400, `Choose carousel slot 1–${historyPhotoLimit}.`)
+  const acquisitionDate = input.acquisitionDate ?? ''
+  if (typeof acquisitionDate !== 'string' || (acquisitionDate !== '' && (!/^\d{4}-\d{2}-\d{2}$/.test(acquisitionDate) ||
       !Number.isFinite(Date.parse(acquisitionDate + 'T00:00:00Z')) ||
       new Date(acquisitionDate + 'T00:00:00Z').toISOString().slice(0, 10) !== acquisitionDate ||
-      Number(acquisitionDate.slice(0, 4)) !== year || acquisitionDate > new Date().toISOString().slice(0, 10)) throw new HttpError(400, 'Enter a valid acquisition date in the selected year.')
+      Number(acquisitionDate.slice(0, 4)) !== year || acquisitionDate > new Date().toISOString().slice(0, 10)))) throw new HttpError(400, 'Enter a valid acquisition date in the selected year.')
   return { year, acquisitionDate, displayOrder, title: textField(input.title, 'title', 120),
     description: textField(input.description, 'description', 1200), source: textField(input.source, 'source', 300) }
 }
@@ -40,7 +41,7 @@ export function historyId(value) {
 export async function publishedHistory(table) {
   table ||= await historyEntries()
   return table.find({ published: true, deleted: { $ne: true } }, { projection: { year: 1, acquisitionDate: 1, title: 1, description: 1, source: 1, displayOrder: 1, url: 1 } })
-    .sort({ displayOrder: 1 }).limit(3).toArray()
+    .sort({ year: 1, displayOrder: 1 }).limit(historyPhotoLimit).toArray()
 }
 
 export async function uploadHistoryImage(data, title) {

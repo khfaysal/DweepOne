@@ -741,3 +741,8 @@ Stay, Food & Drinks, Rides and Sea Experiences expose public listing contacts an
 ### Client account entry (2026-12-06)
 
 The dashboard now has a visible Sign in link at the top right, with the Bay of Bengal note moved below the header. Signed-in customers see My account, which opens their booking requests and owner replies. The existing email/password login accepts Gmail addresses. Continue with Google is implemented for clients and requires a configured GOOGLE_CLIENT_ID; existing accounts can connect Google explicitly from My account. See [panel deployment troubleshooting](panels.md#client-sign-in-and-missing-contact-controls) for local/production differences.
+
+
+### Homepage service discovery — 2026-12-12
+
+The Start Here area now highlights five visitor choices with light cards, category-colored icons, descriptive service names and clear actions: stays, food, island rides, sea activities and boat travel. Existing service routes are unchanged. Mobile shows all five cards in a two-column grid with a full-width boat-travel card, replacing the horizontal swipe strip. Keyboard focus, touch targets and reduced-motion preferences are supported; the beach animation control sits above the measured service dock.

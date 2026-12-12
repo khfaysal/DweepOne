@@ -3,7 +3,8 @@ import { endpoint, HttpError } from '../http.js'
 import { cleanupHistoryAsset, historyEntries, historyFields, historyId, imageBytes, uploadHistoryImage } from '../plasticloop-history.js'
 
 export default endpoint(['GET', 'POST'], async (req, res) => {
-  await requireRole(req, 'super_admin')
+  const user = await requireRole(req, 'super_admin')
+  if ((user.access || 'owner') !== 'owner') throw new HttpError(403, 'Only the super admin owner can manage historical photos.')
   const table = await historyEntries()
   if (req.method === 'GET') return res.status(200).json({ entries: await table.find({ deleted: { $ne: true } }).sort({ displayOrder: 1, updatedAt: -1 }).limit(100).toArray() })
   const input = req.body

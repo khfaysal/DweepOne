@@ -1,40 +1,79 @@
 import { useEffect, useState } from 'react'
-import { WasteReportForm } from './WasteReportForm'
+import { Icon } from '../../shared/Brand'
+import { historySlideInterval } from '../../shared/island-history.js'
+import './island-history.css'
 
 export function PlasticLoopHistory() {
   const [result, setResult] = useState({ status: 'loading', entries: [] })
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [interacting, setInteracting] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(true)
+  const [hidden, setHidden] = useState(false)
+  const [failedImage, setFailedImage] = useState('')
   const [retry, setRetry] = useState(0)
   useEffect(() => {
-    const controller = new AbortController()
-    setResult({ status: 'loading', entries: [] })
-    fetch('/api/plasticloop-history', { signal: controller.signal }).then(async response => {
-      if (!response.ok) throw new Error('History images are unavailable right now.')
-      const data = await response.json()
-      if (!Array.isArray(data.entries)) throw new Error('History images are unavailable right now.')
-      setResult({ status: 'ready', entries: data.entries.slice(0, 3) })
-      setActive(0)
-    }).catch(error => { if (!controller.signal.aborted) setResult({ status: 'error', message: error.message, entries: [] }) })
-    return () => controller.abort()
-  }, [retry])
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const updateMotion = () => setReducedMotion(motion.matches)
+    const updateVisibility = () => setHidden(document.hidden)
+    updateMotion(); updateVisibility()
+    motion.addEventListener('change', updateMotion)
+    document.addEventListener('visibilitychange', updateVisibility)
+    return () => { motion.removeEventListener('change', updateMotion); document.removeEventListener('visibilitychange', updateVisibility) }
+  }, [])
   useEffect(() => {
-    if (paused || result.entries.length < 2) return
-    const timer = window.setInterval(() => setActive(index => (index + 1) % result.entries.length), 6000)
-    return () => window.clearInterval(timer)
-  }, [paused, result.entries.length])
+    const controller = new AbortController()
+    let loading = false
+    async function load() {
+      if (loading) return
+      loading = true
+      try {
+        const response = await fetch('/api/plasticloop-history', { signal: controller.signal })
+        if (!response.ok) throw new Error('The photo archive is temporarily unavailable.')
+        const data = await response.json()
+        if (!Array.isArray(data.entries)) throw new Error('The photo archive is temporarily unavailable.')
+        if (controller.signal.aborted) return
+        setResult({ status: 'ready', entries: data.entries })
+        setActive(index => Math.min(index, Math.max(0, data.entries.length - 1)))
+      } catch (error) {
+        if (!controller.signal.aborted) setResult({ status: 'error', message: error.message, entries: [] })
+      } finally { loading = false }
+    }
+    load()
+    const timer = window.setInterval(() => { if (!document.hidden) load() }, 60000)
+    window.addEventListener('focus', load)
+    return () => { controller.abort(); window.clearInterval(timer); window.removeEventListener('focus', load) }
+  }, [retry])
   const { entries } = result
-  const move = step => setActive(index => (index + step + entries.length) % entries.length)
-  return <section className="home-process plasticloop-home" id="how-it-works" aria-labelledby="plasticloop-title">
-    <div className="home-section-heading"><div><p className="dash-kicker">PLASTICLOOP · ISLAND MEMORY</p><h2 id="plasticloop-title">An island worth <em>preserving.</em></h2></div><p>Saint Martin's coast and communities carry a changing story. Look closely at past views, care for today's island, and keep sources visible.</p></div>
-    <div className="plasticloop-history"><div className="plasticloop-intro"><p className="dash-kicker">ARCHIVE</p><h3>Saint Martin Through the Years</h3><p>Explore published historical views in their recorded order. Dates and sources describe each image as supplied by its publisher.</p><p className="plasticloop-caution">Imagery is for visual comparison and does not establish plastic-related causation.</p></div>
-      <div className="plasticloop-carousel" aria-label="Historical island images">
-        {result.status === 'loading' && <p role="status">Loading historical images…</p>}
-        {result.status === 'error' && <p role="alert">{result.message} <button type="button" onClick={() => setRetry(n => n + 1)}>Retry</button></p>}
-        {result.status === 'ready' && !entries.length && <p role="status">No historical images have been published yet.</p>}
-        {!!entries.length && <><div className="plasticloop-window"><div className="plasticloop-track" style={{ transform: `translateY(-${active * 100}%)` }}>{entries.map(entry => <article className="plasticloop-slide" key={entry._id}><img src={entry.url} alt={entry.description} loading="lazy"/><div className="plasticloop-caption"><span>{entry.year} · Acquired {entry.acquisitionDate}</span><h4>{entry.title}</h4><p>{entry.description}</p><small>Source: {entry.source}</small></div></article>)}</div></div>
-          <div className="plasticloop-controls"><div className="plasticloop-years" aria-label="Select image year">{entries.map((entry, index) => <button type="button" key={entry._id} aria-current={active === index ? 'true' : undefined} onClick={() => setActive(index)}>{entry.year}</button>)}</div><div><button type="button" aria-label="Previous historical image" onClick={() => move(-1)} disabled={entries.length < 2}>↑</button><button type="button" aria-label="Next historical image" onClick={() => move(1)} disabled={entries.length < 2}>↓</button><button type="button" onClick={() => setPaused(value => !value)}>{paused ? 'Play' : 'Pause'}</button></div></div></>}
-      </div></div>
-    <WasteReportForm />
+  const rotating = !paused && !interacting && !hovered && !reducedMotion && !hidden && entries.length > 1
+  useEffect(() => {
+    if (!rotating) return
+    const timer = window.setInterval(() => setActive(index => (index + 1) % entries.length), historySlideInterval)
+    return () => window.clearInterval(timer)
+  }, [rotating, entries.length, active])
+  const selected = entries[active]
+  const move = step => { setPaused(true); setActive(index => (index + step + entries.length) % entries.length) }
+  return <section className="island-history" id="island-history" aria-labelledby="island-history-title">
+    <header className="island-history-heading"><div><p className="dash-kicker">ONE ISLAND. GENERATIONS OF STORIES.</p><h2 id="island-history-title">Saint Martin<br/><em>Through the Years</em></h2></div><p>From the 1990s to today, discover our changing island through photographs of its shores, people and everyday life.</p></header>
+    <div className="island-history-carousel" role="region" aria-roledescription="carousel" aria-label="Saint Martin photo archive"
+      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setInteracting(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false) }}>
+      {result.status === 'loading' && <div className="island-history-empty" role="status">Loading the island archive…</div>}
+      {result.status === 'error' && <div className="island-history-empty" role="alert"><p>{result.message}</p><button type="button" onClick={() => setRetry(n => n + 1)}>Try again</button></div>}
+      {result.status === 'ready' && !entries.length && <div className="island-history-empty"><Icon name="island" size={48}/><h3>A window into the island’s past</h3><p>Our photo archive is taking shape. Published photographs will appear here, one chapter at a time.</p></div>}
+      {selected && <>
+        <figure className="island-history-slide" aria-roledescription="slide" aria-label={`${active + 1} of ${entries.length}`}>
+          <div className="island-history-photo">{failedImage === selected.url ? <p role="status">This photograph couldn’t load. Please try another image.</p> : <img key={selected.url} src={selected.url} alt={selected.description} decoding="async" onError={() => setFailedImage(selected.url)}/>}
+            <span className="island-history-year">{selected.year}</span></div>
+          <figcaption><div><p className="island-history-date">{selected.acquisitionDate ? `Photographed ${selected.acquisitionDate}` : `Photographed in ${selected.year}`}</p><h3>{selected.title}</h3><p>{selected.description}</p></div><small>Photo source<span>{selected.source}</span></small></figcaption>
+        </figure>
+        <div className="island-history-controls"><span>{String(active + 1).padStart(2, '0')} / {String(entries.length).padStart(2, '0')}</span><div>
+          <button type="button" aria-label="Previous historical photograph" onClick={() => move(-1)} disabled={entries.length < 2}>←</button>
+          {!reducedMotion && entries.length > 1 && <button type="button" aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? 'Play slideshow' : 'Pause slideshow'}</button>}
+          <button type="button" aria-label="Next historical photograph" onClick={() => move(1)} disabled={entries.length < 2}>→</button>
+        </div></div>
+      </>}
+    </div>
   </section>
 }

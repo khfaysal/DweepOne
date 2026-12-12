@@ -1,8 +1,14 @@
 # PlasticLoop historical geography view
 
-## Phase 1 homepage carousel (2 December 2026)
+## Homepage photo archive (updated 12 December 2026)
 
-The homepage now reads `GET /api/plasticloop-history` and displays up to three published historical images in slots 1–3. Super Admin manages drafts, metadata, image replacement, publication and deletion at `GET/POST /api/admin-plasticloop-history`. Records live in MongoDB `plasticLoopHistory`; image files use dedicated Cloudinary IDs. Year, acquisition date, caption and source are required. There are no seeded images: the carousel stays empty until an authorized admin uploads sourced material. This visual comparison does not support claims about plastic-related causation. The geographic comparison and waste workflows below remain future work.
+**Saint Martin Through the Years** replaces the homepage “How Dweep One serves you” process cards. Its caption invites visitors to explore the island from the 1990s to today. The existing `GET /api/plasticloop-history` endpoint now supplies up to 30 published photos, sorted by year and then slot, with a six-second automatic carousel. Previous/next and pause controls are available; motion pauses on hover, keyboard focus and hidden tabs, and reduced-motion users advance manually. The public page needs no login, refreshes the archive every minute/on window focus, and shows distinct empty, loading and error states. Full photos use contain sizing without cropping historical details.
+
+Super admin owners start from **Home → Saint Martin Through the Years → Add carousel photos**, or open **Island history** in navigation, using the existing draft/edit/replace/publish/unpublish/delete workflow. The dedicated upload page loads independently of the dashboard overview request. Upload JPEG, PNG or WebP images up to 3 MiB, add a year, title, caption and source, then publish. An exact photo date is optional when only the year is known; when supplied it must match the year. Slots 1–30 remain unique among published entries and control order within a year. Existing records, Cloudinary assets and URLs are preserved. The history editor is moved out of the PlasticLoop panel; waste management and public waste reporting remain available separately.
+
+Records remain in MongoDB `plasticLoopHistory`; uploads retain dedicated Cloudinary IDs. The owner-only `GET/POST /api/admin-plasticloop-history` endpoint preserves revision checks and existing asset cleanup. No migration or seeded photos are needed. Historical photographs must be supplied and verified by the administrator; visual comparison alone does not establish plastic-related causation.
+
+Validation: 117 tests passed (five database-dependent skips), including date/slot validation and chronological public query checks. All-panel production build and routing passed. Live photo upload/publishing and browser carousel review remain manual checks; browser access was unavailable in this session.
 
 Status: the historical carousel and public location reporting are implemented, with the [Phase 8 map privacy boundaries](environment-sos-integration.md). No reviewed historical imagery or shoreline analysis is published; collection tracking remains pending.
 
