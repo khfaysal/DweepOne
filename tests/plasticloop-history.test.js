@@ -121,3 +121,21 @@ test('compact photo edits preserve publication metadata, exact dates and credits
   const simple = historyEditFields({ ...entry, description: entry.title }, { title: 'New tagline', acquisitionDate: '1998-04' })
   assert.equal(simple.description, 'New tagline')
 })
+
+
+test('photo credits are saved on upload and can be edited or cleared', async () => {
+  const { publishCarouselPhoto } = await import('../src/server/plasticloop-history.js')
+  const { historyEditFields } = await import('../src/shared/island-history.js')
+  let uploads = 0
+  const table = { find: () => ({ toArray: async () => [] }), insertOne: async () => ({ insertedId: 'photo' }) }
+  const media = { upload: async () => { uploads++; return { url: 'https://example.invalid/photo.jpg' } }, cleanup: async () => {} }
+  const input = { title: 'Island', source: '  Family archive  ', data: Buffer.from('ffd8ff000102', 'hex').toString('base64') }
+  const entry = await publishCarouselPhoto(table, input, media)
+  assert.equal(entry.source, 'Family archive')
+  const edited = historyEditFields(entry, { title: entry.title, acquisitionDate: '', source: 'Photographer credit' })
+  assert.equal(historyFields(edited).source, 'Photographer credit')
+  assert.equal(historyFields({ ...edited, source: '' }).source, '')
+  assert.equal(historyEditFields(entry, { title: entry.title, acquisitionDate: '', source: '' }).source, '')
+  await assert.rejects(publishCarouselPhoto(table, { ...input, source: 'x'.repeat(301) }, media), { status: 400 })
+  assert.equal(uploads, 1)
+})

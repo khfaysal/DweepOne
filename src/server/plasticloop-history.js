@@ -60,7 +60,7 @@ export async function publishCarouselPhoto(table, input, media = { upload: uploa
   const acquisitionDate = input.acquisitionDate ?? ''
   if (typeof acquisitionDate !== 'string' || (acquisitionDate && !/^\d{4}-\d{2}$/.test(acquisitionDate))) throw new HttpError(400, 'Choose a photo month and year.')
   const year = acquisitionDate ? Number(acquisitionDate.slice(0, 4)) : null
-  const metadata = historyFields({ title, description: title, source: '', year, acquisitionDate, displayOrder: 1 })
+  const metadata = historyFields({ title, description: title, source: input.source, year, acquisitionDate, displayOrder: 1 })
   imageBytes(input.data)
   const occupied = await table.find({ published: true }, { projection: { displayOrder: 1 } }).toArray()
   const displayOrder = Array.from({ length: historyPhotoLimit }, (_, i) => i + 1)

@@ -292,7 +292,7 @@ function HomeSections({ onCategory, onReplay }) {
   const primaryServices = primaryServiceIds.map((id) => categories.find((category) => category.id === id))
   return <>
     <PlasticLoopHistory />
-    <section className="home-process"><WasteReportForm /></section>
+    <section className="home-process" aria-labelledby="plasticloop-title"><header className="plasticloop-heading"><span className="plasticloop-heading-icon" aria-hidden="true"><Icon name="recycle" size={38}/></span><div><p className="dash-kicker">PLASTICLOOP · CARE FOR OUR ISLAND</p><h2 id="plasticloop-title">A cleaner shore.<br/><em>A brighter tomorrow.</em></h2><p>Help protect the island we love. Report waste and take a small step toward cleaner beaches.</p></div></header><WasteReportForm /></section>
     <section className="service-network" id="provider-network">
       <div className="network-copy"><p className="dash-kicker">A CONNECTED ISLAND NETWORK</p><h2>Local businesses.<br />One visitor experience.</h2><p>Every category leads to its own service page. The public experience stays simple while hotels, kitchens, vehicle owners and activity operators manage only their part.</p><div className="network-note" id="travel-guidance"><span className="status-light" /><div><b>Travel-aware by design</b><small>Seasonal access, weather and operator verification remain visible before any request.</small></div></div></div>
       <div className="network-services">{primaryServices.map((service) => <button type="button" key={service.id} onClick={() => onCategory(service.id)}><Icon name={service.icon} size={25} /><span><b>{serviceNames[service.id]}</b><small>{service.items.length} service options</small></span><strong>↗</strong></button>)}</div>

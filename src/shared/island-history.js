@@ -1,5 +1,5 @@
 export const historyPhotoLimit = 30
-export const historySlideInterval = 2500
+export const historySlideInterval = 2000
 
 export function historyPhotoDate(entry) {
   if (/^\d{4}-\d{2}$/.test(entry.acquisitionDate || '')) {
@@ -19,7 +19,7 @@ export function historyEditFields(entry, values) {
     description: entry.description === entry.title ? values.title : entry.description,
     year: changedMonth ? (acquisitionDate ? Number(acquisitionDate.slice(0, 4)) : null) : entry.year,
     acquisitionDate,
-    source: entry.source || '',
+    source: values.source === undefined ? (entry.source || '') : values.source,
     displayOrder: entry.displayOrder,
   }
 }
