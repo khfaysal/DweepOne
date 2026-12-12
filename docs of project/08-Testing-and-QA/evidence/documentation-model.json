@@ -1,0 +1,1927 @@
+{
+  "features": [
+    {
+      "id": "F-01",
+      "title": "Visitor homepage and service navigation",
+      "file": "01-visitor-homepage.md",
+      "status": "Implemented",
+      "limit": "Service links, responsive cards and Cloudinary cinemagraph with static/reduced-motion fallback. Browser layout and playback need manual evidence.",
+      "sources": [
+        "src/client/src/main.jsx",
+        "src/client/src/HeroScene.jsx",
+        "src/client/src/service-dock.css"
+      ],
+      "tests": [
+        "tests/panel-routing.js"
+      ],
+      "roles": "Anonymous visitors and signed-in users",
+      "requirement": "Provide public navigation to supported island services and information, with a usable static hero when video motion is unavailable.",
+      "pre": "A supported browser loads the client build; remote media access is optional for the static fallback.",
+      "post": "A service/page is selected without creating a booking or changing server data.",
+      "workflow": [
+        "Open the client homepage and pass the arrival presentation.",
+        "Choose a service card, Explorer, bookings, PlasticLoop or Travel Notice.",
+        "For video motion, the component selects desktop/mobile media and handles pause, visibility and preference changes."
+      ],
+      "logic": "Client route state uses the URL hash and component state. Hero media is a generated cinemagraph, not a live camera. A card navigates to a feature; it does not itself confirm an order.",
+      "validation": "Only recognized routes/category IDs select supported views. Motion eligibility checks reduced-motion, Save-Data and reported slow connection types; image fallback remains available.",
+      "authorization": "Public navigation is ungated. Account-only actions enforce their own backend role checks after navigation.",
+      "errors": "Video delivery errors retain the image. Autoplay rejection exposes a play control. Catalog/API errors belong to their destination components.",
+      "database": "No direct homepage writes. Visitor count and published content components read their respective APIs.",
+      "diagrams": [
+        "D01",
+        "D02",
+        "D15"
+      ],
+      "manual": "MAN-01",
+      "requirementId": "FR-01",
+      "validationId": "VR-01"
+    },
+    {
+      "id": "F-02",
+      "title": "Password accounts and panel sessions",
+      "file": "02-accounts-and-sessions.md",
+      "status": "Implemented",
+      "limit": "Customer/vendor registration, role-scoped login/logout, password hashing, cookies, revocation and separate account storage. MongoDB integration NOT RUN.",
+      "sources": [
+        "src/shared/panels/Account.jsx",
+        "src/server/auth.js",
+        "src/server/account-storage.js",
+        "src/server/routes/auth.js"
+      ],
+      "tests": [
+        "tests/accounts.test.js",
+        "tests/storage-layout.test.js"
+      ],
+      "roles": "Customer, vendor, super_admin and unauthenticated registrants",
+      "requirement": "Authenticate eligible accounts using panel-scoped opaque sessions and deny unauthorized or expired-session access.",
+      "pre": "For live registration/login, MongoDB and required indexes/transaction support are available. Public registration is customer/vendor only.",
+      "post": "Login returns a public user plus cookie; logout revokes that panel session. Registration creates an account but does not itself sign in.",
+      "workflow": [
+        "Choose the appropriate panel and submit email/password.",
+        "Normalize email, enforce attempt limits, locate the account and verify scrypt hash.",
+        "Check panel-role compatibility; store a session-token hash and issue the cookie.",
+        "For protected calls, validate session expiry/account epoch and then the domain permission."
+      ],
+      "logic": "Identity storage separates the global users email registry from clients/vendors/superAdmins. Legacy account reads remain possible without automatic migration. Disable/enable increments epoch to invalidate prior sessions.",
+      "validation": "Name 1\u2013100 trimmed characters; normalized email up to 254 with format check. New customer passwords 12\u2013128 characters; vendor/admin 8\u201332. Attempt windows are 15 minutes, with IP and applicable email limits.",
+      "authorization": "X-Dweep-Panel selects client/vendor/super-admin session namespace. requireRole rejects missing or wrong-role users; individual handlers add access/ownership rules.",
+      "errors": "400 malformed input or role, 401 credentials/session, 403 wrong panel or disabled account, 409 duplicate email, 429 attempts. Unexpected failures use the shared 503 response.",
+      "database": "users plus one role collection are created transactionally. sessions stores hashed tokens, userId, panel, epoch and expiresAt; authAttempts uses expiration indexes.",
+      "diagrams": [
+        "D03",
+        "D04",
+        "D07"
+      ],
+      "manual": "MAN-02",
+      "requirementId": "FR-02",
+      "validationId": "VR-02"
+    },
+    {
+      "id": "F-03",
+      "title": "Google client sign-in and explicit linking",
+      "file": "03-google-sign-in.md",
+      "status": "Implemented; configuration-dependent",
+      "limit": "Client-only verified ID-token flow, one-use nonce and explicit existing-account linking. Pure/mock checks pass; live flow and database integration NOT RUN.",
+      "sources": [
+        "src/shared/panels/GoogleSignIn.jsx",
+        "src/server/google-auth.js"
+      ],
+      "tests": [
+        "tests/google-auth.test.js",
+        "tests/google-auth-integration.test.js"
+      ],
+      "roles": "Customer and new client; staff panels are rejected",
+      "requirement": "Offer optional Google client sign-in with nonce verification and explicit authenticated linking to an existing client account.",
+      "pre": "GOOGLE_CLIENT_ID is configured; Google browser identity service and server token verification are available. Linking requires a current customer session.",
+      "post": "A valid new/existing Google identity resolves to a client; sign-in issues a DweepOne session. Linking records an association without silently merging unrelated accounts.",
+      "workflow": [
+        "Request a sign-in/link challenge and receive its browser-bound nonce.",
+        "Obtain a Google ID token containing that nonce.",
+        "Verify token signature/audience/issuer/expiration/email and consume the matching challenge.",
+        "Resolve an existing subject, explicitly link the matching client, or create a new client in a transaction."
+      ],
+      "logic": "An email collision without an existing subject link returns a conflict. This prevents trusting email similarity as permission to attach identities. No application OAuth client secret or authorization-code exchange is implemented.",
+      "validation": "Credential length at most 16000; nonce is 64 hexadecimal characters. Verified email, accepted issuer, matching audience and unexpired exp are checked. Challenge lifetime is ten minutes.",
+      "authorization": "Only the customer panel/account path is accepted; link mode additionally binds the challenge to the signed-in client and requires matching email.",
+      "errors": "503 when unconfigured, 401 invalid/replayed challenge or credential, 403 unavailable client/wrong link account, 409 existing account/link conflict.",
+      "database": "googleLoginChallenges TTL records; googleIdentities keyed by Google subject with unique userId. Client identity/link creation uses a transaction; ordinary sessions are reused afterward.",
+      "diagrams": [
+        "D04",
+        "D08"
+      ],
+      "manual": "MAN-03",
+      "requirementId": "FR-03",
+      "validationId": "VR-03"
+    },
+    {
+      "id": "F-04",
+      "title": "Customer, vendor and administrator profiles",
+      "file": "04-profiles.md",
+      "status": "Implemented",
+      "limit": "Role-specific editable profile fields and photo UI; vendor profile defaults feed applications. Live account edits NOT RUN.",
+      "sources": [
+        "src/vendor/Profile.jsx",
+        "src/super-admin/AdminProfile.jsx",
+        "src/server/vendor-profile.js",
+        "src/server/admin-profile.js",
+        "src/shared/panels/PictureUpload.jsx"
+      ],
+      "tests": [
+        "tests/vendor-profile.test.js",
+        "tests/admin-profile.test.js",
+        "tests/picture-crop.test.js"
+      ],
+      "roles": "Customer, vendor and super admin editing their own supported profile fields",
+      "requirement": "Provide role-specific profile display/editing and validated profile photos without allowing profile payloads to change permissions or credentials.",
+      "pre": "The correct role is signed in; Cloudinary is configured for photo uploads.",
+      "post": "Allowed display fields or photo metadata are saved for the same account. Role, access and password are not editable through profile payloads.",
+      "workflow": [
+        "Open the account/vendor/admin profile screen.",
+        "Edit the fields supported for that role or choose/crop a profile image.",
+        "Submit to the role-specific profile endpoint; reload the saved profile."
+      ],
+      "logic": "Vendor profile defaults feed a copied application snapshot, not a live replacement of every business. Customer profile support centers on the account photo; it is not a general unrestricted account editor.",
+      "validation": "Admin name \u2264100, title \u2264100, contact \u2264150, bio \u22641000. Vendor fields use the shared profileFields limits, category/type membership and email/website checks. Photo bytes must be supported PNG/JPEG/WebP and \u22643 MiB.",
+      "authorization": "Profile handlers use authenticated account ID and role. Whitelisting drops attempted access/status changes.",
+      "errors": "400 invalid fields/images; 401/403 role boundaries; upload configuration/provider errors remain explicit and do not expose signed credentials.",
+      "database": "Updates role-specific account documents through updateAccount; photo metadata references Cloudinary role/entity folders. Vendor applications may embed vendorProfile snapshots.",
+      "diagrams": [
+        "D02",
+        "D04",
+        "D06"
+      ],
+      "manual": "MAN-04",
+      "requirementId": "FR-04",
+      "validationId": "VR-04"
+    },
+    {
+      "id": "F-05",
+      "title": "Vendor applications and business moderation",
+      "file": "05-business-review.md",
+      "status": "Implemented",
+      "limit": "Applications, correction feedback, resubmission, approval/rejection/suspension, ownership and revision checks. Full cross-panel DB flows NOT RUN.",
+      "sources": [
+        "src/vendor/VendorPanel.jsx",
+        "src/server/routes/businesses.js",
+        "src/server/routes/admin.js",
+        "src/super-admin/SuperAdminPanel.jsx"
+      ],
+      "tests": [
+        "tests/vendor-catalog.test.js",
+        "tests/accounts.test.js",
+        "tests/dashboards.test.js"
+      ],
+      "roles": "Vendor applicants; super admin owner/reviewer",
+      "requirement": "Accept owned service applications and support guarded administrative review, correction, resubmission and suspension.",
+      "pre": "Vendor account exists; reviewer has the businesses grant. Source listing data must be supplied by the owner.",
+      "post": "The business enters the selected valid state, with review feedback/history where applicable and an incremented revision.",
+      "workflow": [
+        "Vendor creates a hotel, restaurant or other supported service application.",
+        "Admin reviews the business and its submitted details/inventory.",
+        "Admin approves, rejects, requests corrections or suspends under allowed transitions.",
+        "Vendor corrects/resubmits a returned or rejected application; public catalogs select approved listings."
+      ],
+      "logic": "Current ordinary edit retains status, whereas resubmit explicitly returns eligible records to pending. Delete is soft and checks selected current/future confirmed commitments. Approval does not certify real-world safety or operating status.",
+      "validation": "Category/type-specific choices, business name \u2264120, bio \u22641500, location \u2264200, contact \u2264150. Review revisions must be nonnegative safe integers. Correction requires area \u2264200, note \u22641000 and suggestion \u22641000.",
+      "authorization": "Vendors operate only on ownerId-matching businesses. Owner/reviewer grant controls administrative business review. Client-supplied owner/status is not accepted during creation.",
+      "errors": "400 invalid categories/fields, 404 missing owned record, 409 stale revision, forbidden transition or unresolved commitments; 403 missing grant.",
+      "database": "businesses stores status/revision/reviewHistory; inventory may be soft-deleted with a business. Admin decisions write adminAuditLogs transactionally.",
+      "diagrams": [
+        "D03",
+        "D09"
+      ],
+      "manual": "MAN-05",
+      "requirementId": "FR-05",
+      "validationId": "VR-05"
+    },
+    {
+      "id": "F-06",
+      "title": "Public service catalogs and contact discovery",
+      "file": "06-service-catalogs.md",
+      "status": "Implemented for five catalog families; some presentation-only content remains",
+      "limit": "Approved stays, food, rides, sea and SeaRoute listings, galleries and supported location/contact actions. Live listing counts/contact currency not inspected.",
+      "sources": [
+        "src/client/src/StayPage.jsx",
+        "src/client/src/FoodPage.jsx",
+        "src/client/src/RidePage.jsx",
+        "src/client/src/SeaPage.jsx",
+        "src/client/src/SeaRoutePage.jsx",
+        "src/server/routes/businesses.js"
+      ],
+      "tests": [
+        "tests/food-listings.test.js",
+        "tests/listing-photos.test.js",
+        "tests/map-location.test.js"
+      ],
+      "roles": "Anonymous visitor, customer and listing-owning vendor",
+      "requirement": "Expose approved service listings in five public catalog families with supported contact, photo and map actions.",
+      "pre": "The catalog API is available and vendors have approved records with valid category values.",
+      "post": "The visitor sees matching listings and may start a separate authenticated request workflow.",
+      "workflow": [
+        "Select Stay, Food, Rides, Sea experiences or SeaRoute.",
+        "Load the corresponding public businesses view and category-filtered cards.",
+        "Inspect available owner photos, location/contact details and related menu/service items.",
+        "Use the supported request action or external map/contact link."
+      ],
+      "logic": "Public queries filter approved status and recognized category identifiers. Food listings preserve restaurant identity separately from dish titles; custom food labels are supported. SeaRoute deliberately omits contact from its public projection.",
+      "validation": "Listing categories are validated on write. Map coordinates require a valid latitude/longitude pair; photo galleries resolve actual URL metadata and fall back when absent.",
+      "authorization": "GET catalog views are public; general vendor business GET/POST remain protected. A visible card does not authorize a private booking.",
+      "errors": "Empty categories and unavailable API states are shown in the UI. Invalid private IDs and wrong roles are rejected server-side. Missing photos are labeled rather than invented.",
+      "database": "Reads businesses and, for supported catalog types, available nondeleted inventory. Browser navigation performs no commerce write.",
+      "diagrams": [
+        "D02",
+        "D03",
+        "D06"
+      ],
+      "manual": "MAN-06",
+      "requirementId": "FR-06",
+      "validationId": "VR-06"
+    },
+    {
+      "id": "F-07",
+      "title": "Vendor inventory, pricing and operational bookings",
+      "file": "07-vendor-inventory-bookings.md",
+      "status": "Implemented",
+      "limit": "Room/menu/seating/service inventory, weekday/weekend/date prices, capacity and vendor-entered confirmed reservations. Uses bookings, not the client request collection; DB integration NOT RUN.",
+      "sources": [
+        "src/vendor/Inventory.jsx",
+        "src/vendor/Reservations.jsx",
+        "src/server/platform.js",
+        "src/server/routes/vendor.js"
+      ],
+      "tests": [
+        "tests/vendor-catalog.test.js",
+        "tests/dashboards.test.js"
+      ],
+      "roles": "Vendor operating an owned business; administrators reviewing operational booking history",
+      "requirement": "Manage typed inventory, date-sensitive prices and capacity-checked vendor-entered reservations.",
+      "pre": "The vendor owns the business. New operational reservations require approved status; some maintenance actions allow additional states as coded.",
+      "post": "Inventory/date changes preserve checked commitments, or a confirmed operational booking stores its calculated total and occupied days.",
+      "workflow": [
+        "Choose an owned business and inventory kind.",
+        "Set base/weekend prices, capacity, available status and optional per-date rules.",
+        "Inspect availability and submit a vendor-entered guest reservation with a request reference.",
+        "The transaction locks the business, checks capacity across days/slots and stores a confirmed booking or a conflict."
+      ],
+      "logic": "Room pricing uses Thursday\u2013Saturday weekend prices with explicit date overrides taking precedence. Checkout day is excluded. Persisted totals remain snapshots after future price changes. Menus are not reservable inventory.",
+      "validation": "Prices 0\u20131,000,000 with two-decimal precision; non-menu capacity 1\u201310000; valid seating HH:MM slots; room stays 1\u201390 nights; quantity 1\u201310000. Date override capacity can be zero.",
+      "authorization": "ownedBusiness/manageBusiness scope by authenticated vendor. Item IDs must belong to that business. The main admin booking directory has separate read grants.",
+      "errors": "400 bad inventory type/range; 404 missing item; 409 insufficient capacity, changed business or incompatible future commitments.",
+      "database": "Writes businesses revision within transaction plus inventory or bookings; bookings hold days/slot/quantity/total/requestId. Cancellation changes confirmed to cancelled.",
+      "diagrams": [
+        "D04",
+        "D09",
+        "D11"
+      ],
+      "manual": "MAN-07",
+      "requirementId": "FR-07",
+      "validationId": "VR-07"
+    },
+    {
+      "id": "F-08",
+      "title": "Client service requests and owner decisions",
+      "file": "08-client-service-requests.md",
+      "status": "Implemented",
+      "limit": "Stays, food orders/seating inquiries, rides and sea requests; pending/confirmed/declined/cancelled states, scoped inbox and read indicators. Owner manually checks availability; this is not online payment or automatic inventory allocation.",
+      "sources": [
+        "src/client/src/ServiceBooking.jsx",
+        "src/shared/ServiceRequestInbox.jsx",
+        "src/server/service-requests.js",
+        "src/server/routes/service-requests.js"
+      ],
+      "tests": [
+        "tests/service-requests.test.js",
+        "tests/service-requests-integration.test.js"
+      ],
+      "roles": "Authenticated customer and the actual listing owner",
+      "requirement": "Create idempotent service requests and allow only authorized participants to view and transition them.",
+      "pre": "Approved supported stay/food/ride/sea listing; customer session; future requested start.",
+      "post": "A pending request or authorized status transition is saved with appropriate inbox unread/read state.",
+      "workflow": [
+        "Customer chooses a supported listing and submits dates, guest/contact and service-specific details.",
+        "Server derives owner/type, validates idempotency and inserts pending status.",
+        "Vendor reads its inbox and confirms with availability acknowledgement/reply or declines.",
+        "Customer reads the reply or cancels an eligible request."
+      ],
+      "logic": "Food kinds are order/seats; other request kinds derive from the business. Confirmation is a manual owner commitment and does not decrement the operational inventory collection. Terminal requests cannot reopen.",
+      "validation": "Future start within 180 days; stay 1\u201390 nights; applicable end time after start same day; quantity/guests 1\u20131000; guest \u2264100, contact \u2264150, optional message \u22641500 and ride pickup \u2264200. UUID-shaped requestId and safe revision required.",
+      "authorization": "Customer and vendor lists scope customerId/ownerId. Only owning vendor may confirm/decline; eligible cancellation is scoped to the participating caller.",
+      "errors": "400 invalid fields/availability acknowledgement; 401/403 session/role; 409 changed/unavailable service, mismatched replay or disallowed transition.",
+      "database": "serviceRequests has unique customerId+requestId and inbox indexes. Creation/confirmation locks the business in a transaction; status changes increment revision.",
+      "diagrams": [
+        "D04",
+        "D10"
+      ],
+      "manual": "MAN-08",
+      "requirementId": "FR-08",
+      "validationId": "VR-08"
+    },
+    {
+      "id": "F-09",
+      "title": "Restaurant table requests and availability",
+      "file": "09-restaurant-tables.md",
+      "status": "Implemented",
+      "limit": "Owner-level table pool, labeled table selection, Dhaka-time rules, confirmation recheck and cancellations. Pending requests do not hold confirmed capacity; database concurrency test NOT RUN.",
+      "sources": [
+        "src/client/src/RestaurantReservations.jsx",
+        "src/vendor/TableReservations.jsx",
+        "src/server/table-reservations.js",
+        "src/server/routes/table-reservations.js"
+      ],
+      "tests": [
+        "tests/table-reservations.test.js",
+        "tests/table-reservations-integration.test.js"
+      ],
+      "roles": "Customer and vendor with an approved restaurant",
+      "requirement": "Provide table availability and pending table requests with atomic owner confirmation and conflict checks.",
+      "pre": "An approved restaurant exists and its vendor configures table count/hours; customer signs in to request tables.",
+      "post": "A pending request is created; owner confirmation succeeds only when selected tables remain available, otherwise a conflict is returned.",
+      "workflow": [
+        "Browse the public restaurant directory and choose a date/time interval.",
+        "Check available labels and choose distinct tables.",
+        "Submit the pending request with guest details/requestId.",
+        "Owner confirms or declines with a reply; confirmation rechecks table capacity under the shared config lock."
+      ],
+      "logic": "All restaurant/dish posts belonging to one vendor share one table pool. Confirmed half-open intervals hold capacity; adjacent intervals do not overlap. Pending requests do not hold confirmed capacity. Legacy unlabeled reservations still consume available capacity.",
+      "validation": "At least 30 minutes, future within 180 days, opening/closing on the same day, table count/quantity 1\u20131000 and unique recognized labels. Config changes cannot invalidate existing future confirmed reservations.",
+      "authorization": "Public directory GET is anonymous; availability and own history require customer role; settings/decisions require owner-scoped vendor role.",
+      "errors": "400 malformed interval/labels; 404 unavailable restaurant; 409 missing config, conflicting table/hour settings or stale/started booking; 401 for protected anonymous calls.",
+      "database": "restaurantTables uses vendor ID as _id. tableReservations holds ownerId/customerId, labels, interval and pending/confirmed/declined/cancelled status; customerId+requestId is unique.",
+      "diagrams": [
+        "D04",
+        "D11"
+      ],
+      "manual": "MAN-09",
+      "requirementId": "FR-09",
+      "validationId": "VR-09"
+    },
+    {
+      "id": "F-10",
+      "title": "Admin directories, team permissions and audit",
+      "file": "10-admin-governance.md",
+      "status": "Implemented",
+      "limit": "Access-specific directories, reviewer/support/collector teammates, account enable/disable and selected audit writes. Admin reservation directory is not a unified view of all three booking models.",
+      "sources": [
+        "src/super-admin/SuperAdminPanel.jsx",
+        "src/server/routes/admin.js",
+        "src/server/platform.js"
+      ],
+      "tests": [
+        "tests/accounts.test.js",
+        "tests/dashboards.test.js"
+      ],
+      "roles": "Super admin owner, reviewer, support and collector access levels",
+      "requirement": "Provide access-specific administrative views, teammate creation and account status management with selected audit records.",
+      "pre": "Authenticated super_admin account; the specific route view/action is granted to its access level.",
+      "post": "Authorized records are listed or administrative state changes persist; protected writes produce audit entries where implemented.",
+      "workflow": [
+        "Sign in to the admin panel and load the permitted navigation.",
+        "Review directories, profiles, operational reservations or audit history according to access.",
+        "Owner creates reviewer/support/collector teammates or enables/disables eligible accounts.",
+        "Review the corresponding recorded action and refresh state."
+      ],
+      "logic": "Owner has broad governance; reviewer businesses/activity; support accounts/reservations; collector overview plus assigned-waste APIs. Account status changes bump epoch. The operational reservation directory reads bookings, not a combined service/table-request collection.",
+      "validation": "Search strings \u2264100 are regex-escaped; account IDs must be 24 hex characters. Teammate access is limited to reviewer/support/collector; admin password policy applies. Review/action fields have domain limits.",
+      "authorization": "Grants are checked server-side, not only hidden in navigation. Owner cannot use the disable route to change arbitrary owner-admin targets outside its allowed target filter.",
+      "errors": "403 missing grant, 400 malformed choice/ID, 409 ineligible or changed account/application. General service failures use 503.",
+      "database": "Aggregates businesses; reads unioned role account records, bookings and adminAuditLogs; teammate/status/review operations use transactions and selected audit inserts.",
+      "diagrams": [
+        "D03",
+        "D04",
+        "D09"
+      ],
+      "manual": "MAN-10",
+      "requirementId": "FR-10",
+      "validationId": "VR-10"
+    },
+    {
+      "id": "F-11",
+      "title": "Island Explorer and location discovery",
+      "file": "11-island-explorer.md",
+      "status": "Implemented; geography/provider verification limited",
+      "limit": "Space-to-island arrival, map layers, markers, search/filtering, details and provider fallbacks. Static/mock tests pass; field accuracy and real-device rendering NOT RUN.",
+      "sources": [
+        "src/client/src/explorer/CesiumViewer.jsx",
+        "src/client/src/explorer/LocationExplorer.jsx",
+        "src/client/src/explorer/locationData.js",
+        "src/client/src/explorer/locationMarkers.js"
+      ],
+      "tests": [
+        "tests/arrival-flight.test.js",
+        "tests/geography.test.js",
+        "tests/locations.test.js"
+      ],
+      "roles": "Anonymous visitors and all signed-in roles",
+      "requirement": "Provide an interactive island map with labeled data sources, searchable locations and recoverable provider failures.",
+      "pre": "Browser supports the viewer; bundled data are served. Enhanced providers require configured access; reviewed API places require MongoDB.",
+      "post": "The user can inspect supported layers and location details with their source/verification status visible.",
+      "workflow": [
+        "Open Island Explorer and complete or skip the arrival camera flight.",
+        "Inspect imagery/terrain/provider status and toggle geographic layers.",
+        "Search or filter place categories, then select a marker/list item.",
+        "Read available details and use only supported safe actions."
+      ],
+      "logic": "Camera extents are viewing bounds, not surveyed coastlines. Local OSM context and reviewed API locations retain different verification labels. Marker resources and cancelled loads are cleaned up to avoid stale map state.",
+      "validation": "GeoJSON and coordinates are validated; frontend location contract limits the island area to longitude 92.30\u201392.35 and latitude 20.56\u201320.65. Verified records require source/date evidence; action URLs are constrained.",
+      "authorization": "Public map access needs no login. Submission/moderation happens through separate protected place APIs.",
+      "errors": "Partial dataset/provider failures retain available categories/fallback imagery. Invalid geographic records are rejected rather than silently presented as verified.",
+      "database": "Reads static GeoJSON and public places/POIs; no map manipulation writes geography to MongoDB.",
+      "diagrams": [
+        "D01",
+        "D02",
+        "D16"
+      ],
+      "manual": "MAN-11",
+      "requirementId": "FR-11",
+      "validationId": "VR-11"
+    },
+    {
+      "id": "F-12",
+      "title": "Building layers and optional photorealistic views",
+      "file": "12-building-visualization.md",
+      "status": "Partially implemented relative to a verified 3D reconstruction",
+      "limit": "Local estimated-height footprints and optional provider/model loaders exist. No claim of surveyed heights, approved landmark coverage or verified photorealistic availability.",
+      "sources": [
+        "src/client/src/explorer/BuildingVisualization.jsx",
+        "src/client/src/explorer/buildingLayers.js",
+        "src/client/src/explorer/photorealisticMode.js",
+        "src/client/src/explorer/landmarkModels.js"
+      ],
+      "tests": [
+        "tests/buildings.test.js",
+        "tests/photorealistic-mode.test.js"
+      ],
+      "roles": "Visitors choosing building/provider layers; maintainers configuring reviewed model assets",
+      "requirement": "Visualize building context with explicit height provenance and safe switching/cleanup of optional providers.",
+      "pre": "Valid local footprints exist; optional tiles/models require accessible assets, licensing and review metadata.",
+      "post": "An enabled layer is visible or a fallback is retained; unloading does not leave duplicate/stale primitives.",
+      "workflow": [
+        "Enable building display and inspect the source/height basis.",
+        "Load local extrusions or attempt an available provider.",
+        "Optionally enable photorealistic mode; switch only after successful loading.",
+        "Disable or encounter a failure; restore base state and dispose resources."
+      ],
+      "logic": "Fallback illustrative height is 3 m; the checked-in footprint snapshot has 1,245 features. Models must avoid overlapping replacement areas. Tile visibility alone cannot prove textured island coverage.",
+      "validation": "Height provenance distinguishes surveyed/verified/OSM/floor estimates/unknown. Model URI/coordinates/placement, license/review and exclusion bounds are validated; path traversal and duplicate IDs are rejected.",
+      "authorization": "Public viewing is read-only. Provider tokens are browser-visible asset credentials, not user login authorization. No public model-authoring endpoint was found.",
+      "errors": "Asset failure/cancellation restores the earlier map; late asynchronous results are discarded or destroyed. Missing approved models do not justify invented landmarks.",
+      "database": "Primarily browser Cesium resources and static configuration; no building-edit database operation.",
+      "diagrams": [
+        "D16"
+      ],
+      "manual": "MAN-12",
+      "requirementId": "FR-12",
+      "validationId": "VR-12"
+    },
+    {
+      "id": "F-13",
+      "title": "OSM import, place submissions and geography review",
+      "file": "13-reviewed-places.md",
+      "status": "Implemented workflow; live approved dataset unverified",
+      "limit": "Import drafts, duplicate checks/claims, owner submissions, reviewer verification and safe public projection. Source OSM records are not automatically endorsed businesses.",
+      "sources": [
+        "src/server/places.js",
+        "src/server/poiImport.js",
+        "src/server/routes/vendor-places.js",
+        "src/server/routes/admin-places.js",
+        "scripts/import-island-pois.mjs",
+        "src/vendor/Places.jsx",
+        "src/super-admin/Places.jsx"
+      ],
+      "tests": [
+        "tests/places.test.js",
+        "tests/pois.test.js",
+        "tests/locations.test.js"
+      ],
+      "roles": "Vendor owners; super admin owner/reviewer; public map readers; import operator",
+      "requirement": "Import or submit places as unverified records, require review before public verification and preserve provenance/ownership.",
+      "pre": "Attributed input data or an owned approved business; reviewer access for approval; valid island geometry.",
+      "post": "A draft/pending/approved record is saved according to the action; only verified approved places with eligible linked businesses enter the public projection.",
+      "workflow": [
+        "Import attributed OSM features in dry-run/apply workflow or submit a vendor location.",
+        "Check source IDs and nearby normalized names for duplicates; claim only an eligible unclaimed imported record.",
+        "Review coordinates, source, category and relevant operator evidence.",
+        "Approve with verification note/accuracy label, or return/reject/hide/suspend."
+      ],
+      "logic": "Importer refresh protects claimed/reviewed records. Review and linked business approval are independent gates. Public queries deduplicate and cap returned locations; data presence alone is not endorsement.",
+      "validation": "GeoJSON Point [longitude,latitude] inside island bounds; source name \u2264120, HTTPS source/date, name \u2264120, description \u22641500, position note \u2264300; up to 4 credited images and 10 restrictions. Scuba requires linked business and operator/eligibility evidence.",
+      "authorization": "Vendor must own an approved category-compatible business. Owner/reviewer may moderate; revisions and status guards protect concurrent review.",
+      "errors": "400 geometry/source/category errors; 403 permission; 409 duplicate, stale revision or unavailable review transition; 404 unavailable public details.",
+      "database": "places has geospatial/status indexes and partial unique business/source IDs. Review actions use transactions with adminAuditLogs; public reads join/filter approved businesses.",
+      "diagrams": [
+        "D05",
+        "D12",
+        "D16"
+      ],
+      "manual": "MAN-13",
+      "requirementId": "FR-13",
+      "validationId": "VR-13"
+    },
+    {
+      "id": "F-14",
+      "title": "PlasticLoop intake, assignment and public waste map",
+      "file": "14-plasticloop.md",
+      "status": "Partially implemented end-to-end",
+      "limit": "Public contact/location submission, owner approval/collector assignment and generalized groups exist. Collector completion evidence, rewards and operational fulfillment are not demonstrated.",
+      "sources": [
+        "src/client/src/WasteReportForm.jsx",
+        "src/super-admin/WasteReports.jsx",
+        "src/client/src/explorer/WasteMapLayer.jsx",
+        "src/server/wasteMap.js",
+        "src/server/routes/admin-waste-map.js"
+      ],
+      "tests": [
+        "tests/environment-map.test.js"
+      ],
+      "roles": "Anonymous reporter; super admin owner; assigned collector; public map reader",
+      "requirement": "Accept waste reports, restrict precise information and publish only eligible generalized groups after owner review.",
+      "pre": "Reporter provides usable GPS or supported Maps link and contact; public grouping additionally needs coordinates/consent/review.",
+      "post": "A pending private report exists; assignment grants scoped collector access, and approved eligible groups may appear publicly.",
+      "workflow": [
+        "Choose category and supply contact plus GPS or Maps link; optionally consent to public grouping.",
+        "Submit the pending report.",
+        "Owner inspects details, assigns an active collector and approves an eligible coordinate report.",
+        "Public API groups approved eligible reports; assigned collectors inspect precise data."
+      ],
+      "logic": "Public cells are approximately 1 km; groups below 3 are suppressed. Density requires at least 30 eligible reports in 5 visible groups. Link-only locations can support private follow-up but cannot imply coordinate eligibility.",
+      "validation": "Known waste categories; name \u2264100; phone text \u226440 with 6\u201320 digits and permitted punctuation; optional email \u2264254; GPS coordinate/accuracy checks; safe supported Maps links; consent only effective with geometry.",
+      "authorization": "Intake is public. Precise reads require owner or collector; collectors are filtered by assignedCollectorId. Only owner approves/assigns.",
+      "errors": "400 bad contact/location or nonconsented approval; 403 role; 404 missing pending report/collector; 409 race on approval. Public response marks truncation if source cap is exceeded.",
+      "database": "wasteReports holds private reporter fields, geometry/link, pending/review state and optional collector. Public projection reads only fields needed for aggregation and omits contacts.",
+      "diagrams": [
+        "D05",
+        "D06",
+        "D13"
+      ],
+      "manual": "MAN-14",
+      "requirementId": "FR-14",
+      "validationId": "VR-14"
+    },
+    {
+      "id": "F-15",
+      "title": "SOS directory and offline reuse",
+      "file": "15-island-sos.md",
+      "status": "Implemented directory/cache; not dispatch",
+      "limit": "Dated contact metadata and reviewed facilities with cache fallback. Current contact verification, actual device offline reload and emergency response are unverified.",
+      "sources": [
+        "src/client/src/sos/SOSDirectory.jsx",
+        "src/client/src/sos/sosData.js",
+        "src/client/public/sos/directory.json",
+        "src/client/public/sos-offline-sw.js"
+      ],
+      "tests": [
+        "tests/environment-map.test.js"
+      ],
+      "roles": "Public visitors needing contact information; data maintainers",
+      "requirement": "Display dated SOS directory information and reuse previously validated cached data when network access fails.",
+      "pre": "First successful load or a valid prior cache; current contact correctness requires separate review.",
+      "post": "User receives available contacts/facilities with verification/cache context or a clear unavailable state.",
+      "workflow": [
+        "Open Island SOS from the Explorer.",
+        "Load static directory and reviewed emergency facilities independently.",
+        "Validate responses and cache successful data.",
+        "On failure/offline, reuse valid cached information; optionally cache the already-loaded application shell."
+      ],
+      "logic": "One source can remain available when the other fails. Local caching is not live emergency monitoring. Contacts are directory data; no help dispatch, guaranteed rescue or automatic location sharing is implemented.",
+      "validation": "Directory version/date, unique IDs, short phone strings, source labels/HTTPS URLs. Facility list is limited and accepts only verified emergency locations with the frontend location contract.",
+      "authorization": "Public read-only access. Facility approval belongs to the place-review workflow, not to directory visitors.",
+      "errors": "Invalid fresh/cache data is rejected; absent valid cache and failed sources produce an unavailable message. Service-worker registration failure is tolerated.",
+      "database": "Static sos/directory.json, public places read, localStorage contact/facility cache and optional service-worker Cache Storage. No SOS dispatch record is written.",
+      "diagrams": [
+        "D01",
+        "D06",
+        "D16"
+      ],
+      "manual": "MAN-15",
+      "requirementId": "FR-15",
+      "validationId": "VR-15"
+    },
+    {
+      "id": "F-16",
+      "title": "Saint Martin Through the Years photo publishing",
+      "file": "16-historical-photo-carousel.md",
+      "status": "Implemented",
+      "limit": "Owner upload/draft/edit/publish/unpublish/delete, up to 30 chronological photos and six-second public carousel. Live upload, actual archive contents and browser rotation NOT RUN.",
+      "sources": [
+        "src/client/src/PlasticLoopHistory.jsx",
+        "src/super-admin/PlasticLoopHistory.jsx",
+        "src/server/plasticloop-history.js",
+        "src/server/routes/admin-plasticloop-history.js",
+        "src/shared/island-history.js"
+      ],
+      "tests": [
+        "tests/plasticloop-history.test.js"
+      ],
+      "roles": "Super admin owner; anonymous and signed-in visitors",
+      "requirement": "Let owners upload historical photos as drafts and publish a chronological public carousel with controllable automatic rotation.",
+      "pre": "Owner session and configured MongoDB/Cloudinary for uploads; administrator supplies sourced photos rather than fabricated history.",
+      "post": "Draft remains excluded from public selection until published; public slides are ordered by year/slot and rotate when eligible.",
+      "workflow": [
+        "Open Admin Home \u2192 Add carousel photos or Island history.",
+        "Choose image, year, title, caption, source, optional exact date and slot; upload draft.",
+        "Review and publish; later edit/replace/unpublish/delete using the latest revision.",
+        "Visitors load the archive; slides advance every six seconds, with pause/manual controls and motion/accessibility gates."
+      ],
+      "logic": "Thirty published slots are supported, unique among published records. Slots order photos within the same year. Public selection excludes deleted/unpublished records. Draft exclusion is not authenticated CDN privacy.",
+      "validation": "Year 1850\u2013current UTC year; slot integer 1\u201330; optional real photo date must match year and not be future. Title \u2264120, description \u22641200, source \u2264300. JPEG/PNG/WebP and \u22643 MiB.",
+      "authorization": "Owner-only management endpoint; public GET is anonymous. Revision checks reject stale edits; published-slot collisions return conflict.",
+      "errors": "400 invalid metadata/bytes, 401/403 management auth, 409 stale/slot conflict. Upload/DB failures and retired asset cleanup need separate handling. UI distinguishes loading/empty/error/image failure.",
+      "database": "plasticLoopHistory metadata plus Cloudinary IDs/URLs. Create uploads then inserts draft; replacement/deletion attempts old asset cleanup and retains retry metadata when needed.",
+      "diagrams": [
+        "D05",
+        "D14"
+      ],
+      "manual": "MAN-16",
+      "requirementId": "FR-16",
+      "validationId": "VR-16"
+    },
+    {
+      "id": "F-17",
+      "title": "Public Travel Notice board",
+      "file": "17-travel-notices.md",
+      "status": "Implemented",
+      "limit": "Owner publication with source/priority, optimistic revisions and anonymous public viewing. Mocked lifecycle/public-route tests pass; live publishing NOT RUN.",
+      "sources": [
+        "src/client/src/TravelNotices.jsx",
+        "src/super-admin/TravelNotices.jsx",
+        "src/server/travel-notices.js",
+        "src/server/routes/admin-travel-notices.js"
+      ],
+      "tests": [
+        "tests/travel-notices.test.js"
+      ],
+      "roles": "Super admin owner; every visitor",
+      "requirement": "Publish sourced travel notices for anonymous public viewing, with safe editing and explicit draft/public states.",
+      "pre": "Owner account for management; database available; notice content must be supplied and checked by the publisher.",
+      "post": "A validated draft or revision-guarded update is saved; only published nondeleted notices appear publicly.",
+      "workflow": [
+        "Open Travel Notice in admin navigation.",
+        "Create title, priority, details and source; optionally add a source link.",
+        "Publish after review; edit/unpublish/delete as needed.",
+        "Public board fetches newest updates, refreshes periodically/on focus and supports manual refresh."
+      ],
+      "logic": "Allowed priorities are information/important/urgent. Saving a published notice updates public content immediately; there is no separate scheduled publish/expiry workflow.",
+      "validation": "Title \u2264160, body \u22645000, source \u2264300; source URL optional HTTP(S), \u22642000 and without embedded credentials. Mutation IDs/revisions are validated.",
+      "authorization": "Only owner-level super_admin manages notices. Public GET requires no login; browser origin checks apply to shared POST wrapper.",
+      "errors": "400 invalid content/action, 401/403 unauthorized management, 409 stale/missing current revision; public UI distinguishes an empty board from a failed fetch.",
+      "database": "travelNotices includes publication/deletion flags, timestamps and revision. Public query projects display fields and sorts updatedAt then _id descending.",
+      "diagrams": [
+        "D05",
+        "D14"
+      ],
+      "manual": "MAN-17",
+      "requirementId": "FR-17",
+      "validationId": "VR-17"
+    },
+    {
+      "id": "F-18",
+      "title": "SeaRoute QR arrival count and visitor display",
+      "file": "18-arrival-counter.md",
+      "status": "Implemented counter; partially implements a trusted passenger workflow",
+      "limit": "Incoming scans, optional ID deduplication and 06:00\u201318:00 window with next-morning rollover. No operator/ticket authentication; not verified unique arrivals, return tracking or ticket issuance.",
+      "sources": [
+        "src/client/src/SeaRoutePage.jsx",
+        "src/client/src/VisitorCount.jsx",
+        "src/shared/qr.js",
+        "src/server/sea-route-visitors.js",
+        "src/server/routes/sea-route-visitors.js"
+      ],
+      "tests": [
+        "tests/sea-route-visitors.test.js"
+      ],
+      "roles": "Anonymous scanner/visitor; system maintainer",
+      "requirement": "Count eligible incoming submissions within the daily reporting window and display saved totals without representing them as verified tickets.",
+      "pre": "Counter database is available; accepted scan occurs during the server-defined Bangladesh-time window.",
+      "post": "Incoming accepted submission increments the date count, or ignored/duplicate/outside-hours response returns the current total.",
+      "workflow": [
+        "Generate/open the incoming arrival QR link or use the supported arrival action.",
+        "Validate direction and optional scan reference.",
+        "Calculate reporting day and accept only incoming open-window submissions.",
+        "Deduplicate a supplied ID, update the total and return next-update timing."
+      ],
+      "logic": "Window is 06:00\u201318:00 Bangladesh time, with the saved total retained until the following 06:00. Rollover selects a new date key rather than deleting records. Scan-ID insertion and count increment are separate writes.",
+      "validation": "Direction incoming/outgoing; default incoming. Optional scanId is 8\u201380 alphanumeric/underscore/hyphen characters. Outgoing and outside-hours scans do not increment.",
+      "authorization": "The endpoint is public and lacks operator, issued-ticket or identity authorization. Origin validation is not a replacement for these missing trust checks.",
+      "errors": "400 invalid payload/direction/reference. Duplicate IDs yield counted=false and duplicate=true. Storage failure can leave scan registration/count inconsistent because writes are not atomic.",
+      "database": "seaRouteDailyCounts keyed by reporting date; seaRouteVisitorScans keyed by supplied scanId when present. No passenger identity, vessel manifest or return journey collection.",
+      "diagrams": [
+        "D05",
+        "D17"
+      ],
+      "manual": "MAN-18",
+      "requirementId": "FR-18",
+      "validationId": "VR-18"
+    },
+    {
+      "id": "F-19",
+      "title": "Reviewed historical map comparison",
+      "file": "19-historical-map-comparison.md",
+      "status": "Partially implemented; required data absent",
+      "limit": "Viewer and provenance/alignment checks exist; checked-in snapshots array is empty. Requires three reviewed aligned snapshots. Distinct from the homepage photo carousel; shoreline analytics not demonstrated.",
+      "sources": [
+        "src/client/src/explorer/HistoricalComparison.jsx",
+        "src/client/src/explorer/historicalData.js",
+        "src/client/public/history/manifest.json"
+      ],
+      "tests": [
+        "tests/environment-map.test.js"
+      ],
+      "roles": "Public Explorer visitor; maintainers of reviewed historical datasets",
+      "requirement": "Enable historical map comparison only when a minimum reviewed, aligned source dataset passes validation.",
+      "pre": "Three or more approved snapshots with matching geometry/dimensions/provenance; current checked-in manifest has none.",
+      "post": "A ready comparison is returned for valid data, or an honest pending/invalid state prevents unsupported comparison.",
+      "workflow": [
+        "Load history/manifest.json from the Explorer.",
+        "Filter approved snapshots and require at least three.",
+        "Validate matching bounds, CRS, dimensions, source/license/review and dates.",
+        "Display accepted snapshots in acquisition-date order, or show the pending/error state."
+      ],
+      "logic": "This GIS comparison is independent of the owner-uploaded homepage carousel. Ordinary archival photographs do not satisfy alignment or support measured shoreline/plastic-causation conclusions.",
+      "validation": "Version 1; unique IDs; real dated acquisitions/reviews; HTTPS source; license/limitations; EPSG:4326 and aligned=true; identical dimensions/bounds inside the island area; constrained local image paths.",
+      "authorization": "Public reading only. No admin publishing API for this manifest is established; maintainers curate source-controlled data.",
+      "errors": "Fewer than three reviewed snapshots yields pending, while malformed approved inputs throw validation errors. Current ready-state demonstration is BLOCKED by absent reviewed data.",
+      "database": "Static history manifest and associated local images; no use of plasticLoopHistory collection.",
+      "diagrams": [
+        "D16"
+      ],
+      "manual": "MAN-19",
+      "requirementId": "FR-19",
+      "validationId": "VR-19"
+    },
+    {
+      "id": "F-20",
+      "title": "Cloudinary media and image-registry maintenance",
+      "file": "20-media-storage.md",
+      "status": "Implemented; live provider verification pending",
+      "limit": "Bounded image uploads, role/entity folders, public metadata reads and separate token-protected registry writes. CDN assets are not necessarily access-controlled drafts; audit performed no uploads or migrations.",
+      "sources": [
+        "src/server/images.js",
+        "src/server/routes/images.js",
+        "src/server/media-folders.js",
+        "scripts/migrate-images.js",
+        "scripts/upload-hero-video.mjs"
+      ],
+      "tests": [
+        "tests/images.test.js",
+        "tests/image-upload-errors.test.js",
+        "tests/migration.test.js",
+        "tests/storage-layout.test.js"
+      ],
+      "roles": "Authenticated profile/listing/content owners; separate image-maintenance token holder",
+      "requirement": "Store validated media through configured Cloudinary integration and support bounded image-registry maintenance without exposing credentials.",
+      "pre": "Cloudinary server credentials; owning role/session or registry token as appropriate; valid supported file bytes.",
+      "post": "Uploaded asset metadata is associated with its target, or registry metadata/archive state is changed under its own contract.",
+      "workflow": [
+        "Select a role-specific upload action or authorized image-registry maintenance operation.",
+        "Validate metadata/base64/size/type; compute content digest where used.",
+        "Upload to the appropriate folder, validate returned metadata and persist references.",
+        "Serve public CDN URLs; handle replacement/archive/delete behavior specific to the caller."
+      ],
+      "logic": "Not every upload enters images: profiles/listings/history store references in their own records. Registry DELETE archives metadata and is not necessarily CDN deletion. Hero-video generation/upload is an offline maintenance script, not an in-browser editor.",
+      "validation": "Image bytes \u22643 MiB and recognized PNG/JPEG/WebP headers; canonical base64 where required. Registry name \u2264100, category \u226480, altText \u2264500; IDs are SHA-256-shaped 64 hex characters.",
+      "authorization": "Profile/vendor/history uploads use role/ownership gates. Generic registry writes compare Authorization: Bearer IMAGE_ADMIN_TOKEN; GET reads nonarchived metadata publicly.",
+      "errors": "400 malformed media; registry 401 missing token and 405 method restrictions. Shared upload code distinguishes missing config, provider auth/capacity and other failure without logging raw signed errors.",
+      "database": "Cloudinary bytes plus images or entity-specific metadata. Vendor galleries cap at ten photos; role/entity folders isolate names. Registry migration defaults to inventory/dry-run unless apply is requested.",
+      "diagrams": [
+        "D01",
+        "D05",
+        "D06",
+        "D14"
+      ],
+      "manual": "MAN-20",
+      "requirementId": "FR-20",
+      "validationId": "VR-20"
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC-001",
+      "name": "new passwords use inclusive role-specific length limits",
+      "source": "tests/accounts.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-002",
+      "name": "guest sessions, anonymous access, account roles and request boundaries",
+      "source": "tests/accounts.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-003",
+      "name": "panel scope validation and sign-out cookies isolate each workspace",
+      "source": "tests/accounts.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-004",
+      "name": "accounts, roles, independent applications, session revocation and expiry against MongoDB",
+      "source": "tests/accounts.test.js",
+      "status": "NOT RUN",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-005",
+      "name": "admin profile edits allow personal details without changing access or credentials",
+      "source": "tests/admin-profile.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-006",
+      "name": "admin profile output exposes display fields only and supports older accounts",
+      "source": "tests/admin-profile.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-007",
+      "name": "arrival continuously descends from space to an island-scale view",
+      "source": "tests/arrival-flight.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-008",
+      "name": "arrival completes in 3.5 seconds, skips, and disposes without leaving navigation locked",
+      "source": "tests/arrival-flight.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-009",
+      "name": "height provenance separates surveyed, verified, OSM tagged, floor estimates, and unknowns",
+      "source": "tests/buildings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-010",
+      "name": "footprint preparation validates island coordinates, preserves holes and rejects duplicate geometry",
+      "source": "tests/buildings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-011",
+      "name": "replacement bounds hide overlapping footprints even when OSM IDs differ",
+      "source": "tests/buildings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-012",
+      "name": "published snapshot has 1245 estimated buildings; production has no invented landmark models",
+      "source": "tests/buildings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-013",
+      "name": "landmark configuration refuses missing approval, bad placement, file traversal and overlapping models",
+      "source": "tests/buildings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-014",
+      "name": "local buildings use terrain-relative bases and roofs, distance limits, holes and clean unload",
+      "source": "tests/buildings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-015",
+      "name": "unloading during a pending footprint request cannot resurrect the layer",
+      "source": "tests/buildings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-016",
+      "name": "Cesium access failure automatically falls back; sources are never simultaneously mounted",
+      "source": "tests/buildings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-017",
+      "name": "successful Cesium source replaces footprints, respects distance and destroys its tileset on unload",
+      "source": "tests/buildings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-018",
+      "name": "a late Cesium tileset is destroyed after the user unloads the pending layer",
+      "source": "tests/buildings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-019",
+      "name": "model loader applies placement, waits for readiness and destroys cancelled or unloaded models",
+      "source": "tests/buildings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-020",
+      "name": "missing model preserves existing footprints; successful model replaces them and unload restores them",
+      "source": "tests/buildings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-021",
+      "name": "hotel totals use the confirmed nightly rates and exclude checkout day",
+      "source": "tests/dashboards.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-022",
+      "name": "two dashboards share review, operations, permissions and reservation history",
+      "source": "tests/dashboards.test.js",
+      "status": "NOT RUN",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-023",
+      "name": "public waste areas require consent, approval and three reports per coarse cell",
+      "source": "tests/environment-map.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-024",
+      "name": "category and status controls keep density hidden below the visible data threshold",
+      "source": "tests/environment-map.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-025",
+      "name": "precise waste locations require owner access and never use the public projection",
+      "source": "tests/environment-map.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-026",
+      "name": "Maps links are validated, parsed only when coordinates are explicit, and retained otherwise",
+      "source": "tests/environment-map.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-027",
+      "name": "report submissions require a usable location and only coordinate reports can reach public grouping",
+      "source": "tests/environment-map.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-028",
+      "name": "collectors see only assigned exact reports",
+      "source": "tests/environment-map.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-029",
+      "name": "only owner approval can make a consented coordinate report map eligible",
+      "source": "tests/environment-map.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-030",
+      "name": "historical comparison needs three reviewed aligned images and provenance",
+      "source": "tests/environment-map.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-031",
+      "name": "SOS uses dated official contacts and previously cached details while offline",
+      "source": "tests/environment-map.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-032",
+      "name": "multiple dishes keep the same restaurant identity and separate menu titles",
+      "source": "tests/food-listings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-033",
+      "name": "custom food categories validate and group consistently without overwriting standard categories",
+      "source": "tests/food-listings.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-034",
+      "name": "published geographic layers have valid island GeoJSON and unique OSM IDs",
+      "source": "tests/geography.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-035",
+      "name": "GeoJSON validation rejects swapped coordinates, malformed rings and duplicates",
+      "source": "tests/geography.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-036",
+      "name": "GeoJSON loading reports HTTP and invalid JSON failures",
+      "source": "tests/geography.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-037",
+      "name": "Google creates only clients, binds login to one browser, preserves existing accounts and requires explicit linking",
+      "source": "tests/google-auth-integration.test.js",
+      "status": "NOT RUN",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-038",
+      "name": "Google verification checks signature, audience, issuer, expiration, verified email and browser nonce",
+      "source": "tests/google-auth.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-039",
+      "name": "Google configuration is optional and Google routes reject staff panels and cross-origin writes",
+      "source": "tests/google-auth.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-040",
+      "name": "image upload errors distinguish configuration, credentials and provider failures without leaking secrets",
+      "source": "tests/image-upload-errors.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-041",
+      "name": "successful uploads retain their metadata and malformed provider responses are rejected",
+      "source": "tests/image-upload-errors.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-042",
+      "name": "accepts decorative alt text and bounds editable metadata",
+      "source": "tests/images.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-043",
+      "name": "recognizes supported headers and rejects oversized or unsupported files",
+      "source": "tests/images.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-044",
+      "name": "rejects malformed requests before accessing external services",
+      "source": "tests/images.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-045",
+      "name": "client and staff galleries resolve Cloudinary metadata into the actual image URLs",
+      "source": "tests/listing-photos.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-046",
+      "name": "empty or malformed galleries fall back to the cover without producing broken object URLs",
+      "source": "tests/listing-photos.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-047",
+      "name": "island frame covers both labeled islands and cancelled geography leaves no layer",
+      "source": "tests/locations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-048",
+      "name": "snapshot adapter labels all 28 actual OSM records as development data without commercial claims",
+      "source": "tests/locations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-049",
+      "name": "partial repository errors preserve available categories and report failures; abort never returns stale results",
+      "source": "tests/locations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-050",
+      "name": "live adapter loads only reviewed API records and never promotes the OSM snapshot",
+      "source": "tests/locations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-051",
+      "name": "search intersects category with case/accent-insensitive terms and honest empty categories",
+      "source": "tests/locations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-052",
+      "name": "coordinates copy in latitude-longitude order and missing addresses stay hidden",
+      "source": "tests/locations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-053",
+      "name": "detail cards expose available fields and keep unverified POIs free of booking and invented images",
+      "source": "tests/locations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-054",
+      "name": "location contract rejects unsafe links, unverifiable verification and invalid positions",
+      "source": "tests/locations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-055",
+      "name": "reservation actions require explicit support, evidence-backed records and a safe URL",
+      "source": "tests/locations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-056",
+      "name": "representative polygon anchors avoid holes and invalid geometry",
+      "source": "tests/locations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-057",
+      "name": "every category has a distinct shared-brand marker and a visible selected variant",
+      "source": "tests/locations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-058",
+      "name": "offline POIs support bilingual search, category filters, priority and approved deduplication",
+      "source": "tests/locations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-059",
+      "name": "marker filtering and selection reuse data sources; clusters, camera targeting and cleanup work",
+      "source": "tests/locations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-060",
+      "name": "map coordinates are validated as a complete pair and can be cleared",
+      "source": "tests/map-location.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-061",
+      "name": "Maps uses the saved destination and lets the visitor choose their origin",
+      "source": "tests/map-location.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-062",
+      "name": "dry run inventories references and duplicate bytes without changing the manifest",
+      "source": "tests/migration.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-063",
+      "name": "optional tiles replace the globe only after loading, retain attribution, and restore the base map",
+      "source": "tests/photorealistic-mode.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-064",
+      "name": "asset failure keeps the current map visible; tile failure restores it",
+      "source": "tests/photorealistic-mode.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-065",
+      "name": "late loading cannot activate after cancellation",
+      "source": "tests/photorealistic-mode.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-066",
+      "name": "structured failures omit credentials and never render undefined",
+      "source": "tests/photorealistic-mode.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-067",
+      "name": "portrait and landscape images crop centrally without distortion",
+      "source": "tests/picture-crop.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-068",
+      "name": "zoom and position remain inside source image boundaries",
+      "source": "tests/picture-crop.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-069",
+      "name": "client profile-picture endpoints require authentication",
+      "source": "tests/picture-crop.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-070",
+      "name": "GeoJSON points, island bounds, provenance dates and categories are validated",
+      "source": "tests/places.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-071",
+      "name": "source ID and bilingual nearby names identify duplicate places",
+      "source": "tests/places.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-072",
+      "name": "vendor claim reuses an imported POI and requires an unclaimed current revision",
+      "source": "tests/places.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-073",
+      "name": "OSM refresh inserts drafts, is repeatable, and protects verified edits",
+      "source": "tests/places.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-074",
+      "name": "roles, ownership, business type and scuba review gates prevent self approval",
+      "source": "tests/places.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-075",
+      "name": "public projection hides unapproved or suspended businesses and private review fields",
+      "source": "tests/places.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-076",
+      "name": "public POI projection merges approved business places and verified OSM records without overlaps",
+      "source": "tests/places.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-077",
+      "name": "public and protected endpoints enforce methods and authentication before database access",
+      "source": "tests/places.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-078",
+      "name": "historical metadata and image bytes reject invalid dates, slots and formats",
+      "source": "tests/plasticloop-history.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-079",
+      "name": "published carousel returns up to 30 published entries in chronological order",
+      "source": "tests/plasticloop-history.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-080",
+      "name": "historical endpoints enforce method and super admin session before database access",
+      "source": "tests/plasticloop-history.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-081",
+      "name": "older photos may specify only a known year without inventing an exact date",
+      "source": "tests/plasticloop-history.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-082",
+      "name": "POI categories include named buildings and transport",
+      "source": "tests/pois.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-083",
+      "name": "a polygon label stays inside a concave polygon",
+      "source": "tests/pois.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-084",
+      "name": "collection rejects mainland points and overlapping OSM objects",
+      "source": "tests/pois.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-085",
+      "name": "bilingual island names deduplicate an island node and its coastline",
+      "source": "tests/pois.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-086",
+      "name": "published POIs remain attributed, unique, and within the reviewed coastlines",
+      "source": "tests/pois.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-087",
+      "name": "QR matrix generator produces valid finder, timing and version-7+ matrices",
+      "source": "tests/sea-route-visitors.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-088",
+      "name": "incoming ship QR scans increment today count, ignore outgoing departures and deduplicate scanId",
+      "source": "tests/sea-route-visitors.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-089",
+      "name": "scans open at 6 AM, close at 6 PM and saved totals roll over only at next 6 AM Bangladesh time",
+      "source": "tests/sea-route-visitors.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-090",
+      "name": "scanPayload and sea-route-visitors route validate inputs and methods",
+      "source": "tests/sea-route-visitors.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-091",
+      "name": "service requests route to the real owner, isolate guests, replay safely and enforce owner decisions",
+      "source": "tests/service-requests-integration.test.js",
+      "status": "NOT RUN",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-092",
+      "name": "service requests support four services and derive their type from the business",
+      "source": "tests/service-requests.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-093",
+      "name": "requests reject past dates, invalid ranges, missing contact and invalid quantities",
+      "source": "tests/service-requests.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-094",
+      "name": "only an owner can confirm or decline and terminal requests cannot be reopened",
+      "source": "tests/service-requests.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-095",
+      "name": "service requests require authentication and enforce same-origin writes on both deployments",
+      "source": "tests/service-requests.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-096",
+      "name": "account roles have separate collections and the shared identity index excludes credentials",
+      "source": "tests/storage-layout.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-097",
+      "name": "profile and service media paths isolate role, owner and business",
+      "source": "tests/storage-layout.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-098",
+      "name": "profile themes retain existing categories and map new types to supported applications",
+      "source": "tests/storage-layout.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-099",
+      "name": "client tables are atomic, scoped, idempotent and notify the owning restaurant",
+      "source": "tests/table-reservations-integration.test.js",
+      "status": "NOT RUN",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-100",
+      "name": "table reservation validation uses Dhaka time, real dates and bounded table quantities",
+      "source": "tests/table-reservations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-101",
+      "name": "overlap checks count peak concurrent tables, allow adjacent times and ignore cancellations",
+      "source": "tests/table-reservations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-102",
+      "name": "restaurant configuration rejects invalid counts and overnight hours",
+      "source": "tests/table-reservations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-103",
+      "name": "private reservation and notification routes require authentication before database access",
+      "source": "tests/table-reservations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-104",
+      "name": "table labels are stable and selections reject duplicates or invalid labels",
+      "source": "tests/table-reservations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-105",
+      "name": "specific tables are held for any overlap, released at boundaries, and legacy bookings retain capacity",
+      "source": "tests/table-reservations.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-106",
+      "name": "notice validation requires bounded text, known priorities and safe source links",
+      "source": "tests/travel-notices.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-107",
+      "name": "public board selects only published, nondeleted notices with public fields",
+      "source": "tests/travel-notices.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-108",
+      "name": "draft, publish, edit, unpublish and delete preserve revision protection",
+      "source": "tests/travel-notices.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-109",
+      "name": "public endpoint is read only; both admin entry points require authentication",
+      "source": "tests/travel-notices.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-110",
+      "name": "anonymous readers receive published notices through the deployed public route",
+      "source": "tests/travel-notices.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-111",
+      "name": "applications need only category, name and bio; inventory cannot enter the application",
+      "source": "tests/vendor-catalog.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-112",
+      "name": "hotel pricing uses Thursday\u2013Saturday weekends and date overrides take precedence",
+      "source": "tests/vendor-catalog.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-113",
+      "name": "mixed weekday and weekend stays calculate each night and preserve saved totals after edits",
+      "source": "tests/vendor-catalog.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-114",
+      "name": "menu items validate meal periods, prices and category",
+      "source": "tests/vendor-catalog.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-115",
+      "name": "stay applications require a supported category and other services do not inherit one",
+      "source": "tests/vendor-catalog.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-116",
+      "name": "food applications require a supported category and stays discard food categories",
+      "source": "tests/vendor-catalog.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-117",
+      "name": "ride applications require a supported ride type and isolate unrelated services",
+      "source": "tests/vendor-catalog.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-118",
+      "name": "sea experiences require a supported category and clear unrelated service categories",
+      "source": "tests/vendor-catalog.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-119",
+      "name": "SeaRoute requires a valid category and stays separate from sea experiences",
+      "source": "tests/vendor-catalog.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-120",
+      "name": "profiles support drafts, validate details and discard privileged fields",
+      "source": "tests/vendor-profile.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-121",
+      "name": "applications reuse saved details, permit overrides and preserve the review snapshot",
+      "source": "tests/vendor-profile.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-122",
+      "name": "Hobby deployment groups PlasticLoop routes without changing their public URLs or permission boundaries",
+      "source": "tests/vercel-plasticloop-routing.test.js",
+      "status": "PASS",
+      "log": "unit-tests.txt"
+    },
+    {
+      "id": "TC-123",
+      "name": "built panels serve direct links, panel assets and the shared API on one origin",
+      "source": "tests/panel-routing.js",
+      "status": "PASS",
+      "log": "panel-routing.txt"
+    }
+  ],
+  "diagrams": [
+    {
+      "slug": "D01-system-architecture",
+      "title": "D01 \u2014 System architecture",
+      "sources": [
+        "src/client/src/main.jsx",
+        "src/vendor/main.jsx",
+        "src/super-admin/main.jsx",
+        "src/server/database.js",
+        "src/server/images.js",
+        "src/server/google-auth.js"
+      ],
+      "features": [
+        "F-01",
+        "F-02",
+        "F-11",
+        "F-20"
+      ]
+    },
+    {
+      "slug": "D02-frontend-components",
+      "title": "D02 \u2014 Frontend component architecture",
+      "sources": [
+        "src/client/src/main.jsx",
+        "src/client/src/ServiceBooking.jsx",
+        "src/shared/panels/Account.jsx",
+        "src/shared/panels/Workspace.jsx",
+        "src/vendor/VendorPanel.jsx",
+        "src/super-admin/SuperAdminPanel.jsx"
+      ],
+      "features": [
+        "F-01",
+        "F-04",
+        "F-06",
+        "F-10"
+      ]
+    },
+    {
+      "slug": "D03-actors-and-use-cases",
+      "title": "D03 \u2014 Actors and authorized use cases",
+      "sources": [
+        "src/server/routes/admin.js",
+        "src/server/routes/service-requests.js",
+        "src/server/routes/table-reservations.js",
+        "src/server/wasteMap.js",
+        "src/server/routes/images.js",
+        "src/server/routes/sea-route-visitors.js"
+      ],
+      "features": [
+        "F-02",
+        "F-08",
+        "F-09",
+        "F-10",
+        "F-14",
+        "F-18"
+      ]
+    },
+    {
+      "slug": "D04-identity-and-commerce-erd",
+      "title": "D04 \u2014 Identity and commerce logical ERD",
+      "sources": [
+        "src/server/account-storage.js",
+        "src/server/auth.js",
+        "src/server/google-auth.js",
+        "src/server/platform.js",
+        "src/server/service-requests.js",
+        "src/server/table-reservations.js"
+      ],
+      "features": [
+        "F-02",
+        "F-03",
+        "F-07",
+        "F-08",
+        "F-09"
+      ]
+    },
+    {
+      "slug": "D05-geography-content-and-media-erd",
+      "title": "D05 \u2014 Geography, content and media logical ERD",
+      "sources": [
+        "src/server/places.js",
+        "src/server/wasteMap.js",
+        "src/server/plasticloop-history.js",
+        "src/server/travel-notices.js",
+        "src/server/images.js",
+        "src/server/sea-route-visitors.js",
+        "src/server/platform.js"
+      ],
+      "features": [
+        "F-13",
+        "F-14",
+        "F-16",
+        "F-17",
+        "F-18",
+        "F-20"
+      ]
+    },
+    {
+      "slug": "D06-data-flow-and-trust-boundaries",
+      "title": "D06 \u2014 Logical data flow and trust boundaries",
+      "sources": [
+        "src/server/http.js",
+        "src/server/auth.js",
+        "src/server/routes/service-requests.js",
+        "src/server/wasteMap.js",
+        "src/server/routes/images.js"
+      ],
+      "features": [
+        "F-02",
+        "F-08",
+        "F-14",
+        "F-20"
+      ]
+    },
+    {
+      "slug": "D07-password-login-and-session-sequence",
+      "title": "D07 \u2014 Password login and session validation",
+      "sources": [
+        "src/server/auth.js",
+        "src/server/routes/auth.js",
+        "src/shared/panels/Account.jsx",
+        "src/shared/password-policy.js"
+      ],
+      "features": [
+        "F-02"
+      ]
+    },
+    {
+      "slug": "D08-google-login-and-linking-sequence",
+      "title": "D08 \u2014 Google client sign-in and explicit linking",
+      "sources": [
+        "src/server/google-auth.js",
+        "src/shared/panels/GoogleSignIn.jsx",
+        "src/server/account-storage.js"
+      ],
+      "features": [
+        "F-03"
+      ]
+    },
+    {
+      "slug": "D09-business-review-state-machine",
+      "title": "D09 \u2014 Business review lifecycle",
+      "sources": [
+        "src/server/routes/businesses.js",
+        "src/server/routes/admin.js",
+        "src/server/platform.js",
+        "src/vendor/VendorPanel.jsx"
+      ],
+      "features": [
+        "F-05",
+        "F-10"
+      ]
+    },
+    {
+      "slug": "D10-service-request-activity",
+      "title": "D10 \u2014 Client service request activity",
+      "sources": [
+        "src/client/src/ServiceBooking.jsx",
+        "src/shared/ServiceRequestInbox.jsx",
+        "src/server/service-requests.js",
+        "src/server/routes/service-requests.js"
+      ],
+      "features": [
+        "F-08"
+      ]
+    },
+    {
+      "slug": "D11-table-reservation-sequence",
+      "title": "D11 \u2014 Restaurant table request and confirmation",
+      "sources": [
+        "src/client/src/RestaurantReservations.jsx",
+        "src/vendor/TableReservations.jsx",
+        "src/server/table-reservations.js",
+        "src/server/routes/table-reservations.js"
+      ],
+      "features": [
+        "F-09"
+      ]
+    },
+    {
+      "slug": "D12-place-import-and-review-activity",
+      "title": "D12 \u2014 Place import, ownership and review",
+      "sources": [
+        "src/server/poiImport.js",
+        "src/server/places.js",
+        "src/server/routes/vendor-places.js",
+        "src/server/routes/admin-places.js",
+        "src/client/src/explorer/locationData.js"
+      ],
+      "features": [
+        "F-13"
+      ]
+    },
+    {
+      "slug": "D13-waste-privacy-and-assignment-flow",
+      "title": "D13 \u2014 Waste reporting, assignment and public privacy",
+      "sources": [
+        "src/client/src/WasteReportForm.jsx",
+        "src/server/wasteMap.js",
+        "src/server/routes/admin-waste-map.js",
+        "src/client/src/explorer/WasteMapLayer.jsx"
+      ],
+      "features": [
+        "F-14"
+      ]
+    },
+    {
+      "slug": "D14-content-publication-sequence",
+      "title": "D14 \u2014 Photo and travel-notice publication",
+      "sources": [
+        "src/server/routes/admin-plasticloop-history.js",
+        "src/server/plasticloop-history.js",
+        "src/server/routes/admin-travel-notices.js",
+        "src/server/travel-notices.js"
+      ],
+      "features": [
+        "F-16",
+        "F-17"
+      ]
+    },
+    {
+      "slug": "D15-build-and-deployment-architecture",
+      "title": "D15 \u2014 Local development and built deployment",
+      "sources": [
+        "scripts/build-panels.js",
+        "scripts/panel-config.js",
+        "scripts/local-api.js",
+        "vercel.json",
+        "api/admin.js",
+        "api/plasticloop.js",
+        "api/table-reservations.js"
+      ],
+      "features": [
+        "F-01",
+        "F-10",
+        "F-20"
+      ]
+    },
+    {
+      "slug": "D16-map-provider-and-data-fallback-flow",
+      "title": "D16 \u2014 Explorer providers, data and fallback",
+      "sources": [
+        "src/client/src/explorer/CesiumViewer.jsx",
+        "src/client/src/explorer/photorealisticMode.js",
+        "src/client/src/explorer/buildingLayers.js",
+        "src/client/src/explorer/locationData.js"
+      ],
+      "features": [
+        "F-11",
+        "F-12",
+        "F-13"
+      ]
+    },
+    {
+      "slug": "D17-arrival-reporting-state-machine",
+      "title": "D17 \u2014 Daily arrival reporting window",
+      "sources": [
+        "src/server/sea-route-visitors.js",
+        "src/server/routes/sea-route-visitors.js",
+        "src/client/src/SeaRoutePage.jsx",
+        "src/client/src/useVisitorCount.js"
+      ],
+      "features": [
+        "F-18"
+      ]
+    }
+  ]
+}

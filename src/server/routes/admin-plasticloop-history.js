@@ -1,6 +1,6 @@
 import { requireRole } from '../auth.js'
 import { endpoint, HttpError } from '../http.js'
-import { cleanupHistoryAsset, historyEntries, historyFields, historyId, imageBytes, uploadHistoryImage } from '../plasticloop-history.js'
+import { publishCarouselPhoto, cleanupHistoryAsset, historyEntries, historyFields, historyId, imageBytes, uploadHistoryImage } from '../plasticloop-history.js'
 
 export default endpoint(['GET', 'POST'], async (req, res) => {
   const user = await requireRole(req, 'super_admin')
@@ -9,6 +9,7 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
   if (req.method === 'GET') return res.status(200).json({ entries: await table.find({ deleted: { $ne: true } }).sort({ displayOrder: 1, updatedAt: -1 }).limit(100).toArray() })
   const input = req.body
   const now = new Date()
+  if (input.action === 'upload-publish') return res.status(201).json({ entry: await publishCarouselPhoto(table, input) })
   if (input.action === 'create') {
     const fields = historyFields(input)
     imageBytes(input.data)

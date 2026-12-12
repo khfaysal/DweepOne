@@ -11,17 +11,18 @@ export const historyEntries = () => collection('plasticLoopHistory', [
 ])
 
 export function historyFields(input) {
-  const year = Number(input.year)
+  const year = input.year === null ? null : Number(input.year)
   const displayOrder = Number(input.displayOrder)
-  if (!Number.isInteger(year) || year < 1850 || year > new Date().getUTCFullYear()) throw new HttpError(400, 'Enter a valid image year.')
+  if (year !== null && (!Number.isInteger(year) || year < 1850 || year > new Date().getUTCFullYear())) throw new HttpError(400, 'Enter a valid image year.')
   if (!Number.isInteger(displayOrder) || displayOrder < 1 || displayOrder > historyPhotoLimit) throw new HttpError(400, `Choose carousel slot 1–${historyPhotoLimit}.`)
   const acquisitionDate = input.acquisitionDate ?? ''
-  if (typeof acquisitionDate !== 'string' || (acquisitionDate !== '' && (!/^\d{4}-\d{2}-\d{2}$/.test(acquisitionDate) ||
-      !Number.isFinite(Date.parse(acquisitionDate + 'T00:00:00Z')) ||
-      new Date(acquisitionDate + 'T00:00:00Z').toISOString().slice(0, 10) !== acquisitionDate ||
-      Number(acquisitionDate.slice(0, 4)) !== year || acquisitionDate > new Date().toISOString().slice(0, 10)))) throw new HttpError(400, 'Enter a valid acquisition date in the selected year.')
+  const dateToValidate = typeof acquisitionDate === 'string' && /^\d{4}-\d{2}$/.test(acquisitionDate) ? acquisitionDate + '-01' : acquisitionDate
+  if (typeof acquisitionDate !== 'string' || (acquisitionDate !== '' && (!/^\d{4}-\d{2}(?:-\d{2})?$/.test(acquisitionDate) ||
+      !Number.isFinite(Date.parse(dateToValidate + 'T00:00:00Z')) ||
+      new Date(dateToValidate + 'T00:00:00Z').toISOString().slice(0, 10) !== dateToValidate ||
+      Number(acquisitionDate.slice(0, 4)) !== year || dateToValidate > new Date().toISOString().slice(0, 10)))) throw new HttpError(400, 'Enter a valid photo month or date in the selected year.')
   return { year, acquisitionDate, displayOrder, title: textField(input.title, 'title', 120),
-    description: textField(input.description, 'description', 1200), source: textField(input.source, 'source', 300) }
+    description: textField(input.description, 'description', 1200), source: input.source === '' || input.source === undefined ? '' : textField(input.source, 'source', 300) }
 }
 
 export function imageBytes(data) {
@@ -41,7 +42,7 @@ export function historyId(value) {
 export async function publishedHistory(table) {
   table ||= await historyEntries()
   return table.find({ published: true, deleted: { $ne: true } }, { projection: { year: 1, acquisitionDate: 1, title: 1, description: 1, source: 1, displayOrder: 1, url: 1 } })
-    .sort({ year: 1, displayOrder: 1 }).limit(historyPhotoLimit).toArray()
+    .sort({ year: 1, acquisitionDate: 1, displayOrder: 1 }).limit(historyPhotoLimit).toArray()
 }
 
 export async function uploadHistoryImage(data, title) {
@@ -51,4 +52,30 @@ export async function uploadHistoryImage(data, title) {
 
 export async function cleanupHistoryAsset(publicId) {
   if (publicId) await destroyPlasticLoopAsset(publicId)
+}
+
+// Publish a simple photo without inventing its historical date or source.
+export async function publishCarouselPhoto(table, input, media = { upload: uploadHistoryImage, cleanup: cleanupHistoryAsset }) {
+  const title = textField(input.title, 'tagline', 120)
+  const acquisitionDate = input.acquisitionDate ?? ''
+  if (typeof acquisitionDate !== 'string' || (acquisitionDate && !/^\d{4}-\d{2}$/.test(acquisitionDate))) throw new HttpError(400, 'Choose a photo month and year.')
+  const year = acquisitionDate ? Number(acquisitionDate.slice(0, 4)) : null
+  const metadata = historyFields({ title, description: title, source: '', year, acquisitionDate, displayOrder: 1 })
+  imageBytes(input.data)
+  const occupied = await table.find({ published: true }, { projection: { displayOrder: 1 } }).toArray()
+  const displayOrder = Array.from({ length: historyPhotoLimit }, (_, i) => i + 1)
+    .find(slot => !occupied.some(entry => entry.displayOrder === slot))
+  if (!displayOrder) throw new HttpError(409, 'The carousel is full. Unpublish or delete a photo before adding another.')
+  const fields = { ...metadata, displayOrder }
+  const asset = await media.upload(input.data, title)
+  try {
+    const now = new Date()
+    const entry = { ...fields, ...asset, published: true, revision: 0, createdAt: now, updatedAt: now }
+    const { insertedId } = await table.insertOne(entry)
+    return { ...entry, _id: insertedId }
+  } catch (error) {
+    await media.cleanup(asset.cloudinaryPublicId)
+    if (error.code === 11000) throw new HttpError(409, 'Another photo was published at the same time. Please try again.')
+    throw error
+  }
 }

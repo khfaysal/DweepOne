@@ -5,8 +5,8 @@
 .island-history-heading>p{max-width:380px;font-size:15px;line-height:1.8;color:#5a716a;margin:0}
 .island-history-carousel{max-width:1240px;margin:auto;background:#fffdf7;border:1px solid #d9dfd2;border-radius:20px;overflow:hidden;box-shadow:0 16px 48px #173e3608}
 .island-history-slide{margin:0}
-.island-history-photo{position:relative;aspect-ratio:16/9;max-height:620px;background:#123934;display:grid;place-items:center;color:#fff}
-.island-history-photo img{width:100%;height:100%;min-height:0;object-fit:contain;animation:history-photo-reveal .5s ease}
+.island-history-photo{position:relative;width:100%;min-width:0;aspect-ratio:16/9;max-height:620px;overflow:hidden;background:#123934;display:grid;place-items:center;color:#fff}
+.island-history-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;object-fit:cover;object-position:center}
 .island-history-photo>p{padding:32px;text-align:center}
 .island-history-year{position:absolute;left:24px;bottom:24px;border:1px solid #fff8;background:#fcf7e9f2;border-radius:8px;padding:10px 18px;color:#173f37;font:400 clamp(24px,3vw,40px)/1 Georgia,serif}
 .island-history-slide figcaption{display:flex;justify-content:space-between;gap:32px;padding:28px 32px;overflow-wrap:anywhere}
@@ -26,6 +26,14 @@
 .island-history-empty{min-height:300px;padding:48px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at center,#e8eee0,transparent 75%)}
 .island-history-empty h3{font:400 28px Georgia,serif;margin:22px 0 0}
 .island-history-empty p{max-width:420px;line-height:1.8;color:#60796c}
-@keyframes history-photo-reveal{from{opacity:.2}to{opacity:1}}
+@keyframes history-photo-zoom{from{opacity:.35;transform:scale(1.1)}to{opacity:1;transform:scale(1)}}
+@keyframes history-photo-glide{from{opacity:.35;transform:scale(1.08) translateX(3%)}to{opacity:1;transform:scale(1) translateX(0)}}
+@keyframes history-photo-rise{from{opacity:.35;transform:scale(1.08) translateY(3%)}to{opacity:1;transform:scale(1) translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+  .island-history-photo img{animation-duration:750ms;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both;transform-origin:center}
+  .island-history-photo img[data-transition="zoom"]{animation-name:history-photo-zoom}
+  .island-history-photo img[data-transition="glide"]{animation-name:history-photo-glide}
+  .island-history-photo img[data-transition="rise"]{animation-name:history-photo-rise}
+}
 @media(max-width:700px){.island-history{padding:48px 20px}.island-history-heading{display:block}.island-history-heading>p{margin-top:22px}.island-history-slide figcaption{flex-direction:column;gap:16px;padding:22px}.island-history-photo{aspect-ratio:4/3}.island-history-year{left:16px;bottom:16px;padding:8px 12px}.island-history-controls{padding:14px 18px}}
 @media(prefers-reduced-motion:reduce){.island-history-photo img{animation:none}}

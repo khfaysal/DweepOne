@@ -1,0 +1,61 @@
+
+> smart-saint-martin@0.1.0 build
+> node scripts/build-panels.js
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 1720 modules transformed.
+rendering chunks...
+[vite-plugin-static-copy] Copied 342 items.
+computing gzip size...
+dist/index.html                                         0.58 kB │ gzip:     0.34 kB
+dist/assets/sea-banner-DBhvHSC8.jpg                    27.34 kB
+dist/assets/food-banner-CvLtn78p.webp                  82.70 kB
+dist/assets/searoute-banner-uIWEcrkf.jpg               96.82 kB
+dist/assets/ride-banner-RCoezAOj.jpg                  147.76 kB
+dist/assets/saint-martin-hero-poster-hdiLRb18.webp    197.89 kB
+dist/assets/vendor-illustration-DOzzeufy.png          829.56 kB
+dist/assets/stay-banner-D8K2_ACW.jpeg               1,410.62 kB
+dist/assets/passenger-ferry-Brq0RTa6.png            1,868.19 kB
+dist/assets/saint-martin-hero-BCTog5k0.png          2,606.84 kB
+dist/assets/explorer-Bp9g5f1u.css                      22.31 kB │ gzip:     4.72 kB
+dist/assets/IslandExplorer-B9DDZdqH.css                24.01 kB │ gzip:     5.37 kB
+dist/assets/index-D9xjeCJT.css                         98.49 kB │ gzip:    21.82 kB
+dist/assets/zip-reader-DdJ4pQNT.js                      0.08 kB │ gzip:     0.10 kB
+dist/assets/BusinessDetails-B8z8uVGQ.js                 1.97 kB │ gzip:     0.81 kB
+dist/assets/locationData-XIbhZ-VR.js                    4.24 kB │ gzip:     1.68 kB
+dist/assets/SOSDirectory-DVUFXUZe.js                    5.47 kB │ gzip:     2.18 kB
+dist/assets/IslandExplorer-advtnOO-.js                 79.29 kB │ gzip:    24.94 kB
+dist/assets/index-DePNfyNn.js                         353.65 kB │ gzip:   106.63 kB
+dist/assets/Cesium-DA12JIjL.js                      4,942.34 kB │ gzip: 1,357.62 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 593ms
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 54 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/vendor/index.html                                   0.58 kB │ gzip:  0.35 kB
+dist/vendor/assets/vendor-illustration-DOzzeufy.png    829.56 kB
+dist/vendor/assets/saint-martin-hero-BCTog5k0.png    2,606.84 kB
+dist/vendor/assets/index-JCz2HNXv.css                   42.35 kB │ gzip:  9.60 kB
+dist/vendor/assets/index-BEnL8bmF.js                   294.59 kB │ gzip: 91.07 kB
+
+✓ built in 45ms
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 47 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/admin/index.html                                   0.58 kB │ gzip:  0.35 kB
+dist/admin/assets/vendor-illustration-DOzzeufy.png    829.56 kB
+dist/admin/assets/saint-martin-hero-BCTog5k0.png    2,606.84 kB
+dist/admin/assets/index-CJPWx8KO.css                   40.75 kB │ gzip:  9.30 kB
+dist/admin/assets/index-BkEVQSVU.js                   284.72 kB │ gzip: 87.67 kB
+
+✓ built in 44ms

@@ -108,6 +108,16 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 
 | T-055 | Expose carousel photo upload prominently on super admin Home | Codex | `dev` | `src/super-admin/SuperAdminPanel.jsx` (Home card and history rendering), `src/super-admin/PlasticLoopHistory.jsx` (upload instructions), `docs/plasticloop-geography.md`, `docs/work-tracker.md`; follows T-054 | Review; 4 history tests, all-panel build and routing passed; live upload/browser review pending; uncommitted | 2026-12-12 | — |
 
+| T-056 | Simplify carousel publishing to photo/tagline and compact list | Codex | `dev` | `src/super-admin/PlasticLoopHistory.*`, history server/route, client metadata display, history tests, related docs | Review; six history tests and all three production builds passed; direct publishing and compact list implemented; existing photos preserved; live upload/browser review pending; no commit or push | 2026-12-12 | — |
+
+| T-057 | Correct carousel upload form alignment | Codex | `dev` | `src/super-admin/PlasticLoopHistory.jsx`, `src/super-admin/plasticloop-history.css`, carousel docs | Review; full-width form grid and responsive alignment fixed; six carousel tests and all-panel build passed; browser visual check pending; no commit or push | 2026-12-12 | — |
+
+| T-058 | Add month/year to carousel photo upload | Codex | `dev` | Carousel admin/client, shared date formatter, server validation, tests and docs | Review; optional month/year stored and displayed without fabricated day; legacy dates preserved; seven carousel tests and all-panel build passed; browser review pending; no commit or push | 2026-12-12 | — |
+
+| T-059 | Fill client carousel photo frame and set 2.5-second slides | Codex | `dev` | `src/client/src/island-history.css`, `src/shared/island-history.js`, carousel docs | Review; full-width cover photos and 2.5-second interval implemented; seven carousel tests and all-panel build passed; browser visual review pending; no commit or push | 2026-12-12 | — |
+
+| T-060 | Add varied carousel photo transitions | Codex | `dev` | `src/client/src/PlasticLoopHistory.jsx`, `src/client/src/island-history.css`, carousel docs | Review; three eased photo transitions with fade added; seven carousel tests and all-panel production build passed; browser visual verification pending; no commit or push | 2026-12-12 | — |
+
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
 ## Daily coordination
