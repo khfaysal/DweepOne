@@ -20,14 +20,22 @@
   gap: 32px;
 }
 .landing .hero-explorer-stack .globe-entry { position: relative; top: auto; right: auto; width: 180px; }
-.landing .topbar .island-note { position: static; display: flex; width: max-content; margin: 0; }
+.landing .topbar .island-note { position: absolute; top: calc(100% + 16px); right: clamp(1.2rem, 4.2vw, 5rem); display: flex; width: max-content; margin: 0; }
 .landing .topbar .nav-actions { min-width: 0; }
+.client-account-link { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 10px 18px; border: 1px solid #f7d68f; border-radius: 6px; background: rgba(4, 49, 49, .65); color: #fff; font-size: .8rem; text-decoration: none; white-space: nowrap; }
+.client-account-link span { color: #f7d68f; }
+.client-account-link:hover { background: #245c4d; }
+.client-account-link:focus-visible { outline: 3px solid #f7d68f; outline-offset: 4px; }
 @media (max-width: 1000px) {
   .landing .topbar .island-note { position: absolute; top: calc(100% + 16px); right: 24px; }
   .landing .topbar:has(nav.open) .island-note { visibility: hidden; }
 }
 @media (max-width: 720px) {
   .landing .hero-explorer-stack { position: relative; top: auto; right: auto; margin: 24px 24px 32px auto; }
+  .client-account-link { padding: 8px 10px; gap: 6px; font-size: .75rem; }
+  .landing .topbar .brand { gap: .4rem; }
+  .landing .topbar .brand strong { font-size: .65rem; letter-spacing: .1em; }
+  .landing .topbar .nav-actions { gap: .35rem; }
 }
 
 .landing .hero-visitor-count {

@@ -86,14 +86,28 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 | T-043 | Remove service-card background photographs to restore readability | Codex | `master` | `src/client/src/main.jsx`, `src/client/src/service-dock.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; production build and routing passed; not committed | 2026-12-02 | — |
 | T-044 | Resolve PR #25 dev1/master merge while retaining PlasticLoop and POIs | Codex | dev1 (local) | src/client/src/main.jsx, src/client/src/styles.css, src/client/src/explorer/, src/server/places.js, src/server/images.js, src/server/routes/, src/vendor/VendorPanel.jsx, src/super-admin/SuperAdminPanel.jsx, scripts/local-api.js, tests/, docs/island-explorer.md, docs/plasticloop-geography.md, docs/work-tracker.md | Review; 105 tests passed, 3 skipped; build and routing passed; merge resolution uncommitted | 2026-12-02 | - |
 
+| T-045 | Pull master updates into dev | Codex | `dev` | `docs/work-tracker.md` | Done; fast-forwarded 12 commits to f8ae64d without conflicts; 105 tests passed, 3 skipped; production build and routing passed; tracker note uncommitted | 2026-12-06 | f8ae64d |
+
+| T-046 | Replace Ride banner with a real male beach cyclist photograph | Codex | `dev` | `src/client/src/assets/ride-banner.jpg`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; real Pexels photograph installed; 105 tests passed, 3 skipped; production build and routing passed; browser visual check pending; not committed | 2026-12-06 | — |
+
+| T-047 | Visitor service requests, public contacts and owner confirmations across four services | Codex | `dev` | `src/server/service-requests.js`, `src/server/routes/`, `src/server/table-reservations.js`, `src/client/src/`, `src/vendor/`, `src/shared/panels/Account.jsx`, `src/shared/service-requests.js`, `src/shared/ServiceRequestInbox.jsx`, `src/shared/service-bookings.css`, `api/table-reservations.js`, `scripts/local-api.js`, `vercel.json`, `tests/`, `docs/` | Review; 131 tests passed against a disposable local replica set, none skipped; production build and routing passed; browser review pending; uncommitted | 2026-12-06 | — |
+
+| T-048 | Transfer all pending changes to dev and record branch preference | Codex | `dev` | `AGENTS.md`, `docs/work-tracker.md` | Done; all 30 modified/new files verified byte-for-byte after switching; branch rules corrected; no commit or push | 2026-12-06 | — |
+
+| T-049 | Expose client sign-in, add Google authentication and investigate deployed contact visibility | Codex | `dev` | `src/client/src/ClientAccountLink.jsx`, `src/client/src/main.jsx`, `src/client/src/visitor-count.css`, `src/shared/panels/`, `src/server/google-auth.js`, `src/server/routes/auth.js`, `package.json`, `package-lock.json`, `.env.example`, `tests/google-auth*`, `docs/panels.md`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | In progress | 2026-12-06 | — |
+
+| T-050 | Public Travel Notice board and super admin publishing; simplify hero navigation | Codex | `dev` | `src/client/src/TravelNotices.*`, `src/client/src/main.jsx` (navigation/import/render only; preserve T-049), `src/super-admin/TravelNotices.jsx`, `src/super-admin/SuperAdminPanel.jsx`, `src/server/travel-notices.js`, `src/server/routes/*travel-notices.js`, `api/admin.js`, `scripts/local-api.js`, `vercel.json`, `tests/travel-notices.test.js`, `tests/panel-routing.js`, `docs/travel-notices.md`, `docs/work-tracker.md` | Review; 5 notice tests, all-panel production build and routing passed; full suite 116 passed / 5 database skips; live database and browser review pending; remote fetch blocked by filesystem permissions, gh unavailable; preserves T-049 edits; uncommitted | 2026-12-12 | — |
+
+| T-051 | Move admin Travel Notice immediately before PlasticLoop; client unchanged | Codex | `dev` | `src/super-admin/SuperAdminPanel.jsx` (navigation order only, following T-050), `docs/travel-notices.md`, `docs/work-tracker.md` | Review; 5 notice tests and all-panel production build passed; client unchanged; uncommitted | 2026-12-12 | — |
+
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
 ## Daily coordination
 
 1. Before starting, fetch the latest remote state, inspect this board and open pull requests, then write your task row and planned file paths. Tell the other member about any shared-file change.
-2. Create a separate branch per task from the latest agreed integration branch. The local checkout currently has `dev1` and `master` at the same commit; agree whether `dev1` or a remote `dev` branch is the integration branch before branching. Do not both develop on one shared branch.
+2. Per the user’s explicit instruction (2026-12-06), work on the existing `dev` branch. Do not create task branches unless explicitly requested. Coordinate overlapping edits through this board and separate workspaces.
 3. Keep a separate clone or Git worktree per person. Git branches alone do not protect uncommitted changes when both people edit the same working directory.
-4. Commit your work on your task branch and open a pull request. Review changed files, run relevant checks and merge one overlapping change at a time. Pull the integrated branch before starting or rebasing the next task. Never use `git reset --hard` or force push to resolve an overlap.
+4. Leave commits, pushes and pull requests to the user unless explicitly requested. Review changed files, run relevant checks and merge one overlapping change at a time. Pull the integrated branch before starting or rebasing the next task. Never use `git reset --hard` or force push to resolve an overlap.
 5. Update your own contributor note with date, task ID, changed files, result, checks and PR/commit reference. Mark the board row `Done` after integration. The board is a coordination aid; Git commits and PRs are the permanent record.
 
 ### Entry to copy into your personal note

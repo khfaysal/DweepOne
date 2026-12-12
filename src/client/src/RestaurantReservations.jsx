@@ -21,12 +21,13 @@ function ReservationForm({ restaurant, user, onBooked }) {
     event.preventDefault()
     const values = Object.fromEntries(new FormData(event.currentTarget))
     values.quantity = 1
+    values.guests = Number(values.guests)
     setBusy(true); setError('')
     try {
       if (!checked) {
         const query = new URLSearchParams({ ...values, restaurantId: restaurant._id, view: 'availability' })
         // Guest contact details stay in the POST body, never in availability URLs.
-        query.delete('guest'); query.delete('contact')
+        query.delete('guest'); query.delete('contact'); query.delete('guests')
         const result = await request('table-reservations?' + query)
         token.current = crypto.randomUUID()
         setTables([])
@@ -45,6 +46,7 @@ function ReservationForm({ restaurant, user, onBooked }) {
     <fieldset disabled={busy || Boolean(confirmation)}>
       <label>Your name<input name="guest" required maxLength="100" defaultValue={user.name} autoComplete="name" /></label>
       <label>Phone or email<input name="contact" required maxLength="150" defaultValue={user.email} /></label>
+      <label>Number of guests / seats needed<input name="guests" type="number" min="1" max="1000" defaultValue="1" required/></label>
       <label>Date<input name="date" type="date" min={today()} required /></label>
       <label>From (Dhaka)<input name="start" type="time" min={opens} max={closes} required /></label>
       <label>Until (Dhaka)<input name="end" type="time" min={opens} max={closes} required /></label>
@@ -54,13 +56,13 @@ function ReservationForm({ restaurant, user, onBooked }) {
       <p className="restaurant-booking-summary">{tables.length ? `Tables ${tables.join(', ')}` : 'Select tables'} at {restaurant.name} on {checked.date}, {checked.start}–{checked.end} (Dhaka).</p>
       <button type="button" disabled={busy} onClick={() => { setChecked(null); setTables([]) }}>Refresh availability</button>
     </div>}
-    {!confirmation && <button disabled={busy || Boolean(checked && !tables.length)} type="submit">{busy ? 'Please wait…' : checked ? 'Confirm selected tables' : 'Check available tables'}</button>}
+    {!confirmation && <button disabled={busy || Boolean(checked && !tables.length)} type="submit">{busy ? 'Please wait…' : checked ? 'Request selected tables' : 'Check available tables'}</button>}
     {error && <p role="alert">{error}</p>}
-    {confirmation && <div role="status"><p><strong>Reservation confirmed.</strong> Tables {confirmation.tables?.join(', ')}, {confirmation.date}, {confirmation.start}–{confirmation.end} (Dhaka). Your restaurant has been notified.</p><small>Reference: {confirmation._id}</small><button type="button" onClick={() => setConfirmation(null)}>Make another reservation</button></div>}
+    {confirmation && <div role="status"><p><strong>Request sent — awaiting restaurant confirmation.</strong> Tables {confirmation.tables?.join(', ')}, {confirmation.date}, {confirmation.start}–{confirmation.end} (Dhaka). Your restaurant has been notified. This request does not hold a table until the owner confirms.</p><small>Reference: {confirmation._id}</small><button type="button" onClick={() => setConfirmation(null)}>Make another reservation</button></div>}
   </form>
 }
 
-export default function RestaurantReservations({ restaurantId } = {}) {
+export default function RestaurantReservations({ restaurantId, historyOnly = false } = {}) {
   const [restaurants, setRestaurants] = useState([])
   const [user, setUser] = useState(null)
   const [loaded, setLoaded] = useState(false)
@@ -73,20 +75,23 @@ export default function RestaurantReservations({ restaurantId } = {}) {
   useEffect(() => {
     let active = true
     setError('')
-    Promise.all([request('table-reservations?view=restaurants'), request('auth')]).then(([data, auth]) => {
+    Promise.all([historyOnly ? Promise.resolve({ restaurants: [] }) : request('table-reservations?view=restaurants'), request('auth')]).then(([data, auth]) => {
       if (active) { setRestaurants(data.restaurants); setUser(auth.user); setLoaded(true) }
     }).catch(error => { if (active) { setError(error.message); setLoaded(true) } })
     return () => { active = false }
-  }, [version])
+  }, [version, historyOnly])
   useEffect(() => {
     if (!user) return
     let active = true
-    request('table-reservations?view=mine').then(data => { if (active) { setMine(data); setBookingError('') } })
+    const load = () => request('table-reservations?view=mine').then(data => { if (active) { setMine(data); setBookingError('') } })
       .catch(error => { if (active) setBookingError(error.message) })
-    return () => { active = false }
+    load()
+    const timer = window.setInterval(load, 30000)
+    return () => { active = false; window.clearInterval(timer) }
   }, [user, version])
   const restaurant = restaurantId ? restaurants.find(row => row._id === restaurantId) : null
   return <section className="stay-category restaurant-reservations" aria-label={restaurantId ? 'Restaurant details and reservations' : 'Restaurant reservations'}>
+    {!historyOnly && <>
     {!restaurantId && <header><span className="stay-category-icon"><Icon name="restaurant" size={29}/></span><div><h2 id="restaurant-reservations-title">Restaurant reservations</h2><p>Choose a restaurant to see its details and reserve a table.</p></div></header>}
     {!loaded && <p role="status">Loading restaurants…</p>}
     {error && <p role="alert">{error} <button onClick={refresh}>Try again</button></p>}
@@ -101,9 +106,11 @@ export default function RestaurantReservations({ restaurantId } = {}) {
       <div className="restaurant-detail-columns"><section><h2>Restaurant information</h2><dl>{restaurant.booking && <><dt>Total tables</dt><dd>{restaurant.booking.count}</dd></>}<dt>Booking hours (Dhaka)</dt><dd>{restaurant.booking ? `${restaurant.booking.opens}–${restaurant.booking.closes}` : 'Hours not provided yet'}</dd><dt>Location</dt><dd>{restaurant.location || 'Location not provided'}</dd>{restaurant.contact && <><dt>Contact</dt><dd>{restaurant.contact}</dd></>}</dl><ListingLocation property={restaurant}/></section>
       <section><h2>Reserve your tables</h2><ReservationForm restaurant={restaurant} user={user} onBooked={refresh}/></section></div>
     </div>}
-    {user && <div className="restaurant-my-bookings"><h3>Your table reservations</h3>{bookingError && <p role="alert">{bookingError}</p>}{!mine.records.length && <p>No table reservations yet.</p>}
-      {mine.records.map(booking => <article key={booking._id}><h4>{booking.restaurantName}</h4><p>{booking.tables?.length ? 'Tables ' + booking.tables.join(', ') : booking.quantity + ' table(s)'} · {booking.date} · {booking.start}–{booking.end} (Dhaka)</p><strong>{booking.status}</strong>
-        {booking.status === 'confirmed' && Date.parse(booking.date + 'T' + booking.start + ':00+06:00') > Date.now() && <button disabled={busy} onClick={async () => {
+    </>}
+    {historyOnly && error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
+    {user && <div className="restaurant-my-bookings"><h3>Your table reservations</h3><p>Updates refresh every 30 seconds. <a href="#/account">View other service requests</a></p>{bookingError && <p role="alert">{bookingError}</p>}{!mine.records.length && <p>No table reservations yet.</p>}
+      {mine.records.map(booking => <article key={booking._id}><h4>{booking.restaurantName}</h4><p>{booking.tables?.length ? 'Tables ' + booking.tables.join(', ') : booking.quantity + ' table(s)'} · {booking.date} · {booking.start}–{booking.end} (Dhaka)</p><strong>{booking.status === 'pending' ? 'Awaiting restaurant confirmation' : booking.status}</strong>{booking.reply && <p>Restaurant reply: {booking.reply}</p>}
+        {['pending', 'confirmed'].includes(booking.status) && Date.parse(booking.date + 'T' + booking.start + ':00+06:00') > Date.now() && <button disabled={busy} onClick={async () => {
           if (!window.confirm('Cancel this table reservation?')) return
           setBusy(true)
           try { await request('table-reservations', { action: 'cancel', bookingId: booking._id }); refresh() } catch (error) { setBookingError(error.message) } finally { setBusy(false) }

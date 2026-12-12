@@ -1,8 +1,8 @@
 import { tableLabels } from '../../shared/restaurant-tables.js'
 import { requireRole } from '../auth.js'
 import { transaction } from '../database.js'
-import { endpoint, HttpError } from '../http.js'
-import { businesses, id, page } from '../platform.js'
+import { endpoint, HttpError, textField } from '../http.js'
+import { businesses, id, page, numberValue } from '../platform.js'
 import { restaurantTables, tableReservations, tableSettings, tableRequest, guestFields, selectedTables, tableAvailability, remainingTables, peakTables, minutes, dhakaDate } from '../table-reservations.js'
 
 export default endpoint(['GET', 'POST'], async (req, res) => {
@@ -68,12 +68,33 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
     })
     return res.status(200).json({ saved: true })
   }
+  if (vendor && ['confirm', 'decline'].includes(input.action)) {
+    const reply = textField(input.reply, 'reply to the guest', 1500)
+    await transaction(async session => {
+      const booking = await reservations.findOne({ _id: id(input.bookingId), ownerId: userId, status: 'pending' }, { session })
+      if (!booking) throw new HttpError(409, 'Select a pending reservation.')
+      const config = await configs.findOneAndUpdate({ _id: userId }, { $inc: { revision: 1 } }, { session, returnDocument: 'after' })
+      if (input.action === 'confirm') {
+        tableRequest(booking)
+        const restaurant = await businessesTable.findOneAndUpdate({ ownerId: userId, category: 'restaurant', status: 'approved' }, { $inc: { bookingRevision: 1 } }, { session, returnDocument: 'after' })
+        if (!restaurant) throw new HttpError(409, 'This restaurant is no longer available.')
+        const rows = await reservations.find({ ownerId: userId, date: booking.date, status: 'confirmed' }, { session }).toArray()
+        const available = new Set(tableAvailability(config, rows, booking).filter(table => table.available).map(table => table.label))
+        if (booking.tables.some(label => !available.has(label)) || remainingTables(config, rows, booking) < booking.quantity) throw new HttpError(409, 'Selected tables are no longer available. Decline this request and ask the guest to choose another time or table.')
+      }
+      const changed = await reservations.updateOne({ _id: booking._id, ownerId: userId, status: 'pending' }, { $set: {
+        status: input.action === 'confirm' ? 'confirmed' : 'declined', reply, vendorReadAt: new Date(), updatedAt: new Date(),
+      } }, { session })
+      if (!changed.matchedCount) throw new HttpError(409, 'This request has changed. Refresh and try again.')
+    })
+    return res.status(200).json({ saved: true })
+  }
   if (input.action === 'cancel') {
     const filter = { _id: id(input.bookingId), [vendor ? 'ownerId' : 'customerId']: userId }
     await transaction(async session => {
       const booking = await reservations.findOne(filter, { session })
-      if (!booking || booking.status !== 'confirmed') throw new HttpError(409, 'Select a confirmed reservation.')
-      if (Date.parse(booking.date + 'T' + booking.start + ':00+06:00') <= Date.now()) throw new HttpError(409, 'This reservation has already started.')
+      if (!booking || !['pending', 'confirmed'].includes(booking.status)) throw new HttpError(409, 'Select a pending or confirmed reservation.')
+      if (booking.status === 'confirmed' && Date.parse(booking.date + 'T' + booking.start + ':00+06:00') <= Date.now()) throw new HttpError(409, 'This reservation has already started.')
       await configs.updateOne({ _id: booking.ownerId }, { $inc: { revision: 1 } }, { session })
       await reservations.updateOne(filter, { $set: { status: 'cancelled', vendorReadAt: vendor ? new Date() : null, updatedAt: new Date() } }, { session })
     })
@@ -82,7 +103,7 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
   if (vendor || input.action !== 'reserve') throw new HttpError(400, 'Unknown reservation action.')
   const ownerId = id(input.restaurantId)
   const tables = selectedTables(input.tables)
-  const entry = { ...tableRequest({ ...input, quantity: tables.length }), ...guestFields(input), tables }
+  const entry = { ...tableRequest({ ...input, quantity: tables.length }), ...guestFields(input), tables, guests: numberValue(input.guests ?? tables.length, 'number of guests', 1, 1000) }
   if (typeof input.requestId !== 'string' || !/^[a-f0-9-]{36}$/i.test(input.requestId)) throw new HttpError(400, 'A reservation reference is required.')
   const booking = await transaction(async session => {
     const config = await configs.findOneAndUpdate({ _id: ownerId }, { $inc: { revision: 1 } }, { session, returnDocument: 'after' })
@@ -98,7 +119,7 @@ export default endpoint(['GET', 'POST'], async (req, res) => {
     const rows = await reservations.find({ ownerId, date: entry.date, status: 'confirmed' }, { session }).toArray()
     const available = new Set(tableAvailability(config, rows, entry).filter(table => table.available).map(table => table.label))
     if (entry.tables.some(label => !available.has(label)) || remainingTables(config, rows, entry) < entry.quantity) throw new HttpError(409, 'One or more selected tables are no longer available. Check tables again and choose another table or time.')
-    const record = { ...entry, ownerId, customerId: userId, restaurantName: restaurant.name, status: 'confirmed', requestId: input.requestId, vendorReadAt: null, createdAt: new Date() }
+    const record = { ...entry, ownerId, customerId: userId, restaurantName: restaurant.name, status: 'pending', requestId: input.requestId, vendorReadAt: null, createdAt: new Date() }
     const { insertedId } = await reservations.insertOne(record, { session })
     return { ...record, _id: insertedId }
   })

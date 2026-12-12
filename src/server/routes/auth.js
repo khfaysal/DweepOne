@@ -1,3 +1,4 @@
+import { handleGoogleAuth } from '../google-auth.js'
 import { findAccount, updateAccount } from '../account-storage.js'
 import { id } from '../platform.js'
 import { digest, formatOf, InputError, maxBytes, uploadAsset } from '../images.js'
@@ -7,6 +8,7 @@ import { endpoint, HttpError } from '../http.js'
 
 export default endpoint(['GET', 'POST'], async (req, res) => {
   sessionPanel(req)
+  if ((req.method === 'GET' && req.query.view === 'google') || (req.method === 'POST' && ['google-challenge', 'google', 'google-link'].includes(req.body.action))) return handleGoogleAuth(req, res)
   if (req.method === 'GET' && req.query.view === 'profile') {
     const user = await requireRole(req, 'customer')
     const record = await findAccount({ _id: id(user.id), role: 'customer' }, { projection: { photo: 1 } })

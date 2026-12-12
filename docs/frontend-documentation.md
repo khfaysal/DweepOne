@@ -21,6 +21,10 @@ November 2026 PlasticLoop addition: The team has proposed a small historical geo
 
 SMART SAINT MARTIN  |  REVISED CAPSTONE DOCUMENTATION
 
+### Ride banner photograph (2026-12-06)
+
+`src/client/src/assets/ride-banner.jpg` uses [Man Cycling on a Sandy Beach by the Sea](https://www.pexels.com/photo/man-cycling-on-a-sandy-beach-by-the-sea-33629176/) by PhotoByMau, under the [Pexels license](https://www.pexels.com/license/). Downloaded at 1600 pixels wide. The source records a Canon EOS 5D Mark IV photograph taken on 2022-08-27; no AI generation was used. This is illustrative stock photography, not verified imagery of Saint Martin’s Island. The existing Ride banner layout and overlay are retained.
+
 Executive Summary
 
 Smart Saint Martin is a proposed bilingual, mobile-friendly web platform for Saint Martin’s Island, Bangladesh. It combines a selective interactive 3D geographic representation of the island, resort reservations, bicycle rental and photography/scuba experience bookings, geotagged waste reporting, verified travel notices, and offline-accessible emergency contacts. The revised capstone prioritizes four functional modules and two lightweight supporting features, while deferring complex environmental monitoring and live integrations to future releases.
@@ -729,3 +733,11 @@ Appendix B. Basis and Editorial Notes
 This document consolidates and revises the six original Smart Saint Martin planning documents (formal proposal; introduction; SRS/use cases; module architecture; database design; objectives/methodology/scope). The four-core/two-supporting scope, postponement of EcoCapacity and other environmental dashboards, deferral of drone filming, and retention of scuba diving reflect subsequent project decisions. Suggested extra fields, acceptance tests and detailed milestone allocation are proposed refinements requiring supervisor approval.
 
 SMART SAINT MARTIN  |  REVISED CAPSTONE DOCUMENTATION
+
+### Service booking requests (2026-12-06)
+
+Stay, Food & Drinks, Rides and Sea Experiences expose public listing contacts and a Contact & book request form. Client accounts now open My bookings; vendors receive requests and send decisions/replies in Reservations. Named table bookings also require vendor confirmation. See [service booking requests](service-booking-requests.md) for availability rules, persistence and verification.
+
+### Client account entry (2026-12-06)
+
+The dashboard now has a visible Sign in link at the top right, with the Bay of Bengal note moved below the header. Signed-in customers see My account, which opens their booking requests and owner replies. The existing email/password login accepts Gmail addresses. Continue with Google is implemented for clients and requires a configured GOOGLE_CLIENT_ID; existing accounts can connect Google explicitly from My account. See [panel deployment troubleshooting](panels.md#client-sign-in-and-missing-contact-controls) for local/production differences.

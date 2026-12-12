@@ -58,7 +58,7 @@ export async function limitAttempts(req, action, email) {
   const address = process.env.VERCEL === '1'
     ? req.headers['x-vercel-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress
     : req.socket?.remoteAddress
-  for (const [scope, value, limit] of [['ip', address || 'unknown', 60], ['email', email, 12]]) {
+  for (const [scope, value, limit] of [['ip', address || 'unknown', 60], ...(email ? [['email', email, 12]] : [])]) {
     const _id = hash([action, scope, value, window].join(':'))
     const result = await counters.findOneAndUpdate({ _id }, { $inc: { count: 1 }, $setOnInsert: { expiresAt } },
       { upsert: true, returnDocument: 'after' })

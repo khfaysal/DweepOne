@@ -37,19 +37,22 @@ test('client tables are atomic, scoped, idempotent and notify the owning restaur
   const date = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10)
   const input = { action: 'reserve', restaurantId: owner.id, date, start: '19:00', end: '20:00', quantity: 2, tables: ['A1', 'A2'], guest: 'Guest', contact: 'guest@example.org', requestId: randomUUID() }
   const results = await Promise.all([post(handler, input, first.cookie), post(handler, { ...input, requestId: randomUUID() }, second.cookie)])
-  assert.deepEqual(results.map(result => result.code).sort(), [200, 409])
-  const winner = results[0].code === 200 ? first : second
-  const confirmed = results.find(result => result.code === 200).body.booking
+  assert.deepEqual(results.map(result => result.code).sort(), [200, 200])
+  assert.ok(results.every(result => result.body.booking.status === 'pending'))
+  const decisions = await Promise.all(results.map(result => vendorPost({ action: 'confirm', bookingId: result.body.booking._id, reply: 'Your seats are ready.' })))
+  assert.deepEqual(decisions.map(result => result.code).sort(), [200, 409])
+  const winner = decisions[0].code === 200 ? first : second
+  const confirmed = results[decisions[0].code === 200 ? 0 : 1].body.booking
   const retry = await post(handler, { ...input, requestId: confirmed.requestId }, winner.cookie)
   assert.equal(retry.body.booking._id, confirmed._id)
-  assert.equal(await db.collection('tableReservations').countDocuments(), 1)
+  assert.equal(await db.collection('tableReservations').countDocuments(), 2)
   assert.equal((await call(handler, { query: { view: 'vendor' }, cookie: owner.cookie })).body.unread, 1)
   assert.equal((await call(handler, { query: { view: 'vendor' }, cookie: other.cookie })).body.unread, 0)
   assert.equal((await vendorPost({ action: 'cancel', bookingId: confirmed._id }, other.cookie)).code, 409)
   assert.equal((await vendorPost({ action: 'settings', count: 1, opens: '10:00', closes: '22:00' })).code, 409)
   assert.equal((await vendorPost({ action: 'read', bookingId: confirmed._id })).code, 200)
-  assert.equal((await call(handler, { query: { view: 'vendor' }, cookie: owner.cookie })).body.unread, 0)
-  assert.equal((await post(handler, { action: 'cancel', bookingId: confirmed._id }, winner.cookie)).code, 200)
   assert.equal((await call(handler, { query: { view: 'vendor' }, cookie: owner.cookie })).body.unread, 1)
+  assert.equal((await post(handler, { action: 'cancel', bookingId: confirmed._id }, winner.cookie)).code, 200)
+  assert.equal((await call(handler, { query: { view: 'vendor' }, cookie: owner.cookie })).body.unread, 2)
   assert.equal((await post(handler, { ...input, requestId: randomUUID() }, first.cookie)).code, 200)
 })

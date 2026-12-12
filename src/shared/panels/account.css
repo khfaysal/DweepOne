@@ -118,3 +118,7 @@
   .portal-particles { display: none; }
   .portal-form-side input, .portal-form-side button { transition: none; }
 }
+
+.google-signin { margin: 20px 0; min-width: 0; }
+.google-signin-button { min-height: 44px; max-width: 100%; }
+.account-divider { color: #5c7470; font-size: .875rem; text-align: center; }
