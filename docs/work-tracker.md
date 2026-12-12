@@ -104,6 +104,10 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 
 | T-053 | Highlight homepage service choices with clear actions and visible mobile cards | Codex | `dev` | `src/client/src/main.jsx` (service dock only; preserve T-052), `src/client/src/service-dock.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; 116 tests passed, 5 database skips; all-panel build and routing passed; browser visual review pending (host unavailable); preserves T-052; remote fetched; uncommitted | 2026-12-12 | — |
 
+| T-054 | Replace homepage process section with public island-history carousel and dedicated admin photo section | Codex | `dev` | `src/client/src/main.jsx`, `src/client/src/PlasticLoopHistory.jsx`, `src/client/src/island-history.css`, `src/super-admin/PlasticLoopHistory.jsx`, `src/super-admin/SuperAdminPanel.jsx`, `src/shared/island-history.js`, `src/server/plasticloop-history.js`, `src/server/routes/admin-plasticloop-history.js`, `tests/plasticloop-history.test.js`, `docs/plasticloop-geography.md`, `docs/work-tracker.md` | Review; 117 tests passed, 5 database skips; build/routing passed; live upload and browser review pending; remote fetched; no seeded photos; uncommitted | 2026-12-12 | — |
+
+| T-055 | Expose carousel photo upload prominently on super admin Home | Codex | `dev` | `src/super-admin/SuperAdminPanel.jsx` (Home card and history rendering), `src/super-admin/PlasticLoopHistory.jsx` (upload instructions), `docs/plasticloop-geography.md`, `docs/work-tracker.md`; follows T-054 | Review; 4 history tests, all-panel build and routing passed; live upload/browser review pending; uncommitted | 2026-12-12 | — |
+
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
 ## Daily coordination
