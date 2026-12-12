@@ -118,6 +118,8 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 
 | T-060 | Add varied carousel photo transitions | Codex | `dev` | `src/client/src/PlasticLoopHistory.jsx`, `src/client/src/island-history.css`, carousel docs | Review; three eased photo transitions with fade added; seven carousel tests and all-panel production build passed; browser visual verification pending; no commit or push | 2026-12-12 | — |
 
+| T-061 | Edit published carousel photos from compact list | Codex | `dev` | Admin carousel UI/CSS, shared edit field helper, history tests and docs | Review; compact inline editor added using revision-checked save/replace; published status and legacy metadata preserved; eight carousel tests and all-panel build passed; live browser/upload check pending; no commit or push | 2026-12-12 | — |
+
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
 ## Daily coordination

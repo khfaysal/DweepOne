@@ -8,3 +8,18 @@ export function historyPhotoDate(entry) {
   }
   return entry.acquisitionDate || (entry.year ? String(entry.year) : '')
 }
+
+// Keep legacy exact dates and credits when only the tagline is edited.
+export function historyEditFields(entry, values) {
+  const previousMonth = entry.acquisitionDate?.slice(0, 7) || ''
+  const changedMonth = values.acquisitionDate !== previousMonth
+  const acquisitionDate = changedMonth ? values.acquisitionDate : (entry.acquisitionDate || '')
+  return {
+    title: values.title,
+    description: entry.description === entry.title ? values.title : entry.description,
+    year: changedMonth ? (acquisitionDate ? Number(acquisitionDate.slice(0, 4)) : null) : entry.year,
+    acquisitionDate,
+    source: entry.source || '',
+    displayOrder: entry.displayOrder,
+  }
+}
