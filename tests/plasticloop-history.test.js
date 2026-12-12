@@ -98,3 +98,26 @@ test('photo month is stored without an invented day and validated before upload'
   }
   assert.equal(uploads, 1)
 })
+
+
+test('compact photo edits preserve publication metadata, exact dates and credits', async () => {
+  const { historyEditFields } = await import('../src/shared/island-history.js')
+  const entry = { ...fields, published: true, revision: 3, url: 'https://example.invalid/photo.jpg' }
+  const changed = historyEditFields(entry, { title: 'New tagline', acquisitionDate: '1998-04' })
+  assert.equal(changed.acquisitionDate, '1998-04-12')
+  assert.equal(changed.description, fields.description)
+  assert.equal(changed.source, fields.source)
+  assert.equal(changed.displayOrder, fields.displayOrder)
+  assert.equal(changed.published, undefined)
+  assert.equal(changed.url, undefined)
+  assert.equal(historyFields(changed).title, 'New tagline')
+  const month = historyEditFields(entry, { title: entry.title, acquisitionDate: '2001-05' })
+  assert.equal(month.year, 2001)
+  assert.equal(historyFields(month).acquisitionDate, '2001-05')
+  const undated = historyEditFields(entry, { title: entry.title, acquisitionDate: '' })
+  assert.equal(historyFields(undated).year, null)
+  const yearOnly = historyEditFields({ ...entry, acquisitionDate: '' }, { title: entry.title, acquisitionDate: '' })
+  assert.equal(yearOnly.year, 1998)
+  const simple = historyEditFields({ ...entry, description: entry.title }, { title: 'New tagline', acquisitionDate: '1998-04' })
+  assert.equal(simple.description, 'New tagline')
+})

@@ -1,4 +1,4 @@
-import { historyPhotoLimit, historyPhotoDate } from '../shared/island-history.js'
+import { historyPhotoLimit, historyPhotoDate, historyEditFields } from '../shared/island-history.js'
 import { useRef, useState } from 'react'
 import { request } from '../shared/request'
 import { ActionForm, Field, Notice, useData } from '../shared/panels/Workspace'
@@ -16,7 +16,42 @@ async function selectedImage(file) {
 
 import './plasticloop-history.css'
 
+function PhotoEditor({ entry, refresh, close, setBusy }) {
+  const [preview, setPreview] = useState(null)
+  const [error, setError] = useState('')
+  const selection = useRef(0)
+  return <div className="history-admin-edit history-admin-editor">
+    <ActionForm label="Save changes" submit={async (values, form) => {
+      setBusy(true)
+      try {
+        const dataUrl = await selectedImage(form.elements.photo.files?.[0])
+        await request('admin-plasticloop-history', {
+          ...historyEditFields(entry, values), action: dataUrl ? 'replace' : 'save',
+          id: entry._id, revision: entry.revision, ...(dataUrl ? { data: dataUrl.split(',')[1] } : {}),
+        })
+        refresh(); close()
+      } finally { setBusy(false) }
+    }}>
+      <div className="history-admin-upload"><div className="history-admin-preview"><img src={preview || entry.url} alt="Carousel photo preview"/></div><div>
+        <Field label="Photo tagline" name="title" maxLength="120" defaultValue={entry.title}/>
+        <Field label="Photo month and year (optional)" name="acquisitionDate" type="month" min="1850-01" max={new Date().toISOString().slice(0, 7)} required={false} defaultValue={entry.acquisitionDate?.slice(0, 7) || ''}/>
+        {entry.year && !entry.acquisitionDate && <small>Current date: {entry.year} (year only). Leave blank to keep it.</small>}
+        <Field label="Replace photo (optional)"><input name="photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={async event => {
+          const current = ++selection.current
+          setPreview(null); setError('')
+          try { const next = await selectedImage(event.target.files?.[0]); if (selection.current === current) setPreview(next) }
+          catch (failure) { if (selection.current === current) setError(failure.message) }
+        }}/></Field>
+        <small>JPEG, PNG or WebP · up to 3 MiB. Leave empty to keep the current photo.</small>
+      </div></div>
+      <div className="ws-actions"><button type="button" onClick={close}>Cancel</button></div>
+    </ActionForm>
+    {error && <p role="alert">{error}</p>}
+  </div>
+}
+
 function PhotoRow({ entry, refresh }) {
+  const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function action(name) {
@@ -27,8 +62,9 @@ function PhotoRow({ entry, refresh }) {
   return <li className="history-admin-row">
     <img src={entry.url} alt={entry.description || entry.title} loading="lazy"/>
     <div className="history-admin-summary"><strong>{entry.title}</strong><small>{entry.published ? 'Published' : 'Not published'}{historyPhotoDate(entry) ? ` · ${historyPhotoDate(entry)}` : ''}</small>{error && <p role="alert">{error}</p>}</div>
-    <div className="ws-actions"><button type="button" disabled={busy} onClick={() => action(entry.published ? 'unpublish' : 'publish')}>{entry.published ? 'Unpublish' : 'Publish'}</button>
-      <button type="button" disabled={busy} onClick={() => { if (window.confirm('Delete this carousel photo?')) action('delete') }}>Delete</button></div>
+    <div className="ws-actions"><button type="button" disabled={busy} aria-expanded={editing} onClick={() => setEditing(value => !value)}>{editing ? 'Close editor' : 'Edit'}</button><button type="button" disabled={busy || editing} onClick={() => action(entry.published ? 'unpublish' : 'publish')}>{entry.published ? 'Unpublish' : 'Publish'}</button>
+      <button type="button" disabled={busy || editing} onClick={() => { if (window.confirm('Delete this carousel photo?')) action('delete') }}>Delete</button></div>
+    {editing && <PhotoEditor entry={entry} refresh={refresh} close={() => setEditing(false)} setBusy={setBusy}/>}
   </li>
 }
 
