@@ -100,6 +100,10 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 
 | T-051 | Move admin Travel Notice immediately before PlasticLoop; client unchanged | Codex | `dev` | `src/super-admin/SuperAdminPanel.jsx` (navigation order only, following T-050), `docs/travel-notices.md`, `docs/work-tracker.md` | Review; 5 notice tests and all-panel production build passed; client unchanged; uncommitted | 2026-12-12 | — |
 
+| T-052 | Animate existing hero scene and host optimized video on Cloudinary | Codex | `dev` | `src/client/src/HeroScene.jsx`, `src/client/src/hero-scene.css`, `src/client/src/hero-video.json`, `src/client/src/main.jsx` (hero background), `scripts/render-hero-motion.py`, `scripts/upload-hero-video.mjs`, `src/client/src/assets/saint-martin-hero-poster.webp`, `docs/hero-motion.md`, `docs/work-tracker.md` | Review; Cloudinary desktop/mobile video delivery and MP4 decoding/fast-start verified; 116 tests passed, 5 skipped; build/routing passed; browser host unavailable; remote fetched, gh unavailable; uncommitted | 2026-12-12 | — |
+
+| T-053 | Highlight homepage service choices with clear actions and visible mobile cards | Codex | `dev` | `src/client/src/main.jsx` (service dock only; preserve T-052), `src/client/src/service-dock.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; 116 tests passed, 5 database skips; all-panel build and routing passed; browser visual review pending (host unavailable); preserves T-052; remote fetched; uncommitted | 2026-12-12 | — |
+
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
 ## Daily coordination

@@ -1,3 +1,4 @@
+import HeroScene from './HeroScene'
 import { TravelNotices } from './TravelNotices'
 import ClientAccountLink from './ClientAccountLink'
 import { Account } from '../../shared/panels/Account'
@@ -20,7 +21,7 @@ import { accountLink } from '../../shared/links'
 import { Icon, Mark } from '../../shared/Brand'
 import { lazy, StrictMode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import heroImage from './assets/saint-martin-hero.png'
+import heroImage from './assets/saint-martin-hero-poster.webp'
 import ferryImage from './assets/passenger-ferry.png'
 import { providerDirectory } from './providerData'
 import manifest from './image-manifest.json'
@@ -218,6 +219,7 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
         ? Math.min(height, window.innerHeight - top)
         : 0
       root.style.setProperty('--service-clearance', `${clearance}px`)
+      root.style.setProperty('--service-dock-height', `${height}px`)
 
     }
     const observer = new ResizeObserver(updateClearance)
@@ -232,18 +234,19 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
       window.removeEventListener('scroll', updateClearance)
       window.removeEventListener('resize', updateClearance)
       root.style.removeProperty('--service-clearance')
+      root.style.removeProperty('--service-dock-height')
     }
   }, [])
   const dock = primaryServiceIds.map((id) => categories.find((category) => category.id === id))
   const dockDetails = {
-    stay: { detail: 'Rooms & places to stay', action: 'Find a stay' },
-    eat: { detail: 'Meals & restaurants', action: 'Explore food' },
-    ride: { detail: 'Transport around the island', action: 'Find a ride' },
-    water: { detail: 'Activities on the water', action: 'Explore activities' },
-    transfer: { detail: 'Boat travel & visitor arrivals', action: 'Open SeaRoute' },
+    stay: { title: 'Places to stay', detail: 'Find a room for your island getaway.', action: 'Explore stays' },
+    eat: { title: 'Food & drinks', detail: 'Discover restaurants and local flavours.', action: 'Find food' },
+    ride: { title: 'Island rides', detail: 'Explore ways to get around the island.', action: 'Find a ride' },
+    water: { title: 'Sea activities', detail: 'Discover experiences out on the water.', action: 'Explore activities' },
+    transfer: { title: 'Boat travel', detail: 'Explore sea routes and arrival updates.', action: 'View SeaRoute' },
   }
   return <section ref={bannerRef} className={`landing ${loaded ? 'is-loaded' : ''}`} id="home">
-    <img className="scene-photo" {...heroSource} alt="Aerial view of Saint Martin's Island, Bangladesh at golden hour" onLoad={() => setLoaded(true)} /><div className="scene-grade" /><img className="scene-foreground" {...heroSource} alt="" aria-hidden="true" /><div className="scene-vignette" /><div className="grain" />
+    <HeroScene image={heroSource} onLoad={() => setLoaded(true)}/>
     <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#/island-explorer" onClick={() => setMenuOpen(false)}>Island Explorer</a><a href="#waste-report" onClick={() => setMenuOpen(false)}>Plastic Loop</a><a href="#/account" onClick={() => setMenuOpen(false)}>My bookings</a><a href="#/travel-notices" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><ClientAccountLink/><aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
     <section className="hero-copy"><h1>Your island,<br /><em>beautifully connected.</em></h1></section>
     <div className="hero-explorer-stack">
@@ -253,11 +256,11 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
     </a>
     <VisitorCount />
     </div>
-    <section className="service-dock" aria-label="Featured island services">
-      <div className="dock-label"><span>START HERE</span><strong>What would you like to do?</strong><small>Choose a service to explore.</small><span className="dock-swipe-hint">Swipe to see more</span></div>
-      <div className="services">{dock.map((service, index) => <button key={service.id} data-service={service.id} style={{ '--dock-order': index }} type="button" onClick={() => onCategory(service.id)}>
-        <span className="dock-service-icon" aria-hidden="true"><Icon name={service.icon} size={26} /></span>
-        <span className="dock-service-copy"><strong>{serviceNames[service.id]}</strong><em>{dockDetails[service.id].detail}</em></span>
+    <section className="service-dock" aria-labelledby="service-dock-title">
+      <div className="dock-label"><span className="dock-eyebrow"><i aria-hidden="true"/> START HERE</span><h2 id="service-dock-title">Your island.<br/>Your next adventure.</h2><p>Stay, eat, ride or explore.<br/>What would you like to do?</p></div>
+      <div className="services">{dock.map((service) => <button key={service.id} data-service={service.id} type="button" onClick={() => onCategory(service.id)}>
+        <span className="dock-service-top" aria-hidden="true"><span className="dock-service-icon"><Icon name={service.icon} size={26} /></span><span className="dock-service-arrow">↗</span></span>
+        <span className="dock-service-copy"><strong>{dockDetails[service.id].title}</strong><em>{dockDetails[service.id].detail}</em></span>
         <span className="dock-service-action">{dockDetails[service.id].action}</span>
       </button>)}</div>
     </section>

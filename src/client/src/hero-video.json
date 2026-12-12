@@ -1,0 +1,12 @@
+{
+  "desktop": "https://res.cloudinary.com/dxj8esfzy/video/upload/v1797072317/dweep/hero/saint-martin-motion-caddf14250185cf3a81a.mp4",
+  "mobile": "https://res.cloudinary.com/dxj8esfzy/video/upload/c_scale,q_auto:good,vc_h264,w_960/v1797072317/dweep/hero/saint-martin-motion-caddf14250185cf3a81a.mp4",
+  "publicId": "dweep/hero/saint-martin-motion-caddf14250185cf3a81a",
+  "width": 1440,
+  "height": 810,
+  "duration": 8,
+  "bytes": 1677989,
+  "mobileBytes": 553918,
+  "kind": "cinemagraph",
+  "source": "Existing saint-martin-hero.png; procedural water and canopy motion, not filmed footage."
+}
