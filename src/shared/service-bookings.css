@@ -7,11 +7,20 @@
 .service-booking button:disabled, .service-request-inbox button:disabled { opacity: .55; cursor: not-allowed; }
 .service-booking a, .service-request-inbox a { color: #245c4d; text-decoration: underline; }
 .service-booking :focus-visible, .service-request-inbox :focus-visible { outline: 3px solid #438d70; outline-offset: 3px; }
-.service-request-inbox { margin: 24px 0; overflow-wrap: anywhere; }
+.service-request-inbox { margin: 24px 0; min-width: 0; overflow-wrap: anywhere; }
 .service-request-card { padding: 20px; margin-top: 18px; border: 1px solid #dbe5dd; border-radius: 12px; background: #fff; }
 .service-request-card h3 { margin-top: 0; }
+.service-request-card > p { margin: .35rem 0; line-height: 1.5; }
+.service-request-card > small { display: block; margin-top: .65rem; }
 .service-request-message { white-space: pre-wrap; }
-.service-request-actions { display: grid; gap: 12px; margin-top: 16px; }
+.service-request-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 16px; }
+.service-request-actions > label { width: 100%; }
+.service-request-actions textarea { display: block; min-height: 5.5rem; resize: vertical; }
 .service-request-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .service-request-actions .service-request-check { display: flex; align-items: flex-start; gap: 10px; }
-.service-request-check input { width: auto; flex: 0 0 auto; margin-top: 4px; }
+.ws .service-request-check input[type="checkbox"] { width: 1.1rem; height: 1.1rem; min-height: 0; padding: 0; flex: 0 0 1.1rem; margin: 3px 0 0; accent-color: #245c4d; }
+@media (max-width: 600px) {
+  .service-request-card { padding: 16px; }
+  .service-request-buttons { width: 100%; }
+  .service-request-buttons button { flex: 1 1 10rem; }
+}

@@ -219,27 +219,15 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
   useEffect(() => {
     const services = bannerRef.current.querySelector('.service-dock')
     const root = document.documentElement
-    const updateClearance = () => {
-      const { top, bottom, height } = services.getBoundingClientRect()
-      const clearance = bottom > 0 && top < window.innerHeight
-        ? Math.min(height, window.innerHeight - top)
-        : 0
-      root.style.setProperty('--service-clearance', `${clearance}px`)
+    const updateDockHeight = () => {
+      const { height } = services.getBoundingClientRect()
       root.style.setProperty('--service-dock-height', `${height}px`)
-
     }
-    const observer = new ResizeObserver(updateClearance)
+    const observer = new ResizeObserver(updateDockHeight)
     observer.observe(services)
-    services.addEventListener('transitionend', updateClearance)
-    window.addEventListener('scroll', updateClearance, { passive: true })
-    window.addEventListener('resize', updateClearance)
-    updateClearance()
+    updateDockHeight()
     return () => {
       observer.disconnect()
-      services.removeEventListener('transitionend', updateClearance)
-      window.removeEventListener('scroll', updateClearance)
-      window.removeEventListener('resize', updateClearance)
-      root.style.removeProperty('--service-clearance')
       root.style.removeProperty('--service-dock-height')
     }
   }, [])
@@ -439,7 +427,7 @@ function EmergencyAlerts() {
   return <>
     <button className="emergency-trigger" type="button" aria-haspopup="dialog"
       onClick={() => panel.current.showModal()}>
-      <Icon name="notice" size={20} /> Emergency
+      <Icon name="notice" size={14} /> Emergency
     </button>
     <dialog ref={panel} className="emergency-panel" aria-labelledby="emergency-title">
       <h2 id="emergency-title">Emergency alerts</h2>

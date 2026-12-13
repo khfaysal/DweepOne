@@ -132,6 +132,12 @@ Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a n
 | T-067 | Compact client Profile menu and hide unavailable Google action | Codex | `dev` | `src/client/src/ClientAccountLink.jsx`, `src/client/src/visitor-count.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; all-panel build and routing passed; browser visual check pending; uncommitted | 2026-12-13 | — |
 | T-068 | Remove duplicate My bookings navigation and slide mobile navigation from right | Codex | `dev` | `src/client/src/main.jsx`, `src/client/src/visitor-count.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; all-panel build and routing passed; browser visual check pending; uncommitted | 2026-12-13 | — |
 
+| T-069 | Repair vendor visitor reservation card layout | Codex | `dev` | `src/shared/ServiceRequestInbox.jsx`, `src/shared/service-bookings.css`, `docs/service-booking-requests.md`, `docs/work-tracker.md` | Review; 10 focused tests passed, 1 database skip; all-panel build and routing passed; browser visual check pending | 2026-12-14 | — |
+
+| T-070 | Stabilize visitor Emergency button position | Codex | `dev` | `src/client/src/main.jsx`, `src/client/src/styles.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; 122 tests passed, 5 database skips; all-panel build and routing passed; desktop/mobile CSS checked, headless screenshots unavailable | 2026-12-14 | — |
+
+| T-071 | Anchor and restyle only the visitor Emergency button | Codex | `dev` | `src/client/src/main.jsx`, `src/client/src/styles.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; Chrome desktop/mobile scroll checks confirm fixed placement; 122 tests passed, 5 database skips; all-panel build and routing passed; mobile service cards can scroll behind the fixed corner | 2026-12-14 | — |
+
 ## Daily coordination
 
 1. Before starting, fetch the latest remote state, inspect this board and open pull requests, then write your task row and planned file paths. Tell the other member about any shared-file change.

@@ -16,9 +16,9 @@ function RequestActions({ booking, vendor, save }) {
   }
   return <div className="service-request-actions">
     {!booking[vendor ? 'vendorReadAt' : 'customerReadAt'] && <button disabled={busy} onClick={() => act('read')}>Mark as read</button>}
+    {vendor && booking.status === 'pending' && future && <label className="service-request-check"><input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)}/>I have checked availability against all my reservations and can provide this service.</label>}
     {vendor && (booking.status === 'pending' || (booking.status === 'confirmed' && future)) && <label>Reply to visitor<textarea value={reply} onChange={event => setReply(event.target.value)} maxLength="1500" rows="3" placeholder="Confirm the price, availability and meeting details, or explain your decision."/></label>}
     {vendor && booking.status === 'pending' && <>
-      {future && <label className="service-request-check"><input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)}/>I have checked availability against all my reservations and can provide this service.</label>}
       <div className="service-request-buttons">{future && <button disabled={busy || !checked || !reply.trim()} onClick={() => act('confirm')}>Confirm request</button>}<button disabled={busy || !reply.trim()} onClick={() => act('decline')}>Decline request</button></div>
     </>}
     {(booking.status === 'pending' || (booking.status === 'confirmed' && future)) && <button disabled={busy || (vendor && !reply.trim())} onClick={() => { if (window.confirm('Cancel this booking request?')) act('cancel') }}>Cancel request</button>}
