@@ -9,7 +9,7 @@ import { currentLocationLink, parseGoogleMapsLink, validWasteCoordinates } from 
 
 const BOUNDS = { west: 92.30, east: 92.35, south: 20.56, north: 20.65 }
 const categories = new Set(['plastic', 'glass', 'metal', 'mixed', 'other'])
-const statuses = new Set(['approved', 'completed'])
+const statuses = new Set(['approved', 'in_progress', 'completed'])
 const cellSize = 0.01 // Approximately one kilometre; public points never use report coordinates.
 export const wasteReports = () => collection('wasteReports', [
   { key: { status: 1, publicMapConsent: 1, 'review.status': 1 } },
@@ -48,10 +48,12 @@ export async function submitWasteReport(input, user, table = null) {
   const description = input.description == null ? '' : input.description
   if (typeof description !== 'string' || description.trim().length > 1000) throw new HttpError(400, 'Keep the description within 1,000 characters.')
   const location = wasteLocationInput(input)
+  const createdAt = new Date()
   const record = { ...location, category: input.category, reporterId: user.id, reporterName,
     reporterContact: reporterEmail, reporterEmail, description: description.trim(), photos: [], status: 'pending',
     publicMapConsent: input.publicMapConsent === true && !!location.geometry,
-    review: { status: 'pending' }, createdAt: new Date() }
+    review: { status: 'pending' }, createdAt, revision: 0,
+    statusHistory: [{ status: 'pending', at: createdAt, actorId: user.id }] }
   table ||= await wasteReports()
   const result = await table.insertOne(record)
   return { id: result.insertedId.toString(), status: record.status, reportedAt: record.createdAt.toISOString() }
@@ -97,7 +99,7 @@ export function publicWasteGroups(reports) {
     const [lon, lat] = report.geometry.coordinates
     const x = Math.min(4, Math.floor((lon - BOUNDS.west) / cellSize))
     const y = Math.min(8, Math.floor((lat - BOUNDS.south) / cellSize))
-    const key = `${x}:${y}:${report.category}:${report.status}`
+    const key = `${x}:${y}:${report.category}:${report.status === 'in_progress' ? 'approved' : report.status}`
     groups.set(key, (groups.get(key) || 0) + 1)
   }
   // Suppress sparse groups so a public marker cannot point to one person's report.
@@ -115,7 +117,7 @@ export function publicWasteGroups(reports) {
 
 export async function publicWasteMap(table = null) {
   table ||= await wasteReports()
-  const reports = await table.find({ publicMapConsent: true, status: { $in: ['approved', 'completed'] }, 'review.status': 'approved' },
+  const reports = await table.find({ publicMapConsent: true, status: { $in: ['approved', 'in_progress', 'completed'] }, 'review.status': 'approved' },
     { projection: { geometry: 1, category: 1, status: 1, publicMapConsent: 1, review: 1 } }).limit(5001).toArray()
   const result = publicWasteGroups(reports.slice(0, 5000))
   return { ...result, truncated: reports.length > 5000, workflowStatus: 'pending' }
@@ -124,12 +126,13 @@ export async function publicWasteMap(table = null) {
 export async function preciseWasteMap(user, table = null) {
   permitPreciseWaste(user)
   table ||= await wasteReports()
-  const filter = { status: { $in: ['pending', 'approved', 'completed'] },
+  const filter = { status: { $in: ['pending', 'approved', 'in_progress', 'completed', 'rejected'] },
     ...(user.access === 'collector' ? { assignedCollectorId: user.id } : {}) }
   const reports = await table.find(filter,
     { projection: { geometry: 1, googleMapsUrl: 1, accuracyMetres: 1, locationSource: 1,
       reporterName: 1, reporterContact: 1, reporterEmail: 1, description: 1, photos: 1, assignedCollectorId: 1,
-      category: 1, status: 1, review: 1, createdAt: 1 } })
+      category: 1, status: 1, review: 1, publicMapConsent: 1, createdAt: 1, cleanupPhotos: 1, remarks: 1,
+      revision: 1, statusHistory: 1, updatedAt: 1, statusChangedAt: 1, cleanedAt: 1, confirmedBy: 1 } })
     .sort({ _id: -1 }).limit(100).toArray()
   return { reports }
 }
@@ -158,17 +161,19 @@ export async function approveWasteReport(user, input, table = null) {
   if (user?.role !== 'super_admin' || user.access !== 'owner') throw new HttpError(403, 'Owner access required.')
   if (typeof input?.reportId !== 'string' || !/^[a-f0-9]{24}$/i.test(input.reportId)) throw new HttpError(400, 'Choose a valid report.')
   table ||= await wasteReports()
-  const report = await table.findOne({ _id: new ObjectId(input.reportId), status: 'pending' })
-  if (!report) throw new HttpError(404, 'Pending report not found.')
+  const report = await table.findOne({ _id: new ObjectId(input.reportId), status: { $in: ['pending', 'approved', 'in_progress', 'completed'] } })
+  if (!report) throw new HttpError(404, 'Eligible report not found.')
   const pair = report.geometry?.coordinates
   if (!report.publicMapConsent || !categories.has(report.category) || !Array.isArray(pair) || pair.length !== 2 ||
       !validWasteCoordinates(pair[1], pair[0]) || pair[0] < BOUNDS.west || pair[0] > BOUNDS.east ||
       pair[1] < BOUNDS.south || pair[1] > BOUNDS.north) {
     throw new HttpError(400, 'Only consented island reports with coordinates can be published.')
   }
-  const result = await table.updateOne({ _id: report._id, status: 'pending' }, { $set: {
-    status: 'approved', review: { status: 'approved', reviewedAt: new Date().toISOString().slice(0, 10), reviewerId: user.id },
-  } })
+  const now = new Date()
+  const result = await table.updateOne({ _id: report._id, status: report.status, revision: report.revision === undefined ? { $exists: false } : report.revision }, { $set: {
+    ...(report.status === 'pending' ? { status: 'approved', statusChangedAt: now } : {}),
+    updatedAt: now, review: { status: 'approved', reviewedAt: now.toISOString().slice(0, 10), reviewerId: user.id },
+  }, $inc: { revision: 1 }, ...(report.status === 'pending' ? { $push: { statusHistory: { from: 'pending', status: 'approved', at: now, actorId: user.id, remarks: 'Approved for public area map.' } } } : {}) })
   if (!result.matchedCount) throw new HttpError(409, 'Report changed. Refresh and retry.')
   return { saved: true }
 }
