@@ -83,6 +83,25 @@ export async function addWasteReportPhoto(user, input, table = null, media = nul
   return { saved: true }
 }
 
+export async function listMyWasteReports(user, before, table = null) {
+  if (user?.role !== 'customer' || !ObjectId.isValid(user.id)) throw new HttpError(403, 'A customer account is required to view reports.')
+  const filter = { reporterId: user.id }
+  if (before !== undefined) {
+    if (typeof before !== 'string' || !ObjectId.isValid(before)) throw new HttpError(400, 'Invalid report page.')
+    filter._id = { $lt: new ObjectId(before) }
+  }
+  table ||= await wasteReports()
+  const pageSize = 20
+  const rows = await table.find(filter, { projection: {
+    category: 1, description: 1, googleMapsUrl: 1, geometry: 1, locationSource: 1, accuracyMetres: 1,
+    status: 1, createdAt: 1, statusChangedAt: 1, cleanedAt: 1, remarks: 1,
+    'statusHistory.status': 1, 'statusHistory.at': 1, 'statusHistory.remarks': 1,
+    'photos.url': 1, 'cleanupPhotos.url': 1,
+  } }).sort({ _id: -1 }).limit(pageSize + 1).toArray()
+  const reports = rows.slice(0, pageSize)
+  return { reports, next: rows.length > pageSize ? reports.at(-1)._id.toString() : null }
+}
+
 function safeReport(report) {
   const pair = report.geometry?.type === 'Point' && report.geometry.coordinates
   return report.publicMapConsent === true && report.review?.status === 'approved' &&

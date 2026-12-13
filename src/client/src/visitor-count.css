@@ -43,6 +43,20 @@
 .client-account-content button { color: #143e3d; }
 .client-account-content .restaurant-my-bookings { color: #143e3d; }
 .client-account-options :focus-visible { outline: 3px solid #438d70; outline-offset: 2px; }
+.my-waste-report { margin: 12px 0; padding: 12px; border: 1px solid #dae5df; border-radius: 8px; overflow-wrap: anywhere; }
+.my-waste-report header, .my-waste-page-buttons { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.my-waste-report header { justify-content: space-between; }
+.my-waste-report h3 { margin: 0; text-transform: capitalize; }
+.my-waste-report h4 { margin: 12px 0 4px; }
+.my-waste-report p { margin: 4px 0; }
+.my-waste-report a { color: #245c4d; }
+.my-waste-reference { color: #4e6d64; font-size: .85rem; }
+.my-waste-note { white-space: pre-wrap; }
+.my-waste-report ol { margin: 4px 0; padding-inline-start: 22px; }
+.my-waste-report li + li { margin-top: 6px; }
+.my-waste-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.my-waste-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+.my-waste-reports button { min-height: 44px; padding: 6px 10px; border: 1px solid #c8d9d0; border-radius: 7px; background: #e8f1eb; cursor: pointer; }
 .mobile-nav-heading, .mobile-nav-backdrop { display: none; }
 @media (max-width: 1000px) {
   .landing .topbar > nav { position: fixed; z-index: 80; inset: 0 0 0 auto; display: flex; width: min(320px, 82vw); height: 100dvh; padding: 20px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; overflow-y: auto; background: #092f30; box-shadow: -16px 0 45px #001d1e66; transform: translateX(105%); visibility: hidden; pointer-events: none; transition: transform .3s ease, visibility .3s; }
@@ -68,6 +82,7 @@
   .landing .topbar .brand { gap: .4rem; }
   .landing .topbar .brand strong { font-size: .65rem; letter-spacing: .1em; }
   .landing .topbar .nav-actions { gap: .35rem; }
+  .landing .client-account-options { right: calc(-34px - .35rem); max-height: min(78dvh, 680px); }
 }
 
 .landing .hero-visitor-count {

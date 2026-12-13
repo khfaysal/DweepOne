@@ -18,6 +18,12 @@ Status changes append actor, timestamp, previous/new status and remarks to `stat
 
 Verification covers lifecycle, terminal states, required remarks/evidence, owner authorization, image validation, upload limits/failures and stale update cleanup. Live Cloudinary and database/browser checks remain deployment verification steps.
 
+## My Waste Reports
+
+Signed-in customers can open **Profile → My Waste Reports** to see their submissions, locations, current statuses, timeline, admin remarks and original and cleanup photos. The open view checks for updates every 15 seconds while visible and refreshes when the tab becomes visible again. Older reports can be reached from the same view.
+
+`GET /api/waste-reports` uses the customer ID from the session to select reports, including when requesting an older page. Reports created before account ownership was recorded remain available to admins. The customer response omits staff identifiers and internal review fields.
+
 ## Historical geography
 
 `client/public/history/manifest.json` is pending with zero snapshots. The comparison component requires at least three approved images with the same WGS84 bounds and pixel dimensions, reviewer/date, acquisition date, source URL, license, resolution and limitations. When reviewed assets are added, two dated images can be compared side by side at a shared extent; the waste layer remains separate. The UI states that tide, cloud, season and source differences cannot establish land loss. No fabricated historical view or shoreline metric is published.
