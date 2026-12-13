@@ -30,9 +30,15 @@ test('built panels serve direct links, panel assets and the shared API on one or
   }
   const auth = await fetch(origin + '/api/auth')
   const assets = await readdir(new URL('../dist/assets/', import.meta.url))
-  for (const [pattern, type] of [[/^panorama-demo-.*\.jpg$/, /image\/jpeg/], [/^pannellum-.*\.js$/, /javascript/], [/^pannellum-.*\.css$/, /text\/css/]]) {
+  const panoramas = assets.filter(asset => /^panorama-demo-.*\.jpg$/.test(asset))
+  assert.equal(panoramas.length, 5)
+  const tourAssets = panoramas.map(name => [name, /image\/jpeg/])
+  for (const [pattern, type] of [[/^pannellum-.*\.js$/, /javascript/], [/^pannellum-.*\.css$/, /text\/css/]]) {
     const name = assets.find(asset => pattern.test(asset))
     assert.ok(name, `Missing panorama build asset ${pattern}`)
+    tourAssets.push([name, type])
+  }
+  for (const [name, type] of tourAssets) {
     const asset = await fetch(`${origin}/assets/${name}`)
     assert.equal(asset.status, 200)
     assert.match(asset.headers.get('content-type'), type)

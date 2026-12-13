@@ -24,16 +24,28 @@
 .watch-panorama-header h2 { margin: 0; font: 400 clamp(1.3rem, 4vw, 2rem) Georgia, serif; }
 .watch-panorama-entry .watch-panorama-dialog p { margin: 8px 0; color: #365b54; font-size: .9rem; line-height: 1.45; }
 .watch-panorama-entry .watch-panorama-dialog a { color: #245c4d; }
-.watch-panorama-stage { position: relative; height: clamp(200px, 50dvh, 480px); border-radius: 10px; overflow: hidden; background: #092f30; }
+.watch-panorama-stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: clamp(280px, 52dvh, 500px); border-radius: 10px; overflow: hidden; background: #092f30; }
 .watch-panorama-stage:fullscreen { width: 100%; height: 100%; border-radius: 0; }
 .watch-panorama-dialog:has(.is-expanded) { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
 .watch-panorama-stage.is-expanded { height: max(200px, calc(100dvh - 200px)); }
+.watch-panorama-viewport { position: relative; isolation: isolate; overflow: hidden; }
 .watch-panorama-stage .watch-panorama-canvas { position: absolute; inset: 0; touch-action: none; }
+.watch-panorama-canvas .pnlm-load-box, .watch-panorama-canvas .pnlm-error-msg { display: none !important; }
+.watch-panorama-canvas .pnlm-fade-img { pointer-events: none; }
 .watch-panorama-canvas:focus-visible { outline: 3px solid #f7d68f; outline-offset: -4px; }
-.watch-panorama-label, .watch-panorama-controls { position: absolute; z-index: 2; }
-.watch-panorama-label { top: 10px; left: 10px; padding: 6px 9px; border-radius: 6px; background: #092f30e8; color: white; font-size: .8rem; pointer-events: none; }
-.watch-panorama-controls { right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: calc(100% - 20px); }
+.watch-panorama-label, .watch-panorama-progress { position: absolute; z-index: 4; pointer-events: none; }
+.watch-panorama-label { top: 10px; left: 10px; padding: 6px 9px; border-radius: 6px; background: #092f30e8; color: white; font-size: .8rem; }
+.watch-panorama-entry .watch-panorama-progress { top: 42px; left: 10px; margin: 0; padding: 4px 8px; border-radius: 6px; background: #092f30e8; color: white; }
+.watch-panorama-footer { padding: 8px; }
+.watch-panorama-controls, .watch-panorama-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.watch-panorama-controls { justify-content: space-between; }
+.watch-panorama-controls select { min-width: 0; max-width: 100%; min-height: 44px; padding: 6px; border: 1px solid #ffffff70; border-radius: 8px; background: #fff; color: #153c3b; font: inherit; }
 .watch-panorama-controls button { min-width: 44px; border-color: #ffffff70; }
+.watch-panorama-controls :disabled { opacity: .65; cursor: default; }
+.watch-panorama-entry .watch-panorama-credit { margin: 6px 0 0; color: white; font-size: .75rem; }
+.watch-panorama-entry .watch-panorama-credit a { color: white; }
+.watch-panorama-hotspot { width: 44px; height: 44px; }
+.watch-panorama-entry .watch-panorama-hotspot button { box-sizing: border-box; width: 100%; padding: 0; border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 8px #001e20b3; font-size: 1.35rem; }
 .watch-panorama-entry .watch-panorama-message {
   position: absolute;
   z-index: 3;
@@ -43,7 +55,7 @@
   justify-items: center;
   gap: 10px;
   margin: 0;
-  padding: 14px;
+  padding: 26px 10px 6px;
   background: #092f30;
   color: white;
   text-align: center;
@@ -51,3 +63,7 @@
 .watch-panorama-entry .watch-panorama-message p, .watch-panorama-entry .watch-panorama-message a { color: white; }
 .watch-panorama-entry :focus-visible { outline: 3px solid #bd8427; outline-offset: 2px; }
 .watch-panorama-entry .watch-panorama-canvas:focus-visible { outline-offset: -4px; }
+@media (max-width: 480px) {
+  .watch-panorama-controls button { padding-inline: 8px; }
+  .watch-panorama-stage { min-height: 300px; }
+}
