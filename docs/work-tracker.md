@@ -146,6 +146,8 @@ Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a n
 
 | T-075 | Add Watch Through Your Eyes Phase 1 hotel panorama | Codex | `vt` (per user) | `package.json`, `package-lock.json`, `src/client/src/StayPage.jsx`, `src/client/src/explorer/BusinessDetails.jsx`, `src/client/src/WatchThroughYourEyes.jsx`, `src/client/src/watch-through-your-eyes.css`, `src/client/src/assets/panorama-demo.jpg`, `docs/frontend-documentation.md`, `docs/work-tracker.md`, `tests/panel-routing.js` | Review. 130 tests passed, 5 database skips. All panel builds and routing passed. Chrome verified hotel entry points, rendering, drag, zoom, mobile layout and load recovery. Native fullscreen was denied in headless Chrome and the expanded view worked. | 2026-12-14 | — |
 
+| T-076 | Link five hotel panoramas in Watch Through Your Eyes Phase 2 | Codex | `vt` (per user) | `src/client/src/WatchThroughYourEyes.jsx`, `src/client/src/watch-through-your-eyes.css`, `src/client/src/hotel-demo-tour.js`, `src/client/src/assets/panorama-demo-*.jpg`, `tests/hotel-demo-tour.test.js`, `tests/panel-routing.js`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review. 131 tests passed, 5 database skips. All panel builds and routing passed. Chrome verified five scenes, fade, selector, 320px touch navigation, zoom, expanded view and image retry. | 2026-12-14 | — |
+
 ## Daily coordination
 
 1. Before starting, fetch the latest remote state, inspect this board and open pull requests, then write your task row and planned file paths. Tell the other member about any shared-file change.
