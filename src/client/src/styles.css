@@ -23,28 +23,36 @@ body.welcome-locked{overflow:hidden}.welcome-voyage{position:fixed;z-index:220;i
 /* Photoreal ferry upgrade */
 .emergency-trigger {
   position: fixed;
-  right: max(clamp(1.2rem, 4.2vw, 5rem), env(safe-area-inset-right));
-  bottom: max(12px, env(safe-area-inset-bottom));
+  right: 20px;
+  bottom: 20px;
   z-index: 300;
   display: flex;
   align-items: center;
-  gap: .4rem;
+  gap: 6px;
   min-height: 44px;
-  padding: .6rem .85rem;
-  border: 1px solid #efc870;
+  padding: 8px 12px;
+  border: 1px solid #b94c54;
   border-radius: 25px;
-  background: #103f3f;
-  color: #ffe1a0;
-  box-shadow: 0 4px 16px #0003;
+  background: #7b2028;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.2;
+  box-shadow: 0 0 14px #b533474d, 0 4px 12px #0003;
   cursor: pointer;
+  animation: none;
+  transition: none;
+  transform: none;
 }
-body:not(.welcome-locked) .emergency-trigger {
-  bottom: calc(var(--service-clearance, 0px) + max(12px, env(safe-area-inset-bottom)));
+@media (max-width: 1000px) {
+  main:has(#home.landing nav.open) > .emergency-trigger { visibility: hidden; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .emergency-trigger { transition: transform .18s, background .18s; }
-  .emergency-trigger:is(:hover, :focus-visible) { transform: translateY(-3px); background: #205552; }
+@media (max-width: 620px) {
+  .emergency-trigger {
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
+  }
 }
+.emergency-trigger:is(:hover, :focus-visible) { background: #8c2831; }
 .emergency-panel {
   width: min(23rem, 92vw);
   padding: 1.5rem;

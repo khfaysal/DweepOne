@@ -750,3 +750,7 @@ The dashboard now has a visible Sign in link at the top right, with the Bay of B
 ### Homepage service discovery — 2026-12-12
 
 The Start Here area now highlights five visitor choices with light cards, category-colored icons, descriptive service names and clear actions: stays, food, island rides, sea activities and boat travel. Existing service routes are unchanged. Mobile shows all five cards in a two-column grid with a full-width boat-travel card, replacing the horizontal swipe strip. Keyboard focus, touch targets and reduced-motion preferences are supported; the beach animation control sits above the measured service dock.
+
+### Emergency button — 2026-12-14
+
+The compact dark-red Emergency button stays fixed 20px from the viewport's bottom and right edges, with mobile safe-area offsets where needed. It has no movement animation and yields to the open mobile navigation menu. Its dialog and emergency links are unchanged.

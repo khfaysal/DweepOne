@@ -4,6 +4,8 @@ Every vendor listing in Stay, Food & Drinks, Rides and Sea Experiences now has *
 
 **My bookings** (`#/account`) shows the signed-in visitor’s service requests, owner replies and named table requests. Vendors use **Reservations → Visitor booking requests** for all their posts, with an unread notification on other vendor pages. Both views refresh every 30 seconds and support older records. Vendors confirm or decline with a reply; visitors can cancel pending requests or future confirmations. Vendor cancellation also requires a reply. No email/SMS delivery or payment processing is included.
 
+The vendor request cards use content-based height. Their reply, availability checkbox and action buttons stay together; the checkbox has its own size so workspace-wide input styling cannot compress its label or stretch a card. Cards remain separate at desktop and mobile widths.
+
 ## Confirmation and availability
 
 Submitting a request does not confirm a booking. General service requests are owner-managed: the owner must check all bookings, availability and price before confirming, including separately managed walk-ins and inventory reservations. Confirmation requires an explicit availability acknowledgement and a reply. These requests do not allocate inventory items or named restaurant tables automatically; owners must account for them when managing inventory. This allows approved posts without inventory setup to accept enquiries and requests without inventing stock or prices.
