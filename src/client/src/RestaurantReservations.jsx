@@ -15,7 +15,7 @@ function ReservationForm({ restaurant, user, onBooked }) {
   const [confirmation, setConfirmation] = useState(null)
   const token = useRef(null)
   if (!restaurant.booking) return <p>Online table reservations are not enabled yet. Check back after this restaurant adds its availability.</p>
-  if (!user) return <p><a href="#/account">Sign in to your client account</a> to reserve a table.</p>
+  if (!user) return <p><a href="#/login">Sign in to your client account</a> to reserve a table.</p>
   const { opens, closes, count } = restaurant.booking
   return <form className="restaurant-booking-form" onChange={() => { setChecked(null); setTables([]); setConfirmation(null); setError('') }} onSubmit={async event => {
     event.preventDefault()

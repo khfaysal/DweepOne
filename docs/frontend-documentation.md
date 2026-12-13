@@ -740,6 +740,10 @@ Stay, Food & Drinks, Rides and Sea Experiences expose public listing contacts an
 
 ### Client account entry (2026-12-06)
 
+On the visitor homepage, signed-in customers see a Profile button in the former Sign in position. It opens a compact menu with their name and email, booking replies, table reservations and Sign out. Google connection appears only when configured. Booking and reservation details open in the menu when selected. Signing in returns customers to the homepage; old account links return home and open the relevant menu view. Signed-out visitors still see Sign in.
+
+The homepage navigation now leaves My bookings in the Profile menu. At phone and tablet widths, the navigation button opens a right-side panel with a backdrop and close button; links close the panel when selected.
+
 The dashboard now has a visible Sign in link at the top right, with the Bay of Bengal note moved below the header. Signed-in customers see My account, which opens their booking requests and owner replies. The existing email/password login accepts Gmail addresses. Continue with Google is implemented for clients and requires a configured GOOGLE_CLIENT_ID; existing accounts can connect Google explicitly from My account. See [panel deployment troubleshooting](panels.md#client-sign-in-and-missing-contact-controls) for local/production differences.
 
 

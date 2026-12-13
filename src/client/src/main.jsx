@@ -3,10 +3,9 @@ import HeroScene from './HeroScene'
 import { TravelNotices } from './TravelNotices'
 import ClientAccountLink from './ClientAccountLink'
 import { Account } from '../../shared/panels/Account'
-import { ServiceRequestInbox } from '../../shared/ServiceRequestInbox'
 import './service-dock.css'
 import VisitorCount from './VisitorCount'
-import RestaurantReservations, { RestaurantPage } from './RestaurantReservations'
+import { RestaurantPage } from './RestaurantReservations'
 import { SeaRouteContent, SeaRouteArt, clientSeaRouteCategories } from './SeaRoutePage'
 import seaRouteBanner from './assets/searoute-banner.jpg'
 import { SeaContent, SeaArt, clientSeaCategories } from './SeaPage'
@@ -212,6 +211,12 @@ function WelcomeVoyage({ stage, onArrived, onEnter }) {
 function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
   const bannerRef = useRef(null)
   useEffect(() => {
+    if (!menuOpen) return
+    const closeOnEscape = event => { if (event.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [menuOpen, setMenuOpen])
+  useEffect(() => {
     const services = bannerRef.current.querySelector('.service-dock')
     const root = document.documentElement
     const updateClearance = () => {
@@ -248,7 +253,7 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
   }
   return <section ref={bannerRef} className={`landing ${loaded ? 'is-loaded' : ''}`} id="home">
     <HeroScene image={heroSource} onLoad={() => setLoaded(true)}/>
-    <header className="topbar"><Mark /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><a href="#/island-explorer" onClick={() => setMenuOpen(false)}>Island Explorer</a><a href="#waste-report" onClick={() => setMenuOpen(false)}>Plastic Loop</a><a href="#/account" onClick={() => setMenuOpen(false)}>My bookings</a><a href="#/travel-notices" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><ClientAccountLink/><aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
+    <header className="topbar"><Mark /><button type="button" className={menuOpen ? 'mobile-nav-backdrop open' : 'mobile-nav-backdrop'} aria-label="Close navigation" onClick={() => setMenuOpen(false)} /><nav className={menuOpen ? 'open' : ''} aria-label="Main navigation"><div className="mobile-nav-heading"><span>Explore Dweep One</span><button type="button" aria-label="Close navigation" onClick={() => setMenuOpen(false)}>&times;</button></div><a href="#/island-explorer" onClick={() => setMenuOpen(false)}>Island Explorer</a><a href="#waste-report" onClick={() => setMenuOpen(false)}>Plastic Loop</a><a href="#/travel-notices" onClick={() => setMenuOpen(false)}>Travel notice <i /></a></nav><div className="nav-actions"><ClientAccountLink/><aside className="island-note"><span className="coordinates">20.6275° N<br />92.3226° E</span><span className="rule" /><p><b>Bay of Bengal</b><small>Bangladesh's only coral island</small></p></aside><button className="menu-button" type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button></div></header>
     <section className="hero-copy"><h1>Your island,<br /><em>beautifully connected.</em></h1></section>
     <div className="hero-explorer-stack">
     <a className="globe-entry" href="#/island-explorer" aria-label="Open the 3D Island Explorer">
@@ -332,7 +337,7 @@ function ServicePage({ categoryId, onBack, onCategory }) {
     <ProviderDirectory categoryId={active.id} />
     <section className="service-handoff"><div><p className="dash-kicker">HOW THIS SERVICE WORKS</p><h2>Simple for visitors.<br />Focused for owners.</h2></div><ol><li><b>01</b><span><strong>Browse</strong><small>Compare the right options</small></span></li><li><b>02</b><span><strong>Request</strong><small>Share dates and needs</small></span></li><li><b>03</b><span><strong>Review</strong><small>Owner checks availability</small></span></li><li><b>04</b><span><strong>Confirm</strong><small>Receive the final details</small></span></li></ol></section>
     </>}
-    <footer className="service-page-footer"><Mark /><a href="#/account">My bookings</a><button type="button" onClick={onBack}>Return to island banner ↑</button></footer>
+    <footer className="service-page-footer"><Mark /><a href="#/account?view=bookings">My bookings</a><button type="button" onClick={onBack}>Return to island banner ↑</button></footer>
   </section>
 }
 
@@ -402,7 +407,8 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'auto' })
     setWelcomeStage('arriving')
   }
-  if (['account', 'login', 'register'].includes(currentPage)) return <Account route={currentPage} registrationRole={currentPage === 'register' ? 'customer' : undefined}>{() => <><ServiceRequestInbox/><RestaurantReservations historyOnly/></>}</Account>
+  if (currentPage === 'account') return <AccountRedirect/>
+  if (['login', 'register'].includes(currentPage)) return <Account route={currentPage} registrationRole={currentPage === 'register' ? 'customer' : undefined}/>
   if (currentPage === 'travel-notices') return <TravelNotices page/>
   if (currentPage.startsWith('restaurant/')) return <RestaurantPage restaurantId={currentPage.slice('restaurant/'.length)}/>
   if (currentPage === 'island-explorer') {
@@ -417,6 +423,15 @@ function App() {
   return <main>
     {welcomeStage === 'hidden' && <EmergencyAlerts />}
     {welcomeStage !== 'hidden' && <WelcomeVoyage stage={welcomeStage} onArrived={() => setWelcomeStage('ready')} onEnter={enterIsland} />}{currentPage === 'home' ? <><Hero loaded={loaded} setLoaded={setLoaded} menuOpen={menuOpen} setMenuOpen={setMenuOpen} onCategory={openCategory} /><HomeSections onCategory={openCategory} onReplay={replayVoyage} /></> : <ServicePage categoryId={currentPage} onBack={returnHome} onCategory={openCategory} />}<div className={`loading-curtain ${loaded ? 'done' : ''}`} aria-hidden="true"><Mark /></div></main>
+}
+
+function AccountRedirect() {
+  useEffect(() => {
+    const view = new URLSearchParams(window.location.hash.split('?')[1] || '').get('view')
+    sessionStorage.setItem('clientAccountView', ['bookings', 'tables'].includes(view) ? view : 'profile')
+    window.location.replace(accountLink('home'))
+  }, [])
+  return null
 }
 
 function EmergencyAlerts() {

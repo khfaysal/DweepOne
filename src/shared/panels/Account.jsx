@@ -102,12 +102,21 @@ export function Account({ route, registrationRole, workspace: Workspace, childre
 
   const dashboard = user && home[user.role]
   const onLogin = account => {
+    if (import.meta.env.PANEL === 'client' && account.role === 'customer') {
+      window.location.assign(accountLink('home'))
+      return
+    }
     if (route === home[account.role]) {
       setRetry(value => value + 1)
     } else {
       window.location.assign(accountLink(home[account.role]))
     }
   }
+  useEffect(() => {
+    if (import.meta.env.PANEL === 'client' && user?.role === 'customer' && ['login', 'register'].includes(route)) {
+      window.location.replace(accountLink('home'))
+    }
+  }, [user, route])
   let content
   if (loading) content = <p role="status">Loading account…</p>
   else if (error) content = <><p role="alert">{error}</p><button onClick={() => setRetry(retry + 1)}>Retry</button></>
