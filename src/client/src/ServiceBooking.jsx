@@ -23,7 +23,7 @@ export function ServiceBooking({ property, type }) {
     <p>Send your dates and requirements to the owner. Your request is pending until they confirm availability, price and arrangements.</p>
     {loading && <p role="status">Checking your account…</p>}
     {!auth && !loading && error && <button type="button" onClick={loadAccount}>Retry account check</button>}
-    {auth && !auth.user && <p><a href="#/account">Sign in or create a client account</a> to send a request. Return to this service after signing in.</p>}
+    {auth && !auth.user && <p><a href="#/login">Sign in or create a client account</a> to send a request. Return to this service after signing in.</p>}
     {auth?.user && auth.user.role !== 'customer' && <p>Please sign in with a client account to book.</p>}
     {auth?.user?.role === 'customer' && <form ref={form} className="service-booking-form" onChange={() => { token.current = null; setError('') }} onSubmit={async event => {
       event.preventDefault()
@@ -50,7 +50,7 @@ export function ServiceBooking({ property, type }) {
         <label>Message to the owner<textarea name="message" rows="3" maxLength="1500" placeholder={kind === 'order' ? 'Dish choices, quantities and collection details' : 'Room preferences, requirements or questions'}/></label>
         <button type="submit">{busy ? 'Sending…' : 'Send booking request'}</button>
       </fieldset>
-      {booking && <div role="status"><strong>Request sent — awaiting owner confirmation.</strong><p>Reference: {booking._id}</p><a href="#/account">View replies in My bookings</a><button type="button" onClick={() => { setBooking(null); token.current = null; form.current?.reset() }}>Send another request</button></div>}
+      {booking && <div role="status"><strong>Request sent — awaiting owner confirmation.</strong><p>Reference: {booking._id}</p><a href="#/account?view=bookings">View replies in My bookings</a><button type="button" onClick={() => { setBooking(null); token.current = null; form.current?.reset() }}>Send another request</button></div>}
     </form>}
     {error && <p role="alert">{error}</p>}
   </details>

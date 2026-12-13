@@ -26,6 +26,38 @@
 .client-account-link span { color: #f7d68f; }
 .client-account-link:hover { background: #245c4d; }
 .client-account-link:focus-visible { outline: 3px solid #f7d68f; outline-offset: 4px; }
+.client-account-menu { position: relative; z-index: 50; }
+.client-account-menu .client-account-link { cursor: pointer; }
+.client-account-options { position: absolute; top: calc(100% + 8px); right: 0; width: min(340px, calc(100vw - 32px)); max-height: min(78vh, 680px); overflow-y: auto; padding: 8px; border: 1px solid #c8d9d0; border-radius: 12px; background: #fff; color: #143e3d; box-shadow: 0 18px 40px #062f3140; }
+.client-account-options:has(.client-account-content) { width: min(480px, calc(100vw - 32px)); }
+.client-account-identity { margin: 0 0 4px; padding: 10px 12px; border-bottom: 1px solid #dae5df; overflow-wrap: anywhere; }
+.client-account-identity strong, .client-account-identity small { display: block; }
+.client-account-identity small { margin-top: 3px; color: #4e6d64; }
+.client-account-items { display: grid; gap: 2px; padding: 4px 0; }
+.client-account-items button, .client-account-signout { display: block; width: 100%; min-height: 40px; margin: 0; padding: 9px 12px; border: 0; border-radius: 7px; background: transparent; color: #143e3d; font-size: .875rem; line-height: 1.35; text-align: left; cursor: pointer; }
+.client-account-items button:hover, .client-account-items button[aria-current="page"], .client-account-signout:hover { background: #e8f1eb; }
+.client-account-signout { border-top: 1px solid #dae5df; border-radius: 0 0 7px 7px; }
+.client-account-content { padding: 12px 10px; border-top: 1px solid #dae5df; color: #143e3d; }
+.client-account-content h2 { margin: 0 0 10px; font-size: 1.15rem; }
+.client-account-content p { overflow-wrap: anywhere; }
+.client-account-content button { color: #143e3d; }
+.client-account-content .restaurant-my-bookings { color: #143e3d; }
+.client-account-options :focus-visible { outline: 3px solid #438d70; outline-offset: 2px; }
+.mobile-nav-heading, .mobile-nav-backdrop { display: none; }
+@media (max-width: 1000px) {
+  .landing .topbar > nav { position: fixed; z-index: 80; inset: 0 0 0 auto; display: flex; width: min(320px, 82vw); height: 100dvh; padding: 20px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; overflow-y: auto; background: #092f30; box-shadow: -16px 0 45px #001d1e66; transform: translateX(105%); visibility: hidden; pointer-events: none; transition: transform .3s ease, visibility .3s; }
+  .landing .topbar > nav.open { transform: none; visibility: visible; pointer-events: auto; }
+  .landing .topbar > nav a { display: block; padding: 14px 12px; border-radius: 8px; font-size: 1rem; }
+  .landing .topbar > nav a:hover, .landing .topbar > nav a:focus-visible { background: #ffffff18; }
+  .landing .topbar > nav a::after { display: none; }
+  .mobile-nav-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 18px; margin-bottom: 8px; border-bottom: 1px solid #ffffff30; font-size: .85rem; font-weight: 600; letter-spacing: .04em; }
+  .mobile-nav-heading button { width: 36px; height: 36px; border: 0; border-radius: 7px; background: #ffffff16; color: #fff; font-size: 1.4rem; cursor: pointer; }
+  .landing .topbar > .mobile-nav-backdrop.open { display: block; position: fixed; z-index: 79; inset: 0; width: 100vw; height: 100dvh; border: 0; background: #001d1e99; cursor: pointer; }
+  .landing .topbar .nav-actions { position: relative; z-index: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .topbar > nav { transition: none; }
+}
 @media (max-width: 1000px) {
   .landing .topbar .island-note { position: absolute; top: calc(100% + 16px); right: 24px; }
   .landing .topbar:has(nav.open) .island-note { visibility: hidden; }
