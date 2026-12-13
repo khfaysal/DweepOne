@@ -50,6 +50,7 @@ export default function ClientAccountLink() {
       await request('auth', { action: 'logout' })
       setUser(null)
       setOpen(false)
+      window.dispatchEvent(new Event('dweep-auth-changed'))
     } catch (err) { setError(err.message) }
   }
   return <div className="client-account-menu" ref={menu}>

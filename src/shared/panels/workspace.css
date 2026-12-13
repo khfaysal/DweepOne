@@ -113,6 +113,8 @@
 .ws-hero .ws-kicker { color: #c7e9df; }
 .ws-hero .ws-heading-art { color: white; }
 .ws-card { border-color: #dce6e3; border-radius: 1.2rem; box-shadow: 0 4px 20px #173a3805; }
+.waste-report-photos { display: flex; flex-wrap: wrap; gap: .6rem; margin: .75rem 0; }
+.waste-report-photos img { display: block; width: 112px; height: 84px; object-fit: cover; border-radius: .5rem; }
 .ws-stats > div { position: relative; overflow: hidden; border: 1px solid #dce6e3; border-radius: 1rem; box-shadow: 0 5px 16px #173a3805; }
 .ws-stats dt { display: flex; align-items: center; gap: .75rem; }
 .ws-stat-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .8rem; color: var(--accent); background: #e4f1ec; }

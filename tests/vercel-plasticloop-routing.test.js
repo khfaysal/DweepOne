@@ -20,6 +20,6 @@ test('Hobby deployment groups PlasticLoop routes without changing their public U
   assert.equal((await request('plasticloop-history', 'POST')).code, 405)
   assert.equal((await request('admin-waste-map')).code, 401)
   assert.equal((await request('admin-plasticloop-history')).code, 401)
-  assert.equal((await request('waste-reports', 'POST')).code, 400)
+  assert.equal((await request('waste-reports', 'POST')).code, 401)
   assert.equal((await request('unknown')).code, 404)
 })

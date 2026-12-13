@@ -16,7 +16,10 @@ export function AdminWasteReports({ owner, version }) {
         const url = report.googleMapsUrl || (pair ? googleMapsDirections({ latitude: pair[1], longitude: pair[0] }) : null)
         return <article key={report._id} className="ws-card"><h3>{report.category} · {report.status}</h3>
           <p>Reported {report.createdAt ? new Date(report.createdAt).toLocaleString('en-BD', { timeZone: 'Asia/Dhaka' }) + ' (Bangladesh time)' : 'time unavailable'}</p>
-          <p>Reporter: {report.reporterName || 'Not recorded'} · Contact: {report.reporterContact || 'Not recorded'}{report.reporterEmail && <> · <a href={`mailto:${report.reporterEmail}`}>{report.reporterEmail}</a></>}</p>
+          <p>Reporter: {report.reporterName || 'Not recorded'} · Contact: {report.reporterContact === report.reporterEmail && report.reporterEmail
+            ? <a href={`mailto:${report.reporterEmail}`}>{report.reporterEmail}</a> : report.reporterContact || 'Not recorded'}{report.reporterEmail && report.reporterContact !== report.reporterEmail && <> · <a href={`mailto:${report.reporterEmail}`}>{report.reporterEmail}</a></>}</p>
+          {report.description && <p>Description: {report.description}</p>}
+          {report.photos?.length > 0 && <div className="waste-report-photos">{report.photos.map((photo, index) => <a href={photo.url} target="_blank" rel="noopener noreferrer" key={photo.cloudinaryPublicId}><img src={photo.url} alt={`Waste report photo ${index + 1}`} loading="lazy" /></a>)}</div>}
           <p>{report.locationSource || 'Legacy report'}{report.accuracyMetres != null && ` · ±${Math.round(report.accuracyMetres)} m`}</p>
           {url && <a href={url} target="_blank" rel="noopener noreferrer">Open precise location in Google Maps</a>}
           {owner && <form onSubmit={async event => { event.preventDefault(); try {

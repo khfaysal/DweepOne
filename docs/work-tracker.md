@@ -138,6 +138,8 @@ Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a n
 
 | T-071 | Anchor and restyle only the visitor Emergency button | Codex | `dev` | `src/client/src/main.jsx`, `src/client/src/styles.css`, `docs/frontend-documentation.md`, `docs/work-tracker.md` | Review; Chrome desktop/mobile scroll checks confirm fixed placement; 122 tests passed, 5 database skips; all-panel build and routing passed; mobile service cards can scroll behind the fixed corner | 2026-12-14 | — |
 
+| T-072 | Require customer sign-in for PlasticLoop reports and attach private photos | Codex | `dev` | `src/client/src/WasteReportForm.jsx`, `src/client/src/ClientAccountLink.jsx`, `src/client/src/styles.css`, `src/server/wasteMap.js`, `src/server/routes/waste-reports.js`, `src/server/images.js`, `src/super-admin/WasteReports.jsx`, `src/shared/panels/workspace.css`, `tests/environment-map.test.js`, `tests/vercel-plasticloop-routing.test.js`, `docs/environment-sos-integration.md`, `docs/work-tracker.md` | Review; 123 tests passed, 5 database skips; all-panel build and routing passed; live MongoDB/Cloudinary upload check pending | 2026-12-14 | — |
+
 ## Daily coordination
 
 1. Before starting, fetch the latest remote state, inspect this board and open pull requests, then write your task row and planned file paths. Tell the other member about any shared-file change.

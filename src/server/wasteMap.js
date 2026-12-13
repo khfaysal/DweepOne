@@ -1,7 +1,10 @@
 import { collection } from './database.js'
 import { HttpError, textField } from './http.js'
 import { ObjectId } from 'mongodb'
+import { randomUUID } from 'node:crypto'
 import { accounts } from './account-storage.js'
+import { destroyWasteReportAsset, uploadAsset } from './images.js'
+import { imageBytes } from './plasticloop-history.js'
 import { currentLocationLink, parseGoogleMapsLink, validWasteCoordinates } from '../shared/waste-location.js'
 
 const BOUNDS = { west: 92.30, east: 92.35, south: 20.56, north: 20.65 }
@@ -12,6 +15,7 @@ export const wasteReports = () => collection('wasteReports', [
   { key: { status: 1, publicMapConsent: 1, 'review.status': 1 } },
   { key: { geometry: '2dsphere' } },
   { key: { assignedCollectorId: 1, createdAt: -1 } },
+  { key: { reporterId: 1, createdAt: -1 } },
 ])
 
 export function permitPreciseWaste(user) {
@@ -35,27 +39,46 @@ export function wasteLocationInput(input) {
   }
 }
 
-export async function submitWasteReport(input, table = null) {
+export async function submitWasteReport(input, user, table = null) {
+  if (user?.role !== 'customer' || !ObjectId.isValid(user.id)) throw new HttpError(403, 'A customer account is required to report waste.')
   if (!categories.has(input?.category)) throw new HttpError(400, 'Choose a waste category.')
-  const reporterName = textField(input.reporterName, 'name', 100)
-  const reporterContact = textField(input.reporterContact, 'contact number', 40)
-  const digits = reporterContact.replace(/\D/g, '')
-  if (!/^[+()\d][\d\s()+.\-]*$/.test(reporterContact) || digits.length < 6 || digits.length > 20) {
-    throw new HttpError(400, 'Enter a valid contact number.')
-  }
-  const reporterEmail = input.reporterEmail == null ? '' : input.reporterEmail
-  if (typeof reporterEmail !== 'string' || reporterEmail.length > 254 ||
-      (reporterEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reporterEmail.trim()))) {
-    throw new HttpError(400, 'Enter a valid email address or leave it blank.')
-  }
+  const reporterName = textField(user.name, 'account name', 100)
+  const reporterEmail = textField(user.email, 'account email', 254).toLowerCase()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reporterEmail)) throw new HttpError(400, 'Add a valid contact email to your account before reporting waste.')
+  const description = input.description == null ? '' : input.description
+  if (typeof description !== 'string' || description.trim().length > 1000) throw new HttpError(400, 'Keep the description within 1,000 characters.')
   const location = wasteLocationInput(input)
-  const record = { ...location, category: input.category, reporterName, reporterContact,
-    ...(reporterEmail.trim() ? { reporterEmail: reporterEmail.trim().toLowerCase() } : {}), status: 'pending',
+  const record = { ...location, category: input.category, reporterId: user.id, reporterName,
+    reporterContact: reporterEmail, reporterEmail, description: description.trim(), photos: [], status: 'pending',
     publicMapConsent: input.publicMapConsent === true && !!location.geometry,
     review: { status: 'pending' }, createdAt: new Date() }
   table ||= await wasteReports()
   const result = await table.insertOne(record)
   return { id: result.insertedId.toString(), status: record.status, reportedAt: record.createdAt.toISOString() }
+}
+
+export async function addWasteReportPhoto(user, input, table = null, media = null) {
+  if (user?.role !== 'customer' || !ObjectId.isValid(user.id)) throw new HttpError(403, 'A customer account is required to add photos.')
+  if (!ObjectId.isValid(input?.reportId)) throw new HttpError(400, 'Choose a valid waste report.')
+  const reportId = new ObjectId(input.reportId)
+  table ||= await wasteReports()
+  const filter = { _id: reportId, reporterId: user.id, status: 'pending' }
+  const report = await table.findOne(filter, { projection: { _id: 1, photos: 1 } })
+  if (!report) throw new HttpError(404, 'Your pending waste report was not found.')
+  if ((report.photos?.length || 0) >= 3) throw new HttpError(409, 'A waste report can have at most three photos.')
+  const { bytes, format } = imageBytes(input?.data)
+  const publicId = `dweep/plasticloop/reports/${reportId}/${randomUUID()}`
+  const asset = await (media?.upload || uploadAsset)(bytes, format, 'Waste report photo', publicId, `dweep/plasticloop/reports/${reportId}`)
+  try {
+    const result = await table.updateOne({ ...filter, $expr: { $lt: [{ $size: { $ifNull: ['$photos', []] } }, 3] } },
+      { $push: { photos: { cloudinaryPublicId: asset.cloudinaryPublicId, url: asset.url, width: asset.width, height: asset.height } } })
+    if (!result.matchedCount) throw new HttpError(409, 'This report changed or already has three photos.')
+  } catch (error) {
+    try { await (media?.cleanup || destroyWasteReportAsset)(asset.cloudinaryPublicId) }
+    catch { console.error('Waste report photo cleanup failed', { provider: 'cloudinary' }) }
+    throw error
+  }
+  return { saved: true }
 }
 
 function safeReport(report) {
@@ -105,7 +128,7 @@ export async function preciseWasteMap(user, table = null) {
     ...(user.access === 'collector' ? { assignedCollectorId: user.id } : {}) }
   const reports = await table.find(filter,
     { projection: { geometry: 1, googleMapsUrl: 1, accuracyMetres: 1, locationSource: 1,
-      reporterName: 1, reporterContact: 1, reporterEmail: 1, assignedCollectorId: 1,
+      reporterName: 1, reporterContact: 1, reporterEmail: 1, description: 1, photos: 1, assignedCollectorId: 1,
       category: 1, status: 1, review: 1, createdAt: 1 } })
     .sort({ _id: -1 }).limit(100).toArray()
   return { reports }
