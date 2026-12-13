@@ -3,6 +3,7 @@ import { request } from '../../shared/request'
 import GoogleSignIn from '../../shared/panels/GoogleSignIn'
 import { ServiceRequestInbox } from '../../shared/ServiceRequestInbox'
 import RestaurantReservations from './RestaurantReservations'
+import MyWasteReports from './MyWasteReports'
 
 export default function ClientAccountLink() {
   const [user, setUser] = useState(null)
@@ -50,6 +51,7 @@ export default function ClientAccountLink() {
       await request('auth', { action: 'logout' })
       setUser(null)
       setOpen(false)
+      window.dispatchEvent(new Event('dweep-auth-changed'))
     } catch (err) { setError(err.message) }
   }
   return <div className="client-account-menu" ref={menu}>
@@ -59,11 +61,13 @@ export default function ClientAccountLink() {
       <div className="client-account-items" role="group" aria-label="Your account">
         <button type="button" aria-current={view === 'bookings' ? 'page' : undefined} onClick={() => setView('bookings')}>My bookings and replies</button>
         <button type="button" aria-current={view === 'tables' ? 'page' : undefined} onClick={() => setView('tables')}>Table reservations</button>
+        <button type="button" aria-current={view === 'waste' ? 'page' : undefined} onClick={() => setView('waste')}>My Waste Reports</button>
         {googleAvailable && <button type="button" aria-current={view === 'google' ? 'page' : undefined} onClick={() => setView('google')}>Connect Google</button>}
       </div>
       {view && <div className="client-account-content">
         {view === 'bookings' && <ServiceRequestInbox/>}
         {view === 'tables' && <RestaurantReservations historyOnly/>}
+        {view === 'waste' && <MyWasteReports key={user.id}/>}
         {view === 'google' && googleAvailable && <GoogleSignIn link/>}
       </div>}
       <button type="button" className="client-account-signout" onClick={signOut}>Sign out</button>

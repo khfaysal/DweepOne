@@ -88,3 +88,10 @@ export async function destroyPlasticLoopAsset(publicId) {
   const result = await cloudinary.uploader.destroy(publicId, { resource_type: 'image', invalidate: true })
   if (!['ok', 'not found'].includes(result.result)) throw new Error('Asset cleanup failed')
 }
+
+export async function destroyWasteReportAsset(publicId) {
+  if (typeof publicId !== 'string' || !/^dweep\/plasticloop\/reports\/[a-f0-9]{24}\/[a-f0-9-]{36}$/.test(publicId)) throw new InputError('Invalid waste report asset ID')
+  cloudinary.config({ cloud_name: required('CLOUDINARY_CLOUD_NAME'), api_key: required('CLOUDINARY_API_KEY'), api_secret: required('CLOUDINARY_API_SECRET'), secure: true })
+  const result = await cloudinary.uploader.destroy(publicId, { resource_type: 'image', invalidate: true })
+  if (!['ok', 'not found'].includes(result.result)) throw new Error('Asset cleanup failed')
+}

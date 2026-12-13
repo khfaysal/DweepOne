@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
-import { approveWasteReport, permitPreciseWaste, preciseWasteMap, publicWasteGroups, publicWasteMap, submitWasteReport, wasteLocationInput } from '../src/server/wasteMap.js'
+import { addWasteReportPhoto, approveWasteReport, permitPreciseWaste, preciseWasteMap, publicWasteGroups, publicWasteMap, submitWasteReport, wasteLocationInput } from '../src/server/wasteMap.js'
 import { parseGoogleMapsLink } from '../src/shared/waste-location.js'
 import wasteApi from '../src/server/routes/waste-map.js'
 import adminWasteApi from '../src/server/routes/admin-waste-map.js'
+import wasteReportsApi from '../src/server/routes/waste-reports.js'
 import { canShowWasteDensity, filterWasteAreas, validatePublicWaste } from '../src/client/src/explorer/wasteMapData.js'
 import { reviewedSnapshots, loadHistoricalComparison } from '../src/client/src/explorer/historicalData.js'
 import { loadSOS, validateContacts, validateFacilities } from '../src/client/src/sos/sosData.js'
@@ -33,6 +34,7 @@ test('public waste areas require consent, approval and three reports per coarse 
   assert.equal(publicProjection.reporterName, undefined)
   assert.equal(publicProjection.reporterContact, undefined)
   assert.equal(publicProjection.reporterEmail, undefined)
+  assert.equal(publicProjection.photos, undefined)
   assert.equal(filterWasteAreas(result.areas, 'plastic', 'approved').length, 1)
   assert.equal(filterWasteAreas(result.areas, 'glass', 'all').length, 0)
   assert.doesNotThrow(() => validatePublicWaste(result))
@@ -67,6 +69,8 @@ test('precise waste locations require owner access and never use the public proj
   assert.deepEqual(result.reports[0].geometry.coordinates, [92.321, 20.621])
   assert.equal(preciseProjection.reporterContact, 1)
   assert.equal(preciseProjection.reporterEmail, 1)
+  assert.equal(preciseProjection.description, 1)
+  assert.equal(preciseProjection.photos, 1)
   assert.equal((await call(adminWasteApi)).code, 401)
   assert.equal((await post(wasteApi, {})).code, 405)
 })
@@ -87,31 +91,69 @@ test('Maps links are validated, parsed only when coordinates are explicit, and r
 })
 
 test('report submissions require a usable location and only coordinate reports can reach public grouping', async () => {
-  const reporter = { reporterName: 'Amina Rahman', reporterContact: '+880 1712 345678' }
+  const user = { id: '507f1f77bcf86cd799439011', role: 'customer', name: 'Amina Rahman', email: 'AMINA@example.com' }
   assert.throws(() => wasteLocationInput({}), { status: 400 })
   assert.throws(() => wasteLocationInput({ googleMapsUrl: 'https://example.com/place' }), { status: 400 })
-  await assert.rejects(submitWasteReport({ category: 'plastic', googleMapsUrl: 'https://maps.app.goo.gl/example' }), { status: 400 })
-  for (const invalid of [{ reporterContact: 'abc' }, { reporterEmail: 'not-an-email' }]) {
-    await assert.rejects(submitWasteReport({ category: 'plastic', googleMapsUrl: 'https://maps.app.goo.gl/example', ...reporter, ...invalid }), { status: 400 })
-  }
+  assert.equal((await post(wasteReportsApi, { category: 'plastic' })).code, 401)
+  await assert.rejects(submitWasteReport({ category: 'plastic', googleMapsUrl: 'https://maps.app.goo.gl/example' }, null), { status: 403 })
+  await assert.rejects(submitWasteReport({ category: 'plastic', googleMapsUrl: 'https://maps.app.goo.gl/example' }, { ...user, role: 'vendor' }), { status: 403 })
+  await assert.rejects(submitWasteReport({ category: 'plastic', googleMapsUrl: 'https://maps.app.goo.gl/example' }, { ...user, email: '' }), { status: 400 })
+  await assert.rejects(submitWasteReport({ category: 'plastic', googleMapsUrl: 'https://maps.app.goo.gl/example', description: 'x'.repeat(1001) }, user), { status: 400 })
   const inserted = []
   const table = { insertOne: async record => { inserted.push(record); return { insertedId: { toString: () => 'report-id' } } } }
-  const first = await submitWasteReport({ category: 'plastic', googleMapsUrl: 'https://maps.app.goo.gl/example', publicMapConsent: true, ...reporter }, table)
+  const first = await submitWasteReport({ category: 'plastic', googleMapsUrl: 'https://maps.app.goo.gl/example', publicMapConsent: true,
+    reporterName: 'Spoofed', reporterEmail: 'spoofed@example.com', reporterContact: '000' }, user, table)
   assert.equal(inserted[0].geometry, undefined)
   assert.equal(inserted[0].publicMapConsent, false)
-  assert.equal(inserted[0].reporterName, reporter.reporterName)
-  assert.equal(inserted[0].reporterContact, reporter.reporterContact)
-  assert.equal(inserted[0].reporterEmail, undefined)
+  assert.equal(inserted[0].reporterId, user.id)
+  assert.equal(inserted[0].reporterName, user.name)
+  assert.equal(inserted[0].reporterContact, 'amina@example.com')
+  assert.equal(inserted[0].reporterEmail, 'amina@example.com')
+  assert.deepEqual(inserted[0].photos, [])
   assert.equal(first.reportedAt, inserted[0].createdAt.toISOString())
   await submitWasteReport({ category: 'glass', currentLocation: { latitude: 20.62, longitude: 92.32, accuracy: 8 },
-    publicMapConsent: true, ...reporter, reporterEmail: 'AMINA@example.com' }, table)
+    publicMapConsent: true, description: '  Broken glass near the jetty.  ' }, user, table)
   assert.deepEqual(inserted[1].geometry.coordinates, [92.32, 20.62])
   assert.equal(inserted[1].accuracyMetres, 8)
   assert.match(inserted[1].googleMapsUrl, /destination=20.62%2C92.32/)
   assert.equal(inserted[1].locationSource, 'current_location')
   assert.equal(inserted[1].publicMapConsent, true)
   assert.equal(inserted[1].reporterEmail, 'amina@example.com')
+  assert.equal(inserted[1].description, 'Broken glass near the jetty.')
   assert.equal(publicWasteGroups(inserted).areas.length, 0)
+})
+
+test('only the report owner can add up to three private waste photos', async () => {
+  const user = { id: '507f1f77bcf86cd799439011', role: 'customer' }
+  const reportId = '507f1f77bcf86cd799439012'
+  const data = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64')
+  let photos = []
+  const table = {
+    findOne: async filter => filter.reporterId === user.id ? { photos } : null,
+    updateOne: async (filter, update) => {
+      assert.equal(filter.reporterId, user.id)
+      assert.equal(filter.status, 'pending')
+      assert.ok(filter.$expr)
+      if (photos.length >= 3) return { matchedCount: 0 }
+      photos = [...photos, update.$push.photos]
+      return { matchedCount: 1 }
+    },
+  }
+  const cleaned = []
+  const media = { upload: async (_bytes, _format, _name, publicId) => ({ cloudinaryPublicId: publicId,
+    url: 'https://res.cloudinary.com/example/image/upload/photo.png', width: 10, height: 10 }),
+  cleanup: async publicId => cleaned.push(publicId) }
+  assert.equal((await post(wasteReportsApi, { action: 'photo', reportId, data })).code, 401)
+  await assert.rejects(addWasteReportPhoto({ ...user, id: '507f1f77bcf86cd799439013' }, { reportId, data }, table, media), { status: 404 })
+  await assert.rejects(addWasteReportPhoto({ ...user, role: 'vendor' }, { reportId, data }, table, media), { status: 403 })
+  for (let i = 0; i < 3; i++) await addWasteReportPhoto(user, { reportId, data }, table, media)
+  assert.equal(photos.length, 3)
+  await assert.rejects(addWasteReportPhoto(user, { reportId, data }, table, media), { status: 409 })
+  assert.equal(cleaned.length, 0)
+  const raceTable = { findOne: async () => ({ photos: [] }), updateOne: async () => ({ matchedCount: 0 }) }
+  await assert.rejects(addWasteReportPhoto(user, { reportId, data: Buffer.from('not an image').toString('base64') }, raceTable, media), { status: 400 })
+  await assert.rejects(addWasteReportPhoto(user, { reportId, data }, raceTable, media), { status: 409 })
+  assert.equal(cleaned.length, 1)
 })
 
 test('collectors see only assigned exact reports', async () => {
