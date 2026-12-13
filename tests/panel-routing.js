@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readdir } from 'node:fs/promises'
 import { preview } from 'vite'
 
 test('built panels serve direct links, panel assets and the shared API on one origin', async t => {
@@ -28,6 +29,15 @@ test('built panels serve direct links, panel assets and the shared API on one or
     }
   }
   const auth = await fetch(origin + '/api/auth')
+  const assets = await readdir(new URL('../dist/assets/', import.meta.url))
+  for (const [pattern, type] of [[/^panorama-demo-.*\.jpg$/, /image\/jpeg/], [/^pannellum-.*\.js$/, /javascript/], [/^pannellum-.*\.css$/, /text\/css/]]) {
+    const name = assets.find(asset => pattern.test(asset))
+    assert.ok(name, `Missing panorama build asset ${pattern}`)
+    const asset = await fetch(`${origin}/assets/${name}`)
+    assert.equal(asset.status, 200)
+    assert.match(asset.headers.get('content-type'), type)
+    await asset.arrayBuffer()
+  }
   assert.deepEqual(await auth.json(), { user: null })
   for (const path of ['/api/admin-travel-notices', '/api/admin', '/api/vendor', '/api/businesses', '/api/vendor-places', '/api/admin-places', '/api/admin-waste-map', '/api/table-reservations?view=vendor', '/api/table-reservations?view=mine', '/api/service-requests?view=vendor', '/api/service-requests?view=mine']) {
     const response = await fetch(origin + path)

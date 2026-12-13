@@ -754,3 +754,9 @@ The Start Here area now highlights five visitor choices with light cards, catego
 ### Emergency button — 2026-12-14
 
 The compact dark-red Emergency button stays fixed 20px from the viewport's bottom and right edges, with mobile safe-area offsets where needed. It has no movement animation and yields to the open mobile navigation menu. Its dialog and emergency links are unchanged.
+
+### Watch Through Your Eyes, Phase 1 — 2026-12-14
+
+Open **Stay → View property & services → Watch Through Your Eyes** or use the same button on an approved hotel’s Explorer business page. The dialog loads Pannellum 2.5.7 and the bundled 4096 × 2048 demo on demand. Drag, swipe or use the arrow keys to look around. Use pinch or the zoom buttons to zoom. The fullscreen button expands the dialog on browsers that cannot open native fullscreen. If interactive rendering fails, the dialog offers a retry and a link to the original image.
+
+Every hotel demo uses the same bundled photo of the ALMA Correlator Facility in Chile, taken by Matthew Petroff and licensed under CC BY-SA 3.0. [Photo credit](https://pannellum.org/documentation/examples/title-author/) · [License](https://creativecommons.org/licenses/by-sa/3.0/)
