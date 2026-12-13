@@ -124,6 +124,8 @@ Add one row when work starts. The owner writes the exact paths they expect to ch
 
 | T-063 | Add optional carousel photo source in upload and edit | Codex | `dev` | Admin carousel, server upload metadata, shared edit helper, history tests/docs | Review; optional credits available in upload/edit and public display; nine carousel tests and all-panel builds passed; browser/live upload check pending; no commit or push | 2026-12-12 | — |
 
+| T-064 | Add five fictional PlasticLoop collectors through existing account storage | Codex | `dev` | `scripts/seed-demo-collectors.js`, `docs/environment-sos-integration.md`, `docs/work-tracker.md` | Review; five accounts created and verified in assignment list; rerun created zero duplicates; 9 relevant tests and all-panel build passed; remote master fetched, gh unavailable; uncommitted | 2026-12-13 | — |
+
 Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a new row for the next task rather than changing the meaning of an old one. If both members need the same file, split the change by component/function or have one member finish and merge first; put that sequence in the task rows.
 
 ## Daily coordination
