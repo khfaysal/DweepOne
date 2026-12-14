@@ -28,7 +28,7 @@ The register records roles and requirements supported by the source and academic
 | Super Admin owners, reviewers and support staff | Role-scoped account, business, place and publication workflows | Operational acceptance: TBD |
 | Waste collectors | Access assigned reports and coordinate cleanup with the administrator | Field process and collector feedback: TBD |
 | Ship operators and relevant authorities | Validate arrival evidence and define authorized ticket or boarding workflows | Participating operators, permissions and integration terms: TBD |
-| Project requester and academic evaluators | Review architecture, traceable requirements, diagrams and a reproducible demonstration | The tracker records requester approval to generate the documentation pack. Evaluator comments, grades and sign-off: TBD. [Documentation decision](docs%20of%20project/09-Project-Management/documentation-work-tracker.md) |
+| Project requester and academic evaluators | Review architecture, traceable requirements, diagrams and a reproducible demonstration | The tracker records requester approval to generate the documentation pack. Evaluator comments, grades and sign-off: TBD. [Documentation decision](docs%20of%20project/90-Developer-Reference/Project-Management/documentation-work-tracker.md) |
 
 ## Development chronology
 
@@ -88,21 +88,21 @@ These are branch-specific results recorded in the [`vt` work tracker](https://gi
 | Evidence scope | Recorded results |
 | --- | --- |
 | Fresh `dev1` check, 14 Dec 2026, Node 24.14.1 | `npm test` discovered 127 cases. 122 passed, zero failed and five MongoDB integration cases were skipped. `npm run build` passed for all three panels. `npm run test:routing` passed its one local case. |
-| Academic audit at `6fcffe6`, 12 Dec 2026 | 117 passed and five skipped across 122 app cases. The separate routing case and three-panel production build passed. The pack records 17 of 17 Mermaid syntax checks passing. [Raw logs](docs%20of%20project/00-Planning/evidence/) · [Quality report](docs%20of%20project/08-Testing-and-QA/documentation-quality-report.md) |
+| Academic audit at `6fcffe6`, 12 Dec 2026 | 117 passed and five skipped across 122 app cases. The separate routing case and three-panel production build passed. The pack records 17 of 17 Mermaid syntax checks passing. [Raw logs](docs%20of%20project/99-Testing-and-Evidence/Planning-Archive/evidence/) · [Quality report](docs%20of%20project/99-Testing-and-Evidence/QA/documentation-quality-report.md) |
 | `vt` branch verification | Historical T-075 and T-076 results are recorded above. This journal run tested `dev1`. |
 
-The skipped cases cover MongoDB accounts, dashboards, Google sign-in, service requests and table reservations. Production deployment, live provider flows, device accessibility and field acceptance remain unverified in this journal run. [Manual test plan](docs%20of%20project/08-Testing-and-QA/integration-and-manual-test-plan.md)
+The skipped cases cover MongoDB accounts, dashboards, Google sign-in, service requests and table reservations. Production deployment, live provider flows, device accessibility and field acceptance remain unverified in this journal run. [Manual test plan](docs%20of%20project/99-Testing-and-Evidence/QA/integration-and-manual-test-plan.md)
 
 ## Academic documentation progress
 
-The academic pack includes an SRS and traceability matrix, 20 feature chapters, 17 explained Mermaid diagrams, database and API references, QA logs, a demo/viva guide and 11 local issue drafts. It records `6fcffe6` as its audited baseline. Mechanical checks passed. Human review, diagram rendering review, academic acceptance and submission details are **TBD**. [Academic index](docs%20of%20project/README.md) · [Teacher evaluation guide](docs%20of%20project/10-Academic-Presentation/teacher-evaluation-guide.md)
+The academic pack includes an SRS and traceability matrix, 20 feature chapters, 17 explained Mermaid diagrams, database and API references, QA logs, a demo/viva guide and 11 local issue drafts. It records `6fcffe6` as its audited baseline. Mechanical checks passed. Human review, diagram rendering review, academic acceptance and submission details are **TBD**. [Academic index](docs%20of%20project/README.md) · [Teacher evaluation guide](docs%20of%20project/06-Teacher-Presentation/teacher-evaluation-guide.md)
 
 ## Roadmap
 
 1. **Ongoing:** Run skipped database cases against a disposable replica set. Record browser, accessibility, offline, provider and deployment acceptance evidence.
 2. **Ongoing:** Review branch differences and agree which PlasticLoop and tour changes should be integrated. Review the academic pack against the chosen baseline.
 3. **Planned:** Curate approved POIs, verify island SOS facilities, and acquire licensed, aligned GIS imagery.
-4. **Planned:** Assess authorized boarding/return integration and decide how vendors would manage real hotel panorama content. Owners, dates and approval criteria are TBD. [Proposed issue backlog](docs%20of%20project/09-Project-Management/proposed-issue-backlog.md)
+4. **Planned:** Assess authorized boarding/return integration and decide how vendors would manage real hotel panorama content. Owners, dates and approval criteria are TBD. [Proposed issue backlog](docs%20of%20project/90-Developer-Reference/Project-Management/proposed-issue-backlog.md)
 
 ## Future journal entry template
 
@@ -118,3 +118,10 @@ The academic pack includes an SRS and traceability matrix, 20 feature chapters, 
 - Open items, owner and next milestone (or TBD):
 - Evidence links:
 ```
+
+### 2026-12-14 — Resolve dev/master conflict and remove duplicate docs journal
+
+- Branch: `dev`; baselines `4d9d58a` and incoming `origin/master` at `4a2286d`. Contributor: Codex; T-077.
+- User requested removing `docs of project/Journal.md` and resolving the pull-request conflict. Removed that file and its README link. Preserved this separate root journal introduced by master and repaired links to moved documentation.
+- Combined both sides of the work-tracker conflict, retaining documentation and virtual-tour records. Incoming master features are present in the local merge result; merge commit and push remain for the user.
+- Verification: `npm test` 131 passed, zero failed, five skipped; all three production builds and one routing test passed. Documentation links/gallery checks passed. No live database/provider or new browser verification claimed. Merge staged with no unresolved paths; user commit/push pending.

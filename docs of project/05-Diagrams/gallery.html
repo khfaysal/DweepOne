@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DweepOne diagram gallery</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;color:#172b3a;background:#f4f7fa;margin:0}header,main{max-width:1200px;margin:auto;padding:24px}header{background:#fff;border-bottom:4px solid #087f8c}h1{line-height:1.2}a{color:#086078}section{background:white;padding:24px;margin:24px 0;border:1px solid #ccd7de;border-radius:12px;scroll-margin-top:12px}.visual{overflow:auto;padding:16px 0}.visual svg{max-width:none!important;height:auto;min-width:600px}button{padding:10px 18px;font:inherit;cursor:pointer}button:disabled{cursor:wait}pre{overflow:auto;background:#f4f7fa;padding:16px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #d26500;outline-offset:3px}.error{color:#9b2020}nav ul{columns:2;column-width:300px}@media(max-width:640px){header,main{padding:14px}section{padding:14px}.visual svg{min-width:500px}}@media print{button,nav,details{display:none}section{break-inside:avoid}.visual svg{max-width:100%!important;min-width:0}}
+</style></head><body><header><h1>DweepOne: visual project guide</h1><p>17 diagrams covering architecture, data, interactions and lifecycle. <a href="feature-visual-map.md">Feature map</a> · <a href="../README.md">Documentation home</a></p><p id="status" role="status">Loading diagrams. Internet access is required for Mermaid 11.17.2.</p><noscript>Enable JavaScript to render diagrams. Mermaid source remains readable below.</noscript><nav aria-label="Diagram index"><ul><li><a href="#D01">D01 — System architecture</a></li><li><a href="#D02">D02 — Frontend component architecture</a></li><li><a href="#D03">D03 — Actors and authorized use cases</a></li><li><a href="#D04">D04 — Identity and commerce logical ERD</a></li><li><a href="#D05">D05 — Geography, content and media logical ERD</a></li><li><a href="#D06">D06 — Logical data flow and trust boundaries</a></li><li><a href="#D07">D07 — Password login and session validation</a></li><li><a href="#D08">D08 — Google client sign-in and explicit linking</a></li><li><a href="#D09">D09 — Business review lifecycle</a></li><li><a href="#D10">D10 — Client service request activity</a></li><li><a href="#D11">D11 — Restaurant table request and confirmation</a></li><li><a href="#D12">D12 — Place import, ownership and review</a></li><li><a href="#D13">D13 — Waste reporting, assignment and public privacy</a></li><li><a href="#D14">D14 — Photo and travel-notice publication</a></li><li><a href="#D15">D15 — Local development and built deployment</a></li><li><a href="#D16">D16 — Explorer providers, data and fallback</a></li><li><a href="#D17">D17 — Daily arrival reporting window</a></li></ul></nav></header><main><section id="D01"><h2>D01 — System architecture</h2><p><a href="D01-system-architecture.md">Source and explanation</a></p><div class="visual" aria-label="D01 — System architecture"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>flowchart LR
+  subgraph Browser[Browser applications]
+    C[Client React panel]
+    V[Vendor React panel]
+    A[Super admin React panel]
+  end
+  C --&gt;|JSON and panel cookie| API[Node API handlers]
+  V --&gt;|JSON and panel cookie| API
+  A --&gt;|JSON and panel cookie| API
+  API --&gt; DB[(MongoDB collections)]
+  API --&gt;|Image upload| CDN[Cloudinary]
+  C --&gt;|Media delivery| CDN
+  V --&gt;|Media delivery| CDN
+  A --&gt;|Media delivery| CDN
+  C --&gt; GIS[Cesium ion and OSM providers]
+  C --&gt; Local[Bundled geography and SOS data]
+  C --&gt; GISign[Google Identity Services]
+  GISign --&gt;|ID token via client| API
+  API --&gt;|Verify token| Google[Google token certificates]
+</pre></details></section><section id="D02"><h2>D02 — Frontend component architecture</h2><p><a href="D02-frontend-components.md">Source and explanation</a></p><div class="visual" aria-label="D02 — Frontend component architecture"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>flowchart TD
+  Client[Client main.jsx] --&gt; Hero[HeroScene and service dock]
+  Client --&gt; Catalog[Stay / Food / Ride / Sea / SeaRoute]
+  Client --&gt; Explorer[Lazy IslandExplorer]
+  Client --&gt; Content[Photo archive and TravelNotices]
+  Client --&gt; Account[Shared Account]
+  Account --&gt; Inbox[ServiceRequestInbox and restaurant history]
+  Catalog --&gt; Request[ServiceBooking]
+  Explorer --&gt; Cesium[CesiumViewer and LocationExplorer]
+  Vendor[Vendor main.jsx] --&gt; VP[VendorPanel]
+  Admin[Admin main.jsx] --&gt; AP[SuperAdminPanel]
+  VP --&gt; Account
+  AP --&gt; Account
+  VP --&gt; Workspace[Shared Workspace primitives]
+  AP --&gt; Workspace
+  VP --&gt; Operations[Inventory / Reservations / Tables / Places]
+  AP --&gt; Moderation[Reviews / Places / Waste / Photos / Notices]
+</pre></details></section><section id="D03"><h2>D03 — Actors and authorized use cases</h2><p><a href="D03-actors-and-use-cases.md">Source and explanation</a></p><div class="visual" aria-label="D03 — Actors and authorized use cases"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>flowchart LR
+  subgraph System[DweepOne use cases]
+    Public[Browse catalogs, maps, notices and archive]
+    Intake[Submit waste or arrival count]
+    Requests[Own service and table requests]
+    Profile[Own client account]
+    Own[Own business, inventory and requests]
+    Review[Review businesses and places]
+    Publish[Publish notices and historical photos]
+    Team[Manage staff and account status]
+    Lookup[Account and operational booking lookup]
+    Waste[Review and assign waste reports]
+    Assigned[Read assigned precise reports]
+    Registry[Maintain image registry]
+  end
+  Guest[Anonymous visitor] --&gt; Public
+  Guest --&gt; Intake[Submit waste or arrival count]
+  Customer[Customer] --&gt; Requests[Own service and table requests]
+  Customer --&gt; Profile[Own client account]
+  Vendor[Vendor] --&gt; Own[Own business, inventory and requests]
+  Owner[Super admin owner] --&gt; Review[Review businesses and places]
+  Reviewer[Reviewer] --&gt; Review
+  Owner --&gt; Publish[Publish notices and historical photos]
+  Owner --&gt; Team[Manage staff and account status]
+  Support[Support] --&gt; Lookup[Account and operational booking lookup]
+  Owner --&gt; Lookup
+  Owner --&gt; Waste[Review and assign waste reports]
+  Collector[Collector] --&gt; Assigned[Read assigned precise reports]
+  Operator[Image-maintenance token holder] --&gt; Registry[Maintain image registry]
+</pre></details></section><section id="D04"><h2>D04 — Identity and commerce logical ERD</h2><p><a href="D04-identity-and-commerce-erd.md">Source and explanation</a></p><div class="visual" aria-label="D04 — Identity and commerce logical ERD"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>erDiagram
+  users ||--o| clients : role_record
+  users ||--o| vendors : role_record
+  users ||--o| superAdmins : role_record
+  users ||--o{ sessions : userId
+  clients ||--o| googleIdentities : userId
+  clients |o--o{ googleLoginChallenges : optional_userId_string
+  vendors ||--o{ businesses : ownerId
+  businesses ||--o{ inventory : businessId
+  businesses ||--o{ bookings : businessId
+  inventory ||--o{ bookings : itemId
+  businesses ||--o{ serviceRequests : businessId
+  clients ||--o{ serviceRequests : customerId
+  vendors ||--o{ serviceRequests : ownerId
+  vendors ||--o| restaurantTables : owner_as_id
+  vendors ||--o{ tableReservations : ownerId
+  clients ||--o{ tableReservations : customerId
+  users { ObjectId _id string email string role }
+  clients { ObjectId _id string email string passwordHash }
+  vendors { ObjectId _id object vendorProfile }
+  superAdmins { ObjectId _id string access boolean disabled }
+  sessions { string _id ObjectId userId string panel date expiresAt int epoch }
+  googleIdentities { string _id ObjectId userId }
+  googleLoginChallenges { string _id string userId boolean link date expiresAt }
+  authAttempts { string _id int count date expiresAt }
+  businesses { ObjectId _id ObjectId ownerId string status int revision }
+  inventory { ObjectId _id ObjectId businessId string kind array dates }
+  bookings { ObjectId _id ObjectId itemId string status number total }
+  serviceRequests { ObjectId _id ObjectId customerId string requestId string status }
+  restaurantTables { ObjectId _id int count string opens string closes }
+  tableReservations { ObjectId _id ObjectId ownerId array tables string status }
+</pre></details></section><section id="D05"><h2>D05 — Geography, content and media logical ERD</h2><p><a href="D05-geography-content-and-media-erd.md">Source and explanation</a></p><div class="visual" aria-label="D05 — Geography, content and media logical ERD"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>erDiagram
+  businesses |o--o| places : optional_businessId
+  superAdmins |o--o{ places : verification_reviewedBy
+  superAdmins |o--o{ wasteReports : assignedCollectorId_string
+  superAdmins ||--o{ adminAuditLogs : actorId
+  places { ObjectId _id ObjectId businessId object geometry object source object verification string status }
+  wasteReports { ObjectId _id string assignedCollectorId object geometry string reporterContact boolean publicMapConsent object review }
+  adminAuditLogs { ObjectId _id ObjectId actorId string action string subject string note }
+  plasticLoopHistory { ObjectId _id int year int displayOrder string url string cloudinaryPublicId boolean published int revision }
+  travelNotices { ObjectId _id string priority string sourceUrl boolean published int revision }
+  images { string _id string url string cloudinaryPublicId boolean archived }
+  seaRouteDailyCounts { string _id int count date updatedAt }
+  seaRouteVisitorScans { string _id string date string direction date createdAt }
+</pre></details></section><section id="D06"><h2>D06 — Logical data flow and trust boundaries</h2><p><a href="D06-data-flow-and-trust-boundaries.md">Source and explanation</a></p><div class="visual" aria-label="D06 — Logical data flow and trust boundaries"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>flowchart LR
+  E1[Visitor or signed-in browser] --&gt;|JSON, cookies, uploads| P1[P1: Method, body and origin checks]
+  P1 --&gt; P2[P2: Session, role and ownership checks]
+  P1 --&gt;|Explicit public routes| P3[P3: Domain validation]
+  P2 --&gt; P3
+  P3 --&gt;|Validated mutations| D1[(D1: MongoDB)]
+  P3 --&gt;|Image bytes| P4[P4: Media upload]
+  P4 --&gt; D2[(D2: Cloudinary assets)]
+  P4 --&gt;|Metadata| D1
+  D1 --&gt; P5[P5: Public projection or private scope]
+  P5 --&gt;|Filtered JSON| E1
+  D2 --&gt;|Public CDN media URL| E1
+  E2[Maintenance token holder] --&gt; P6[P6: Separate image registry authorization]
+  P6 --&gt; D1
+  P6 --&gt; P4
+</pre></details></section><section id="D07"><h2>D07 — Password login and session validation</h2><p><a href="D07-password-login-and-session-sequence.md">Source and explanation</a></p><div class="visual" aria-label="D07 — Password login and session validation"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>sequenceDiagram
+  actor U as Account holder
+  participant UI as Account form
+  participant API as Auth API
+  participant DB as MongoDB
+  U-&gt;&gt;UI: Email and password
+  UI-&gt;&gt;API: POST login and X-Dweep-Panel
+  API-&gt;&gt;DB: Rate counters and normalized-email lookup
+  API-&gt;&gt;API: Scrypt compare, disabled check, panel-role check
+  alt Invalid credentials or wrong panel
+    API--&gt;&gt;UI: 401 or 403
+  else Allowed
+    API-&gt;&gt;DB: Revoke session identified by panel cookie, store new token hash
+    API--&gt;&gt;UI: Public user and HttpOnly cookie
+  end
+  UI-&gt;&gt;API: Later protected request with cookie
+  API-&gt;&gt;DB: Session expiry and account epoch lookup
+  API--&gt;&gt;UI: Scoped data or authorization error
+  U-&gt;&gt;UI: Sign out
+  UI-&gt;&gt;API: POST logout
+  API-&gt;&gt;DB: Delete panel session
+  API--&gt;&gt;UI: Expired cookie and 204
+</pre></details></section><section id="D08"><h2>D08 — Google client sign-in and explicit linking</h2><p><a href="D08-google-login-and-linking-sequence.md">Source and explanation</a></p><div class="visual" aria-label="D08 — Google client sign-in and explicit linking"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>sequenceDiagram
+  participant UI as Client browser
+  participant G as Google Identity Services
+  participant API as Google auth handler
+  participant DB as MongoDB
+  UI-&gt;&gt;API: POST google-challenge, optional link=true
+  API-&gt;&gt;DB: Save nonce hash, mode, expiry and optional client ID
+  API--&gt;&gt;UI: Nonce and challenge cookie
+  UI-&gt;&gt;G: Request credential with nonce
+  G--&gt;&gt;UI: Signed ID token
+  UI-&gt;&gt;API: POST google or google-link with credential
+  API-&gt;&gt;API: Verify signature, audience, issuer, email and nonce
+  API-&gt;&gt;DB: Consume matching unexpired challenge
+  alt Explicit linking with customer session
+    API-&gt;&gt;DB: Check same account email, insert subject link
+  else Existing subject link
+    API-&gt;&gt;DB: Resolve active client
+  else New subject with existing email account
+    API--&gt;&gt;UI: 409, require explicit linking
+  else New client
+    API-&gt;&gt;DB: Transaction: identity, client and Google link
+  end
+  API--&gt;&gt;UI: On success return user and issue panel session
+</pre></details></section><section id="D09"><h2>D09 — Business review lifecycle</h2><p><a href="D09-business-review-state-machine.md">Source and explanation</a></p><div class="visual" aria-label="D09 — Business review lifecycle"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>stateDiagram-v2
+  [*] --&gt; pending: vendor application
+  pending --&gt; approved: owner or reviewer approves
+  pending --&gt; rejected: reject with reason
+  pending --&gt; changes_requested: correction details
+  approved --&gt; changes_requested: request improvements
+  changes_requested --&gt; pending: vendor resubmits
+  rejected --&gt; pending: vendor resubmits
+  approved --&gt; suspended: suspend with reason
+  suspended --&gt; approved: reactivate
+  pending --&gt; deleted: vendor deletion guard
+  approved --&gt; deleted: vendor deletion guard
+  rejected --&gt; deleted: vendor deletion guard
+  changes_requested --&gt; deleted: vendor deletion guard
+  suspended --&gt; deleted: vendor deletion guard
+  deleted --&gt; [*]
+</pre></details></section><section id="D10"><h2>D10 — Client service request activity</h2><p><a href="D10-service-request-activity.md">Source and explanation</a></p><div class="visual" aria-label="D10 — Client service request activity"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>flowchart TD
+  A[Browse approved listing] --&gt; B{Customer session?}
+  B --&gt;|No| Login[Sign in]
+  Login --&gt; B
+  B --&gt;|Yes| C[Enter future date, guest details and request]
+  C --&gt; D{Valid fields and idempotency key?}
+  D --&gt;|No| Error[400 or 409; correct or refresh]
+  D --&gt;|Yes| E[Lock approved business; derive owner and service type]
+  E --&gt; F[Create pending serviceRequest or replay same request]
+  F --&gt; G[Owning vendor inbox]
+  G --&gt; H{Owner decision}
+  H --&gt;|Confirm with availability check and reply| I[confirmed]
+  H --&gt;|Decline with reply| J[declined]
+  F --&gt; K[cancelled]
+  I --&gt;|Cancel before start| K
+  I --&gt; L[Customer sees reply and updated state]
+  J --&gt; L
+  K --&gt; L
+</pre></details></section><section id="D11"><h2>D11 — Restaurant table request and confirmation</h2><p><a href="D11-table-reservation-sequence.md">Source and explanation</a></p><div class="visual" aria-label="D11 — Restaurant table request and confirmation"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>sequenceDiagram
+  actor C as Customer
+  participant API as Table API
+  participant DB as MongoDB
+  actor V as Restaurant owner
+  C-&gt;&gt;API: GET availability with date and interval
+  API-&gt;&gt;DB: Read owner config and confirmed overlaps
+  API--&gt;&gt;C: Available table labels
+  C-&gt;&gt;API: POST reserve with labels and requestId
+  API-&gt;&gt;DB: Transaction: lock config and approved restaurant
+  API-&gt;&gt;DB: Validate replay and current confirmed occupancy
+  API-&gt;&gt;DB: Insert pending reservation
+  API--&gt;&gt;C: Pending request
+  V-&gt;&gt;API: POST confirm with reply
+  API-&gt;&gt;DB: Transaction: lock config and approved restaurant
+  API-&gt;&gt;DB: Recheck selected tables and time window
+  alt Capacity still available
+    API-&gt;&gt;DB: Mark confirmed
+    API--&gt;&gt;V: Saved
+  else Table conflict or invalid time
+    API--&gt;&gt;V: 409 or validation error
+  end
+  C-&gt;&gt;API: GET own reservations
+  API--&gt;&gt;C: Current status and owner reply
+</pre></details></section><section id="D12"><h2>D12 — Place import, ownership and review</h2><p><a href="D12-place-import-and-review-activity.md">Source and explanation</a></p><div class="visual" aria-label="D12 — Place import, ownership and review"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>flowchart TD
+  O[Attributed OSM GeoJSON] --&gt; Validate[Validate IDs, dates and island geometry]
+  Validate --&gt; I[Imported unverified record]
+  I --&gt; Edit[Admin edits or prepares pending review]
+  V[Vendor with approved business] --&gt; Claim{Existing nearby imported place?}
+  Claim --&gt;|Yes and unclaimed| Pending[Claim as pending]
+  Claim --&gt;|No| Pending
+  Edit --&gt; Pending
+  Pending --&gt; R{Owner or reviewer verifies source and position?}
+  R --&gt;|Correction or rejection| Return[Feedback; no public publication]
+  R --&gt;|Verified and linked business approved| P[Approved place]
+  P --&gt; Query[Public projection and deduplication]
+  Query --&gt; Map[Explorer list and markers]
+  P --&gt;|Hide or suspend| Hidden[Not publicly returned]
+</pre></details></section><section id="D13"><h2>D13 — Waste reporting, assignment and public privacy</h2><p><a href="D13-waste-privacy-and-assignment-flow.md">Source and explanation</a></p><div class="visual" aria-label="D13 — Waste reporting, assignment and public privacy"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>flowchart TD
+  Visitor[Visitor supplies contact and GPS or Maps link] --&gt; Valid[Validate category, contact and location]
+  Valid --&gt; Private[(Pending waste report with private details)]
+  Private --&gt; Owner[Owner review]
+  Owner --&gt; Assign[Assign active collector]
+  Assign --&gt; Collector[Assigned collector reads precise location]
+  Owner --&gt; Gate{Consent and in-bounds coordinates?}
+  Gate --&gt;|No| NoMap[Keep out of public map]
+  Gate --&gt;|Yes| Approved[Approved report]
+  Approved --&gt; Group[Group by approx. 1 km cell, category and status]
+  Group --&gt; Min{At least 3 reports in group?}
+  Min --&gt;|No| Suppress[Suppress sparse group]
+  Min --&gt;|Yes| Public[Generalized marker without contacts]
+  Public --&gt; Density{30 reports and 5 visible groups?}
+  Density --&gt;|Yes| Heat[Enable density view]
+  Density --&gt;|No| Markers[Markers only]
+</pre></details></section><section id="D14"><h2>D14 — Photo and travel-notice publication</h2><p><a href="D14-content-publication-sequence.md">Source and explanation</a></p><div class="visual" aria-label="D14 — Photo and travel-notice publication"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>sequenceDiagram
+  actor O as Super admin owner
+  participant API as Content handler
+  participant CDN as Cloudinary
+  participant DB as MongoDB
+  actor P as Public visitor
+  O-&gt;&gt;API: Create draft
+  API-&gt;&gt;API: Verify owner and validate fields
+  alt Historical photo
+    API-&gt;&gt;CDN: Upload validated image
+    CDN--&gt;&gt;API: Asset URL and metadata
+    API-&gt;&gt;DB: Insert unpublished photo record
+  else Travel notice
+    API-&gt;&gt;DB: Insert unpublished text record
+  end
+  API--&gt;&gt;O: Draft saved
+  O-&gt;&gt;API: Publish with current revision
+  API-&gt;&gt;DB: Guard revision, set published true
+  API--&gt;&gt;O: Saved or conflict
+  P-&gt;&gt;API: Anonymous GET published content
+  API-&gt;&gt;DB: Filter published and not deleted
+  API--&gt;&gt;P: Public display fields
+  O-&gt;&gt;API: Unpublish or delete with revision
+  API-&gt;&gt;DB: Remove from published selection
+</pre></details></section><section id="D15"><h2>D15 — Local development and built deployment</h2><p><a href="D15-build-and-deployment-architecture.md">Source and explanation</a></p><div class="visual" aria-label="D15 — Local development and built deployment"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>flowchart TB
+  Source[React sources and shared modules] --&gt; Build[Vite build-panels.js]
+  Build --&gt; Dist[dist: client root, vendor and admin assets]
+  Dist --&gt; Hosting[Configured Vercel static hosting]
+  Hosting --&gt; Entry[12 API entry files]
+  Entry --&gt; Route[19 logical route handlers via dispatchers]
+  Route --&gt; DB[(MongoDB)]
+  Route --&gt; CDN[Cloudinary]
+  subgraph Local[Local development alternative]
+    Ports[Client 5173 / vendor 5174 / admin 5175] --&gt; Adapter[Vite local-api adapter]
+    Adapter --&gt; Route
+  end
+  Config[vercel.json rewrites] --&gt; Hosting
+  Config --&gt; Entry
+</pre></details></section><section id="D16"><h2>D16 — Explorer providers, data and fallback</h2><p><a href="D16-map-provider-and-data-fallback-flow.md">Source and explanation</a></p><div class="visual" aria-label="D16 — Explorer providers, data and fallback"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>flowchart TD
+  Start[Open Island Explorer] --&gt; Base[Create viewer and arrival camera]
+  Base --&gt; Token{Configured ion access?}
+  Token --&gt;|Yes| Remote[Attempt imagery and terrain]
+  Token --&gt;|No or provider failure| Local[OSM or bundled fallback and ellipsoid]
+  Remote --&gt; Layers[Load local coastlines, paths and buildings]
+  Local --&gt; Layers
+  Layers --&gt; Places[Reviewed API locations plus labeled local POI context]
+  Layers --&gt; Optional{Enable optional photorealistic mode?}
+  Optional --&gt;|Yes| Load[Load tiles without losing base view]
+  Load --&gt;|Ready and current request| Show[Show tiles; hide replaced base]
+  Load --&gt;|Error or cancelled| Restore[Restore previous base and clean resources]
+  Show --&gt;|Disable or later failure| Restore
+  Places --&gt; Filter[Search, categories, markers and details]
+</pre></details></section><section id="D17"><h2>D17 — Daily arrival reporting window</h2><p><a href="D17-arrival-reporting-state-machine.md">Source and explanation</a></p><div class="visual" aria-label="D17 — Daily arrival reporting window"></div><button disabled>Download SVG</button><details><summary>Editable Mermaid source</summary><pre>stateDiagram-v2
+  [*] --&gt; Open: reporting day reaches 06:00
+  Open --&gt; Open: incoming valid new scan increments
+  Open --&gt; Open: outgoing or duplicate does not increment
+  Open --&gt; Retained: clock reaches 18:00
+  Retained --&gt; Retained: scans do not increment
+  Retained --&gt; Open: next 06:00 selects new date key
+  note right of Open
+    Optional scan ID deduplicates submissions.
+    No authenticated ticket or vessel check.
+  end note
+  note right of Retained
+    Previous reporting day total remains visible.
+    Existing database records are not deleted.
+  end note
+</pre></details></section></main><script type="module">
+const entries=[{"id": "D01", "title": "D01 \u2014 System architecture", "file": "D01-system-architecture.md", "code": "flowchart LR\n  subgraph Browser[Browser applications]\n    C[Client React panel]\n    V[Vendor React panel]\n    A[Super admin React panel]\n  end\n  C -->|JSON and panel cookie| API[Node API handlers]\n  V -->|JSON and panel cookie| API\n  A -->|JSON and panel cookie| API\n  API --> DB[(MongoDB collections)]\n  API -->|Image upload| CDN[Cloudinary]\n  C -->|Media delivery| CDN\n  V -->|Media delivery| CDN\n  A -->|Media delivery| CDN\n  C --> GIS[Cesium ion and OSM providers]\n  C --> Local[Bundled geography and SOS data]\n  C --> GISign[Google Identity Services]\n  GISign -->|ID token via client| API\n  API -->|Verify token| Google[Google token certificates]\n"}, {"id": "D02", "title": "D02 \u2014 Frontend component architecture", "file": "D02-frontend-components.md", "code": "flowchart TD\n  Client[Client main.jsx] --> Hero[HeroScene and service dock]\n  Client --> Catalog[Stay / Food / Ride / Sea / SeaRoute]\n  Client --> Explorer[Lazy IslandExplorer]\n  Client --> Content[Photo archive and TravelNotices]\n  Client --> Account[Shared Account]\n  Account --> Inbox[ServiceRequestInbox and restaurant history]\n  Catalog --> Request[ServiceBooking]\n  Explorer --> Cesium[CesiumViewer and LocationExplorer]\n  Vendor[Vendor main.jsx] --> VP[VendorPanel]\n  Admin[Admin main.jsx] --> AP[SuperAdminPanel]\n  VP --> Account\n  AP --> Account\n  VP --> Workspace[Shared Workspace primitives]\n  AP --> Workspace\n  VP --> Operations[Inventory / Reservations / Tables / Places]\n  AP --> Moderation[Reviews / Places / Waste / Photos / Notices]\n"}, {"id": "D03", "title": "D03 \u2014 Actors and authorized use cases", "file": "D03-actors-and-use-cases.md", "code": "flowchart LR\n  subgraph System[DweepOne use cases]\n    Public[Browse catalogs, maps, notices and archive]\n    Intake[Submit waste or arrival count]\n    Requests[Own service and table requests]\n    Profile[Own client account]\n    Own[Own business, inventory and requests]\n    Review[Review businesses and places]\n    Publish[Publish notices and historical photos]\n    Team[Manage staff and account status]\n    Lookup[Account and operational booking lookup]\n    Waste[Review and assign waste reports]\n    Assigned[Read assigned precise reports]\n    Registry[Maintain image registry]\n  end\n  Guest[Anonymous visitor] --> Public\n  Guest --> Intake[Submit waste or arrival count]\n  Customer[Customer] --> Requests[Own service and table requests]\n  Customer --> Profile[Own client account]\n  Vendor[Vendor] --> Own[Own business, inventory and requests]\n  Owner[Super admin owner] --> Review[Review businesses and places]\n  Reviewer[Reviewer] --> Review\n  Owner --> Publish[Publish notices and historical photos]\n  Owner --> Team[Manage staff and account status]\n  Support[Support] --> Lookup[Account and operational booking lookup]\n  Owner --> Lookup\n  Owner --> Waste[Review and assign waste reports]\n  Collector[Collector] --> Assigned[Read assigned precise reports]\n  Operator[Image-maintenance token holder] --> Registry[Maintain image registry]\n"}, {"id": "D04", "title": "D04 \u2014 Identity and commerce logical ERD", "file": "D04-identity-and-commerce-erd.md", "code": "erDiagram\n  users ||--o| clients : role_record\n  users ||--o| vendors : role_record\n  users ||--o| superAdmins : role_record\n  users ||--o{ sessions : userId\n  clients ||--o| googleIdentities : userId\n  clients |o--o{ googleLoginChallenges : optional_userId_string\n  vendors ||--o{ businesses : ownerId\n  businesses ||--o{ inventory : businessId\n  businesses ||--o{ bookings : businessId\n  inventory ||--o{ bookings : itemId\n  businesses ||--o{ serviceRequests : businessId\n  clients ||--o{ serviceRequests : customerId\n  vendors ||--o{ serviceRequests : ownerId\n  vendors ||--o| restaurantTables : owner_as_id\n  vendors ||--o{ tableReservations : ownerId\n  clients ||--o{ tableReservations : customerId\n  users { ObjectId _id string email string role }\n  clients { ObjectId _id string email string passwordHash }\n  vendors { ObjectId _id object vendorProfile }\n  superAdmins { ObjectId _id string access boolean disabled }\n  sessions { string _id ObjectId userId string panel date expiresAt int epoch }\n  googleIdentities { string _id ObjectId userId }\n  googleLoginChallenges { string _id string userId boolean link date expiresAt }\n  authAttempts { string _id int count date expiresAt }\n  businesses { ObjectId _id ObjectId ownerId string status int revision }\n  inventory { ObjectId _id ObjectId businessId string kind array dates }\n  bookings { ObjectId _id ObjectId itemId string status number total }\n  serviceRequests { ObjectId _id ObjectId customerId string requestId string status }\n  restaurantTables { ObjectId _id int count string opens string closes }\n  tableReservations { ObjectId _id ObjectId ownerId array tables string status }\n"}, {"id": "D05", "title": "D05 \u2014 Geography, content and media logical ERD", "file": "D05-geography-content-and-media-erd.md", "code": "erDiagram\n  businesses |o--o| places : optional_businessId\n  superAdmins |o--o{ places : verification_reviewedBy\n  superAdmins |o--o{ wasteReports : assignedCollectorId_string\n  superAdmins ||--o{ adminAuditLogs : actorId\n  places { ObjectId _id ObjectId businessId object geometry object source object verification string status }\n  wasteReports { ObjectId _id string assignedCollectorId object geometry string reporterContact boolean publicMapConsent object review }\n  adminAuditLogs { ObjectId _id ObjectId actorId string action string subject string note }\n  plasticLoopHistory { ObjectId _id int year int displayOrder string url string cloudinaryPublicId boolean published int revision }\n  travelNotices { ObjectId _id string priority string sourceUrl boolean published int revision }\n  images { string _id string url string cloudinaryPublicId boolean archived }\n  seaRouteDailyCounts { string _id int count date updatedAt }\n  seaRouteVisitorScans { string _id string date string direction date createdAt }\n"}, {"id": "D06", "title": "D06 \u2014 Logical data flow and trust boundaries", "file": "D06-data-flow-and-trust-boundaries.md", "code": "flowchart LR\n  E1[Visitor or signed-in browser] -->|JSON, cookies, uploads| P1[P1: Method, body and origin checks]\n  P1 --> P2[P2: Session, role and ownership checks]\n  P1 -->|Explicit public routes| P3[P3: Domain validation]\n  P2 --> P3\n  P3 -->|Validated mutations| D1[(D1: MongoDB)]\n  P3 -->|Image bytes| P4[P4: Media upload]\n  P4 --> D2[(D2: Cloudinary assets)]\n  P4 -->|Metadata| D1\n  D1 --> P5[P5: Public projection or private scope]\n  P5 -->|Filtered JSON| E1\n  D2 -->|Public CDN media URL| E1\n  E2[Maintenance token holder] --> P6[P6: Separate image registry authorization]\n  P6 --> D1\n  P6 --> P4\n"}, {"id": "D07", "title": "D07 \u2014 Password login and session validation", "file": "D07-password-login-and-session-sequence.md", "code": "sequenceDiagram\n  actor U as Account holder\n  participant UI as Account form\n  participant API as Auth API\n  participant DB as MongoDB\n  U->>UI: Email and password\n  UI->>API: POST login and X-Dweep-Panel\n  API->>DB: Rate counters and normalized-email lookup\n  API->>API: Scrypt compare, disabled check, panel-role check\n  alt Invalid credentials or wrong panel\n    API-->>UI: 401 or 403\n  else Allowed\n    API->>DB: Revoke session identified by panel cookie, store new token hash\n    API-->>UI: Public user and HttpOnly cookie\n  end\n  UI->>API: Later protected request with cookie\n  API->>DB: Session expiry and account epoch lookup\n  API-->>UI: Scoped data or authorization error\n  U->>UI: Sign out\n  UI->>API: POST logout\n  API->>DB: Delete panel session\n  API-->>UI: Expired cookie and 204\n"}, {"id": "D08", "title": "D08 \u2014 Google client sign-in and explicit linking", "file": "D08-google-login-and-linking-sequence.md", "code": "sequenceDiagram\n  participant UI as Client browser\n  participant G as Google Identity Services\n  participant API as Google auth handler\n  participant DB as MongoDB\n  UI->>API: POST google-challenge, optional link=true\n  API->>DB: Save nonce hash, mode, expiry and optional client ID\n  API-->>UI: Nonce and challenge cookie\n  UI->>G: Request credential with nonce\n  G-->>UI: Signed ID token\n  UI->>API: POST google or google-link with credential\n  API->>API: Verify signature, audience, issuer, email and nonce\n  API->>DB: Consume matching unexpired challenge\n  alt Explicit linking with customer session\n    API->>DB: Check same account email, insert subject link\n  else Existing subject link\n    API->>DB: Resolve active client\n  else New subject with existing email account\n    API-->>UI: 409, require explicit linking\n  else New client\n    API->>DB: Transaction: identity, client and Google link\n  end\n  API-->>UI: On success return user and issue panel session\n"}, {"id": "D09", "title": "D09 \u2014 Business review lifecycle", "file": "D09-business-review-state-machine.md", "code": "stateDiagram-v2\n  [*] --> pending: vendor application\n  pending --> approved: owner or reviewer approves\n  pending --> rejected: reject with reason\n  pending --> changes_requested: correction details\n  approved --> changes_requested: request improvements\n  changes_requested --> pending: vendor resubmits\n  rejected --> pending: vendor resubmits\n  approved --> suspended: suspend with reason\n  suspended --> approved: reactivate\n  pending --> deleted: vendor deletion guard\n  approved --> deleted: vendor deletion guard\n  rejected --> deleted: vendor deletion guard\n  changes_requested --> deleted: vendor deletion guard\n  suspended --> deleted: vendor deletion guard\n  deleted --> [*]\n"}, {"id": "D10", "title": "D10 \u2014 Client service request activity", "file": "D10-service-request-activity.md", "code": "flowchart TD\n  A[Browse approved listing] --> B{Customer session?}\n  B -->|No| Login[Sign in]\n  Login --> B\n  B -->|Yes| C[Enter future date, guest details and request]\n  C --> D{Valid fields and idempotency key?}\n  D -->|No| Error[400 or 409; correct or refresh]\n  D -->|Yes| E[Lock approved business; derive owner and service type]\n  E --> F[Create pending serviceRequest or replay same request]\n  F --> G[Owning vendor inbox]\n  G --> H{Owner decision}\n  H -->|Confirm with availability check and reply| I[confirmed]\n  H -->|Decline with reply| J[declined]\n  F --> K[cancelled]\n  I -->|Cancel before start| K\n  I --> L[Customer sees reply and updated state]\n  J --> L\n  K --> L\n"}, {"id": "D11", "title": "D11 \u2014 Restaurant table request and confirmation", "file": "D11-table-reservation-sequence.md", "code": "sequenceDiagram\n  actor C as Customer\n  participant API as Table API\n  participant DB as MongoDB\n  actor V as Restaurant owner\n  C->>API: GET availability with date and interval\n  API->>DB: Read owner config and confirmed overlaps\n  API-->>C: Available table labels\n  C->>API: POST reserve with labels and requestId\n  API->>DB: Transaction: lock config and approved restaurant\n  API->>DB: Validate replay and current confirmed occupancy\n  API->>DB: Insert pending reservation\n  API-->>C: Pending request\n  V->>API: POST confirm with reply\n  API->>DB: Transaction: lock config and approved restaurant\n  API->>DB: Recheck selected tables and time window\n  alt Capacity still available\n    API->>DB: Mark confirmed\n    API-->>V: Saved\n  else Table conflict or invalid time\n    API-->>V: 409 or validation error\n  end\n  C->>API: GET own reservations\n  API-->>C: Current status and owner reply\n"}, {"id": "D12", "title": "D12 \u2014 Place import, ownership and review", "file": "D12-place-import-and-review-activity.md", "code": "flowchart TD\n  O[Attributed OSM GeoJSON] --> Validate[Validate IDs, dates and island geometry]\n  Validate --> I[Imported unverified record]\n  I --> Edit[Admin edits or prepares pending review]\n  V[Vendor with approved business] --> Claim{Existing nearby imported place?}\n  Claim -->|Yes and unclaimed| Pending[Claim as pending]\n  Claim -->|No| Pending\n  Edit --> Pending\n  Pending --> R{Owner or reviewer verifies source and position?}\n  R -->|Correction or rejection| Return[Feedback; no public publication]\n  R -->|Verified and linked business approved| P[Approved place]\n  P --> Query[Public projection and deduplication]\n  Query --> Map[Explorer list and markers]\n  P -->|Hide or suspend| Hidden[Not publicly returned]\n"}, {"id": "D13", "title": "D13 \u2014 Waste reporting, assignment and public privacy", "file": "D13-waste-privacy-and-assignment-flow.md", "code": "flowchart TD\n  Visitor[Visitor supplies contact and GPS or Maps link] --> Valid[Validate category, contact and location]\n  Valid --> Private[(Pending waste report with private details)]\n  Private --> Owner[Owner review]\n  Owner --> Assign[Assign active collector]\n  Assign --> Collector[Assigned collector reads precise location]\n  Owner --> Gate{Consent and in-bounds coordinates?}\n  Gate -->|No| NoMap[Keep out of public map]\n  Gate -->|Yes| Approved[Approved report]\n  Approved --> Group[Group by approx. 1 km cell, category and status]\n  Group --> Min{At least 3 reports in group?}\n  Min -->|No| Suppress[Suppress sparse group]\n  Min -->|Yes| Public[Generalized marker without contacts]\n  Public --> Density{30 reports and 5 visible groups?}\n  Density -->|Yes| Heat[Enable density view]\n  Density -->|No| Markers[Markers only]\n"}, {"id": "D14", "title": "D14 \u2014 Photo and travel-notice publication", "file": "D14-content-publication-sequence.md", "code": "sequenceDiagram\n  actor O as Super admin owner\n  participant API as Content handler\n  participant CDN as Cloudinary\n  participant DB as MongoDB\n  actor P as Public visitor\n  O->>API: Create draft\n  API->>API: Verify owner and validate fields\n  alt Historical photo\n    API->>CDN: Upload validated image\n    CDN-->>API: Asset URL and metadata\n    API->>DB: Insert unpublished photo record\n  else Travel notice\n    API->>DB: Insert unpublished text record\n  end\n  API-->>O: Draft saved\n  O->>API: Publish with current revision\n  API->>DB: Guard revision, set published true\n  API-->>O: Saved or conflict\n  P->>API: Anonymous GET published content\n  API->>DB: Filter published and not deleted\n  API-->>P: Public display fields\n  O->>API: Unpublish or delete with revision\n  API->>DB: Remove from published selection\n"}, {"id": "D15", "title": "D15 \u2014 Local development and built deployment", "file": "D15-build-and-deployment-architecture.md", "code": "flowchart TB\n  Source[React sources and shared modules] --> Build[Vite build-panels.js]\n  Build --> Dist[dist: client root, vendor and admin assets]\n  Dist --> Hosting[Configured Vercel static hosting]\n  Hosting --> Entry[12 API entry files]\n  Entry --> Route[19 logical route handlers via dispatchers]\n  Route --> DB[(MongoDB)]\n  Route --> CDN[Cloudinary]\n  subgraph Local[Local development alternative]\n    Ports[Client 5173 / vendor 5174 / admin 5175] --> Adapter[Vite local-api adapter]\n    Adapter --> Route\n  end\n  Config[vercel.json rewrites] --> Hosting\n  Config --> Entry\n"}, {"id": "D16", "title": "D16 \u2014 Explorer providers, data and fallback", "file": "D16-map-provider-and-data-fallback-flow.md", "code": "flowchart TD\n  Start[Open Island Explorer] --> Base[Create viewer and arrival camera]\n  Base --> Token{Configured ion access?}\n  Token -->|Yes| Remote[Attempt imagery and terrain]\n  Token -->|No or provider failure| Local[OSM or bundled fallback and ellipsoid]\n  Remote --> Layers[Load local coastlines, paths and buildings]\n  Local --> Layers\n  Layers --> Places[Reviewed API locations plus labeled local POI context]\n  Layers --> Optional{Enable optional photorealistic mode?}\n  Optional -->|Yes| Load[Load tiles without losing base view]\n  Load -->|Ready and current request| Show[Show tiles; hide replaced base]\n  Load -->|Error or cancelled| Restore[Restore previous base and clean resources]\n  Show -->|Disable or later failure| Restore\n  Places --> Filter[Search, categories, markers and details]\n"}, {"id": "D17", "title": "D17 \u2014 Daily arrival reporting window", "file": "D17-arrival-reporting-state-machine.md", "code": "stateDiagram-v2\n  [*] --> Open: reporting day reaches 06:00\n  Open --> Open: incoming valid new scan increments\n  Open --> Open: outgoing or duplicate does not increment\n  Open --> Retained: clock reaches 18:00\n  Retained --> Retained: scans do not increment\n  Retained --> Open: next 06:00 selects new date key\n  note right of Open\n    Optional scan ID deduplicates submissions.\n    No authenticated ticket or vessel check.\n  end note\n  note right of Retained\n    Previous reporting day total remains visible.\n    Existing database records are not deleted.\n  end note\n"}];
+const status=document.querySelector('#status');
+try {
+ const {default:mermaid}=await import('https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs');
+ mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'default'});
+ let count=0;
+ for (const entry of entries) {
+  const section=document.getElementById(entry.id);
+  try {
+   const {svg}=await mermaid.render('diagram-'+entry.id,entry.code);
+   section.querySelector('.visual').innerHTML=svg;
+   const button=section.querySelector('button');button.disabled=false;
+   button.addEventListener('click',()=>{
+    const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+    const a=document.createElement('a');a.href=url;a.download=entry.id+'.svg';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+   });count++;
+  } catch(error) {section.querySelector('.visual').textContent='Unable to render: '+error.message;}
+ }
+ status.textContent=`Rendered ${count} of ${entries.length} diagrams. Scroll wide diagrams horizontally; download SVG to zoom or share.`;
+} catch(error) {
+ status.classList.add('error');status.textContent='Renderer unavailable. Check internet access or use a Mermaid-capable Markdown preview. Source remains available below.';
+}
+</script></body></html>

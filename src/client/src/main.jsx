@@ -237,7 +237,7 @@ function Hero({ loaded, setLoaded, setMenuOpen, menuOpen, onCategory }) {
     eat: { title: 'Food & drinks', detail: 'Discover restaurants and local flavours.', action: 'Find food' },
     ride: { title: 'Island rides', detail: 'Explore ways to get around the island.', action: 'Find a ride' },
     water: { title: 'Sea activities', detail: 'Discover experiences out on the water.', action: 'Explore activities' },
-    transfer: { title: 'Boat travel', detail: 'Explore sea routes and arrival updates.', action: 'View SeaRoute' },
+    transfer: { title: 'SeeRoute', detail: 'Explore sea routes and arrival updates.', action: 'View SeaRoute' },
   }
   return <section ref={bannerRef} className={`landing ${loaded ? 'is-loaded' : ''}`} id="home">
     <HeroScene image={heroSource} onLoad={() => setLoaded(true)}/>

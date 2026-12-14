@@ -17,4 +17,4 @@ The code demonstrates a coordination platform: a pending request is not a confir
 
 The current scope includes 20 documented features. It excludes payment settlement, ticket issuance, guaranteed passenger counting, emergency dispatch and field-survey certification. No demand survey, measured tourism impact or commercial SLA was supplied; motivation above is inferred from implemented workflows rather than claimed user research.
 
-Start with the [feature inventory](../00-Planning/02-Feature-Inventory.md), then the [actor diagram](../11-Diagrams/D03-actors-and-use-cases.md). The historical-photo feature and historical GIS comparison are separate: the first accepts admin photos; the second needs aligned, reviewed map imagery and currently lacks that dataset.
+Start with the [feature inventory](../99-Testing-and-Evidence/Planning-Archive/02-Feature-Inventory.md), then the [actor diagram](../05-Diagrams/D03-actors-and-use-cases.md). The historical-photo feature and historical GIS comparison are separate: the first accepts admin photos; the second needs aligned, reviewed map imagery and currently lacks that dataset.
