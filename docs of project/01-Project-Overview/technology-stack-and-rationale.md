@@ -16,4 +16,4 @@ The following explains architectural fit observed in the code, not undocumented 
 
 There is no Express server, Mongoose model layer, Redux store or general frontend router dependency in the inspected package. Browser hash state and React state choose views; a local adapter invokes the same Node handlers used by API entry files.
 
-See [application structure](../03-Architecture/application-structure.md), [deployment diagram](../11-Diagrams/D15-build-and-deployment-architecture.md) and the [recorded build](../00-Planning/evidence/production-build.txt). The build passed; provider availability and page performance were not measured by that build.
+See [application structure](../02-Database-and-API/Architecture/application-structure.md), [deployment diagram](../05-Diagrams/D15-build-and-deployment-architecture.md) and the [recorded build](../99-Testing-and-Evidence/Planning-Archive/evidence/production-build.txt). The build passed; provider availability and page performance were not measured by that build.

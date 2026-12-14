@@ -144,6 +144,14 @@ Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a n
 
 | T-074 | Add customer PlasticLoop report tracking to Profile | Codex | `dev` | `src/client/src/ClientAccountLink.jsx`, `src/client/src/MyWasteReports.jsx`, `src/client/src/visitor-count.css`, `src/server/routes/waste-reports.js`, `src/server/wasteMap.js`, `tests/my-waste-reports.test.js`, `tests/vercel-plasticloop-routing.test.js`, `docs/environment-sos-integration.md`, `docs/work-tracker.md` | Review. 130 tests passed, 5 database skips. All panel builds and routing passed. Chrome verified 15-second polling and layouts at 1366, 390 and 320px with mocked API responses. | 2026-12-14 | — |
 
+| T-064 | Organize documentation onboarding, feature status and visual navigation | Codex | `dev` | `docs of project/`, `docs/work-tracker.md` | Review; status indexes, onboarding and 17-diagram gallery added; links/syntax checks, 122 tests and all-panel build passed; 5 tests skipped; routing passed; browser gallery review pending; no commit/push | 2026-12-13 | — |
+
+| T-065 | Simplify handbook for teacher presentation | Codex | `dev` | `docs of project/`, `docs/work-tracker.md` | In review; reordered presentation chapters, grouped API/database references, archived planning/evidence, added simple security and diagram instructions; links/anchors and 17 diagram syntax checks passed; 122 tests passed, 5 skipped; production build and routing passed; browser diagram review pending; no commit/push | 2026-12-13 | — |
+
+| T-066 | Create development journal from local commit history | Codex | `dev` | `docs of project/Journal.md`, `docs of project/README.md`, `docs/work-tracker.md` | In review; dated summaries and full 99-commit register; all hashes/links verified; 122 tests passed, 5 skipped; all-panel build passed; excludes uncommitted work; no commit/push | 2026-12-14 | — |
+
+| T-067 | Rename dashboard Boat travel label to SeeRoute | Codex | `dev` | `src/client/src/main.jsx`, homepage feature guide, `docs/work-tracker.md` | Review; dashboard title changed to SeeRoute; 13 relevant tests and all-panel production build passed; no commit/push | 2026-12-14 | — |
+
 ## Daily coordination
 
 1. Before starting, fetch the latest remote state, inspect this board and open pull requests, then write your task row and planned file paths. Tell the other member about any shared-file change.
