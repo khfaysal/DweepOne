@@ -1,6 +1,7 @@
 # Project instructions
 
-- Work on the existing `dev` branch for all changes. Do not create task branches unless the user explicitly requests one. Leave committing and pushing to the user.
+- Work on the existing `dev` branch by default. Use the existing branch the user names when they specify one. Do not create task branches unless the user explicitly requests one. Leave committing and pushing to the user.
+- After each significant development task, update [JOURNAL.md](JOURNAL.md) on the working branch with the date, branch, contributors, change and status, Git references when available, and verification results. Mark unknown or unverified details as TBD and distinguish changes that exist only on other branches.
 
 ## Island Explorer phase work
 

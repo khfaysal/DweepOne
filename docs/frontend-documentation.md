@@ -754,3 +754,17 @@ The Start Here area now highlights five visitor choices with light cards, catego
 ### Emergency button — 2026-12-14
 
 The compact dark-red Emergency button stays fixed 20px from the viewport's bottom and right edges, with mobile safe-area offsets where needed. It has no movement animation and yields to the open mobile navigation menu. Its dialog and emergency links are unchanged.
+
+### Watch Through Your Eyes, Phase 1 — 2026-12-14
+
+Open **Stay → View property & services → Watch Through Your Eyes** or use the same button on an approved hotel’s Explorer business page. The dialog loads Pannellum 2.5.7 and the bundled 4096 × 2048 demo on demand. Drag, swipe or use the arrow keys to look around. Use pinch or the zoom buttons to zoom. The fullscreen button expands the dialog on browsers that cannot open native fullscreen. If interactive rendering fails, the dialog offers a retry and a link to the original image.
+
+Every hotel demo uses the same bundled photo of the ALMA Correlator Facility in Chile, taken by Matthew Petroff and licensed under CC BY-SA 3.0. [Photo credit](https://pannellum.org/documentation/examples/title-author/) · [License](https://creativecommons.org/licenses/by-sa/3.0/)
+
+### Watch Through Your Eyes, Phase 2 — 2026-12-14
+
+The same hotel entry opens a five-scene demo. The arrows connect Exterior, Reception, Corridor, Standard Room and Deluxe Room in both directions. The scene menu jumps directly to any scene. Transitions fade in Pannellum and switch immediately when the visitor prefers reduced motion. The existing zoom, fullscreen and touch navigation are available throughout the tour.
+
+The demo uses five bundled 4096 × 2048 sample panoramas from the Pannellum project. The scene labels describe stops in the demo, and each image is credited to Matthew Petroff with a link to its source. [Pannellum tour examples](https://pannellum.org/documentation/examples/tour/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+
+`src/client/src/hotel-demo-tour.js` contains scene IDs, labels, image URLs, credits, initial camera angles, and directional links with yaw and pitch coordinates. `WatchThroughYourEyes` accepts the same tour shape as a prop. A future vendor editor can supply this configuration independently of the viewer.

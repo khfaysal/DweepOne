@@ -19,7 +19,6 @@ Open `05-Diagrams/gallery.html` in your web browser. It renders the Mermaid diag
 
 ## Supporting material — open only if needed
 
-- [Development journal](Journal.md): dated project progress with commit references.
 
 - [Developer reference](90-Developer-Reference/README.md): detailed requirements, setup and coordination.
 - [Testing and evidence](99-Testing-and-Evidence/README.md): test results, audit records and the archived documentation plan.
