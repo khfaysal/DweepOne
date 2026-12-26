@@ -157,6 +157,12 @@ Use `Planned`, `In progress`, `Review`, `Blocked`, or `Done` for status. Add a n
 
 | T-077 | Remove docs journal and resolve dev/master integration | Codex | `dev` | `docs of project/Journal.md`, documentation README, `docs/work-tracker.md`, root `JOURNAL.md`; incoming master changes | Review; conflict resolved preserving both histories; docs journal removed; 131 tests passed, 5 skipped; production build, routing and docs links passed; merge staged, user commit/push pending | 2026-12-14 | — |
 
+| T-078 | Rebuild the six SRS diagrams and reconcile requirements with dev | Codex | `dev` | `docs of project/01-Project-Overview/SRS/`, `docs of project/01-Project-Overview/README.md`, `docs/work-tracker.md`, `JOURNAL.md` | Review. Word and PDF verified at 10 pages with six matching SVG figures. 131 tests passed, five MongoDB skips. All panel builds and routing passed. | 2026-12-14 | Base `ae22587`, uncommitted |
+
+| T-079 | Add complementary workflow diagrams and an FR index to the SRS | Codex | `dev` | `docs of project/01-Project-Overview/SRS/`, `docs of project/01-Project-Overview/README.md`, `docs/work-tracker.md`, `JOURNAL.md` | Review. Word and PDF verified at 21 pages with 26 figures and 79 internal links. 131 tests passed, five MongoDB skips. All panel builds and routing passed. | 2026-12-14 | Base `ae22587`, uncommitted |
+
+| T-080 | Match the eight-slide capstone deck to the project and refine the examples | Codex | `dev` | `docs of project/06-Teacher-Presentation/Dweep_One_Capstone.pptx`, `docs of project/06-Teacher-Presentation/Dweep_One_Capstone.pdf`, `docs of project/06-Teacher-Presentation/README.md`, `docs/work-tracker.md`, `JOURNAL.md` | Review. Verified eight slides, four minutes of speaker notes and the PDF export. 131 tests passed, five MongoDB skips. All panel builds and routing passed. | 2026-12-14 | Base `ae22587`, uncommitted |
+
 ## Daily coordination
 
 1. Before starting, fetch the latest remote state, inspect this board and open pull requests, then write your task row and planned file paths. Tell the other member about any shared-file change.

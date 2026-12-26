@@ -2,6 +2,14 @@
 
 [Home](../README.md)
 
+## Four-minute capstone presentation
+
+Open the [editable PowerPoint](Dweep_One_Capstone.pptx) for timed speaker notes or the [PDF](Dweep_One_Capstone.pdf) for a slide-only copy. Nadim presents slides 1–4 and Kamrul presents slides 5–8. Each has two minutes.
+
+Slide 2 uses the project's map data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Slide 3 shows the five-scene viewer with a [sample panorama by Matthew Petroff](https://pannellum.org/documentation/examples/tour/) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Hotel-specific tours and booking from the viewer remain planned.
+
+## Longer demonstration
+
 | Approximate time | Open | What to say or show |
 | --- | --- | --- |
 | 1 minute | [Overview](../01-Project-Overview/README.md) | Purpose, users, implemented/partial/planned status |

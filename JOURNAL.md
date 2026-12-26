@@ -125,3 +125,24 @@ The academic pack includes an SRS and traceability matrix, 20 feature chapters, 
 - User requested removing `docs of project/Journal.md` and resolving the pull-request conflict. Removed that file and its README link. Preserved this separate root journal introduced by master and repaired links to moved documentation.
 - Combined both sides of the work-tracker conflict, retaining documentation and virtual-tour records. Incoming master features are present in the local merge result; merge commit and push remain for the user.
 - Verification: `npm test` 131 passed, zero failed, five skipped; all three production builds and one routing test passed. Documentation links/gallery checks passed. No live database/provider or new browser verification claimed. Merge staged with no unresolved paths; user commit/push pending.
+
+### 2026-12-14 — T-078 · Revise the SRS and rebuild its diagrams
+
+- Codex worked on `dev` at [`ae22587`](https://github.com/khfaysal/DweepOne/commit/ae22587) after a fast-forward from `0bb6276`. Ready for review locally. Commit and PR are TBD.
+- Rebuilt all six figures from the supplied Word specification as editable SVGs. The [project overview](docs%20of%20project/01-Project-Overview/README.md) links the new Word and PDF editions, use case, activity, sequence and class diagrams, and both logical ERDs. The supplied file is unchanged.
+- Updated requirements and use cases for authenticated reporting, owner-confirmed cleanup, customer tracking and the merged five-scene tour demo. Property-specific tour management and booking integration remain planned.
+- Microsoft Word and the PDF each rendered 10 pages. Checked page layouts, all 31 requirement and use case IDs, embedded figures and descriptions, 331 searchable diagram labels and eight local links. All three panel builds and routing passed. The test suite passed 131 cases and skipped five MongoDB integration cases. Live database, provider and deployment verification remain TBD.
+
+### 2026-12-14 — T-079 · Expand the functional requirement diagrams
+
+- Codex updated the SRS on `dev` at [`ae22587`](https://github.com/khfaysal/DweepOne/commit/ae22587). Ready for local review. Commit and PR are TBD.
+- Added 20 workflow figures to the six core diagrams. The [SVG index](docs%20of%20project/01-Project-Overview/SRS/diagrams/README.md) and page 11 of the SRS map FR01–FR15 to the relevant figures. FR16 remains planned. Clarified the IslandSOS data sources and cache behavior in FR12.
+- Word and PDF each rendered 21 pages. Checked all 26 embedded SVGs and PNG fallbacks, 644 searchable labels, 79 internal links and the printed page references. The original Desktop document is unchanged.
+- All three panel builds and routing passed. Vite warned about a client chunk over 500 kB. The test suite passed 131 cases and skipped five MongoDB integration cases. Live integrations and deployment verification remain TBD.
+
+### 2026-12-14 — T-080 · Customize the capstone presentation
+
+- Codex prepared the [eight-slide PowerPoint and PDF](docs%20of%20project/06-Teacher-Presentation/README.md) on `dev` at [`ae22587`](https://github.com/khfaysal/DweepOne/commit/ae22587). Ready for local review. Commit and PR are TBD.
+- Applied the site's branding, Georgia, DM Sans and Manrope. Added a map from local geography, a screenshot of the demo tour, service photos and diagrams for PlasticLoop and the shared API. Preserved both presenters' timings and the original Desktop file.
+- PowerPoint recognized both embedded fonts and exported eight pages. Checked all slide layouts, all 103 text boxes in the PDF, the three map markers and 240 seconds of speaker timings.
+- All three production builds and the routing test passed. Vite flagged a client chunk above 500 kB. The test suite passed 131 cases and skipped five MongoDB integration cases. Live services remain unverified.
